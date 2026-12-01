@@ -180,8 +180,8 @@ for (const mode of ['ESM', 'CJS'] as const) {
 }
 
 describe('s8323 package', () => {
-  it('s8323 reserves exactly version 1.325.0', () => {
-    expect(manifest.version).toBe('1.325.0');
+  it('s8323 reserves exactly version 1.326.0', () => {
+    expect(manifest.version).toBe('1.326.0');
   });
 
   it('s8323 built ESM and CJS agree on the referent result for the same input', async () => {
@@ -342,8 +342,8 @@ for (const mode of ['ESM', 'CJS'] as const) {
 }
 
 describe('s8700 package', () => {
-  it('s8700 reserves exactly version 1.325.0', () => {
-    expect(manifest.version).toBe('1.325.0');
+  it('s8700 reserves exactly version 1.326.0', () => {
+    expect(manifest.version).toBe('1.326.0');
   });
 
   it('s8700 built ESM and CJS agree on results and refusals for the same data', async () => {
@@ -546,8 +546,8 @@ for (const mode of ['ESM', 'CJS'] as const) {
 }
 
 describe('s8706 package', () => {
-  it('s8706 reserves exactly version 1.325.0', () => {
-    expect(manifest.version).toBe('1.325.0');
+  it('s8706 reserves exactly version 1.326.0', () => {
+    expect(manifest.version).toBe('1.326.0');
   });
 
   it('s8706 ESM and CJS agree on results for the same bodies', async () => {
@@ -573,4 +573,194 @@ describe('s8706 package', () => {
       expect(readFileSync(resolve(root, `dist/http/endpoints/index.${ext}`), 'utf8')).toMatch(/export \* from ['"]\.\/internal-paperclip-seats\.c?js['"]/);
     }
   });
+});
+
+// Every case gets a new native Node module cache; no source aliases or Vitest loader.
+const externalEventScript = String.raw`
+  import assert from 'node:assert/strict';
+  import { createRequire } from 'node:module';
+  import { readFileSync } from 'node:fs';
+  import { resolve } from 'node:path';
+  import { fileURLToPath } from 'node:url';
+  import { createHash } from 'node:crypto';
+  const require = createRequire(import.meta.url);
+  const [mode, scenario] = process.argv.slice(1);
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  const subpath = 'capability/paperclip/native-wait';
+  const specifier = '@x9-forge/contracts/' + subpath;
+  const entry = manifest.exports['./capability/*'];
+  const target = resolve((mode === 'ESM' ? entry.import : entry.require).replace('*', 'paperclip/native-wait'));
+  assert.equal(target, resolve('dist/' + subpath + (mode === 'ESM' ? '.js' : '.cjs')));
+  assert.equal(mode === 'ESM' ? fileURLToPath(import.meta.resolve(specifier)) : require.resolve(specifier), target);
+  const m = mode === 'ESM' ? await import(specifier) : require(specifier);
+  for (const name of ['PaperclipFollowUpSchema', 'PaperclipCheckLaterSchema', 'PaperclipCheckLaterInputSchema', 'PaperclipNativeReviewInputSchema']) {
+    assert.equal(typeof m[name]?.parse, 'function', 'Namespace is loadable: ' + name);
+  }
+  assert.equal(typeof m.paperclipMonitorBounds, 'function');
+  const issueId = '7600a758-725e-40fa-aee7-6a9dbba70404';
+  const check = { afterSeconds: 86400, notes: 'Check whether materials arrived', serviceName: 'external-materials' };
+  const followUp = { mode: 'until_external_event' };
+  const forms = follow => [
+    [m.PaperclipFollowUpSchema, follow],
+    [m.PaperclipCheckLaterSchema, { ...check, followUp: follow }],
+    [m.PaperclipCheckLaterInputSchema, { issueId, ...check, followUp: follow }],
+    [m.PaperclipNativeReviewInputSchema, { issueId, status: 'in_progress', checkLater: { ...check, followUp: follow } }],
+  ];
+  if (scenario === 'translates external event') {
+    // On the old dist the namespace loads, then this parse is the regression.
+    assert.deepEqual(m.PaperclipFollowUpSchema.parse(followUp), followUp);
+    for (const [schema, input] of forms(followUp)) assert.deepEqual(schema.parse(input), input);
+    for (const count of [0, 8, 100, 101]) {
+      const bounds = m.paperclipMonitorBounds(followUp, count);
+      assert.deepEqual(bounds, { maxAttempts: null, recoveryPolicy: 'wake_owner' });
+      assert.equal(Object.hasOwn(bounds, 'timeoutAt'), false);
+    }
+    const description = m.PaperclipFollowUpSchema.description;
+    for (const text of ['until_external_event', 'no attempt ceiling', 'no timeout', 'one-shot', 'explicit rearming', 'seven days', 'blocked waits have no monitor']) {
+      assert.ok(description.includes(text), text);
+    }
+  } else if (scenario === 'preserves numeric bounds and absent follow-up') {
+    const rows = [
+      [0, [1, 2, 3, 4, 5]], [8, [9, 10, 11, 12, 13]],
+      [98, [99, 100, 100, 100, 100]], [100, [100, 100, 100, 100, 100]],
+      [101, [100, 100, 100, 100, 100]],
+      ...[-1, 2.5, NaN, Infinity, -Infinity].map(count => [count, [1, 2, 3, 4, 5]]),
+    ];
+    assert.equal(m.PAPERCLIP_MONITOR_MAX_ATTEMPTS_CAP, 100);
+    for (const [count, expected] of rows) {
+      assert.equal(m.paperclipMonitorBounds(undefined, count), undefined);
+      for (const attempts of [1, 2, 3, 4, 5]) {
+        for (const [schema, input] of forms({ attempts })) assert.deepEqual(schema.parse(input), input);
+        assert.deepEqual(m.paperclipMonitorBounds({ attempts }, count), { maxAttempts: expected[attempts - 1], recoveryPolicy: 'wake_owner' });
+      }
+    }
+    assert.equal(m.paperclipMonitorBounds(undefined), undefined);
+    assert.deepEqual(m.paperclipMonitorBounds({ attempts: 3 }), { maxAttempts: 3, recoveryPolicy: 'wake_owner' });
+    for (const [schema, input] of forms(undefined).slice(1)) {
+      const parsed = schema.parse(input);
+      assert.equal(Object.hasOwn(parsed.checkLater ?? parsed, 'mode'), false);
+      assert.equal(JSON.stringify(parsed).includes('followUp'), false);
+    }
+  } else if (scenario === 'rejects hybrids extras and invalid limits') {
+    for (const invalid of [
+      { ...followUp, attempts: 1 }, { mode: 'bounded_only' }, { mode: null },
+      { ...followUp, timeoutAt: '2026-12-01T00:00:00.000Z' }, { ...followUp, extra: true },
+      {}, null, { attempts: null }, { attempts: 0 }, { attempts: 6 },
+      { attempts: 1.5 }, { attempts: '1' }, { attempts: 1, extra: true },
+    ]) {
+      for (const [schema, input] of forms(invalid)) assert.equal(schema.safeParse(input).success, false);
+    }
+    const later = { ...check, followUp };
+    const ref = { kind: 'decision', requestId: '11111111-1111-4111-8111-111111111111' };
+    const checkForms = value => [
+      [m.PaperclipCheckLaterSchema, value],
+      [m.PaperclipCheckLaterInputSchema, { issueId, ...value }],
+      [m.PaperclipNativeReviewInputSchema, { issueId, status: 'in_progress', checkLater: value }],
+    ];
+    assert.equal(m.PAPERCLIP_CHECK_LATER_MAX_SECONDS, 604800);
+    for (const afterSeconds of [30, 604800]) {
+      for (const [schema, input] of checkForms({ ...later, afterSeconds, serviceName: 's'.repeat(120), waitsOn: [ref] })) {
+        assert.deepEqual(schema.parse(input), input);
+      }
+    }
+    for (const invalid of [
+      { ...later, afterSeconds: 29 }, { ...later, afterSeconds: 604801 }, { ...later, afterSeconds: 30.5 },
+      { ...later, notes: '' }, { ...later, notes: ' ' }, { ...later, notes: 'n'.repeat(501) },
+      { ...later, serviceName: '' }, { ...later, serviceName: ' ' }, { ...later, serviceName: 's'.repeat(121) },
+      { ...later, waitsOn: [] }, { ...later, waitsOn: [ref, ref] },
+      { ...later, waitsOn: [{ ...ref, requestId: 'bad' }] },
+      { ...later, waitsOn: [{ ...ref, kind: 'unknown' }] },
+      { ...later, waitsOn: [{ ...ref, extra: true }] }, { ...later, extra: true },
+    ]) {
+      for (const [schema, input] of checkForms(invalid)) assert.equal(schema.safeParse(input).success, false);
+    }
+    const waitingFor = { action: 'The contact sends materials', unblockedBy: 'external' };
+    assert.deepEqual(m.PaperclipNativeReviewInputSchema.parse({ issueId, status: 'blocked', waitingFor }), { issueId, status: 'blocked', waitingFor });
+    for (const invalid of [
+      { issueId, status: 'blocked', waitingFor, checkLater: later },
+      { issueId, status: 'blocked', waitingFor: { ...waitingFor, followUp } },
+      { issueId, status: 'blocked', followUp },
+      { issueId, status: 'in_progress', checkLater: later, extra: true },
+    ]) assert.equal(m.PaperclipNativeReviewInputSchema.safeParse(invalid).success, false);
+  } else if (scenario === 'rereads saved 8709 forms and GOO-466') {
+    const planPath = '@x9-forge/contracts/organization/action-plan';
+    const { canonicalJson } = mode === 'ESM' ? await import(planPath) : require(planPath);
+    const digest = text => createHash('sha256').update(text).digest('hex');
+    // Same frozen legacy JSON bytes as 8709; not serialized from the current schema.
+    const savedChecks = [
+      '{"afterSeconds":86400,"notes":"Check whether materials arrived","serviceName":"external-materials"}',
+      ...[1, 2, 3, 4, 5].map(attempts => '{"afterSeconds":86400,"notes":"Check whether materials arrived","serviceName":"external-materials","followUp":{"attempts":' + attempts + '}}'),
+    ];
+    for (const saved of savedChecks) {
+      for (const [schema, json] of [
+        [m.PaperclipCheckLaterSchema, saved],
+        [m.PaperclipCheckLaterInputSchema, '{"issueId":"' + issueId + '",' + saved.slice(1)],
+        [m.PaperclipNativeReviewInputSchema, '{"issueId":"' + issueId + '","status":"in_progress","checkLater":' + saved + '}'],
+      ]) {
+        const legacy = JSON.parse(json);
+        const parsed = schema.parse(legacy);
+        assert.deepEqual(parsed, legacy);
+        assert.deepEqual(schema.parse(JSON.parse(JSON.stringify(parsed))), parsed);
+        assert.equal(JSON.stringify(parsed), json);
+        assert.equal(canonicalJson(parsed), canonicalJson(legacy));
+        assert.equal(digest(JSON.stringify(parsed)), digest(json));
+        assert.equal(digest(canonicalJson(parsed)), digest(canonicalJson(legacy)));
+        assert.equal(JSON.stringify(parsed).includes('"mode"'), false);
+      }
+    }
+    // Reconstructed supplied facts, not a DB snapshot. No production service is called.
+    const saved = '{"identifier":"GOO-466","id":"7600a758-725e-40fa-aee7-6a9dbba70404","executionPolicy":null,"monitorAttemptCount":8,"executionState":{"monitor":{"attemptCount":8,"maxAttempts":8,"recoveryPolicy":"wake_owner"}}}';
+    const issue = JSON.parse(saved);
+    assert.equal(issue.executionPolicy, null);
+    assert.equal(issue.monitorAttemptCount, 8);
+    assert.equal(issue.executionState.monitor.maxAttempts, 8);
+    assert.equal(m.paperclipMonitorBounds(undefined, issue.monitorAttemptCount), undefined);
+    for (const count of [issue.monitorAttemptCount, 101]) {
+      const input = m.PaperclipCheckLaterInputSchema.parse({ issueId: issue.id, ...check, followUp });
+      const bounds = m.paperclipMonitorBounds(input.followUp, count);
+      assert.deepEqual(bounds, { maxAttempts: null, recoveryPolicy: 'wake_owner' });
+      assert.equal(Object.hasOwn(bounds, 'timeoutAt'), false);
+    }
+    assert.equal(JSON.stringify(issue), saved);
+  } else {
+    throw new Error('Unknown s8710 scenario: ' + scenario);
+  }
+  console.log(JSON.stringify({ ok: true, mode, target }));
+`;
+
+for (const mode of ['ESM', 'CJS'] as const) {
+  describe(`s8710 ${mode} native wait package`, () => {
+    for (const scenario of [
+      'translates external event',
+      'preserves numeric bounds and absent follow-up',
+      'rejects hybrids extras and invalid limits',
+      'rereads saved 8709 forms and GOO-466',
+    ]) {
+      it(`s8710 ${mode} ${scenario}`, () => {
+        const output = execFileSync(process.execPath, ['--input-type=module', '-e', externalEventScript, mode, scenario], {
+          cwd: root, encoding: 'utf8',
+        });
+        expect(JSON.parse(output)).toEqual({ ok: true, mode, target: resolve(root, `dist/capability/paperclip/native-wait.${mode === 'ESM' ? 'js' : 'cjs'}`) });
+      });
+    }
+  });
+}
+
+it('s8710 declarations expose the explicit union and nullable bounds at the manifest subpath', () => {
+  const target = manifest.exports['./capability/*'].types.replace('*', 'paperclip/native-wait');
+  expect(resolve(root, target)).toBe(resolve(root, 'dist/capability/paperclip/native-wait.d.cts'));
+  const declarations = ['d.ts', 'd.cts'].map(ext => readFileSync(resolve(root, `dist/capability/paperclip/native-wait.${ext}`), 'utf8'));
+  for (const text of declarations) {
+    expect(text).toMatch(/PaperclipFollowUpSchema: z\.ZodUnion<readonly \[/);
+    expect(text).toMatch(/attempts: z\.ZodInt/);
+    expect(text).toMatch(/mode: z\.ZodLiteral<["']until_external_event["']>/);
+    expect(text).toContain('export type PaperclipFollowUp = z.infer<typeof PaperclipFollowUpSchema>');
+    expect(text).toMatch(/paperclipMonitorBounds\(followUp: PaperclipFollowUp \| undefined, attemptCount\?: number\): \{\s*maxAttempts: number \| null;\s*recoveryPolicy: \(typeof PAPERCLIP_MONITOR_RECOVERY_POLICIES\)\[number\];\s*\} \| undefined;/);
+    for (const name of ['PaperclipCheckLaterSchema', 'PaperclipCheckLaterInputSchema', 'PaperclipNativeReviewInputSchema']) {
+      expect(text).toContain(`export declare const ${name}`);
+    }
+    expect(text).not.toMatch(/\/Users\//);
+    expect(text).not.toMatch(/(?:from\s*|import\s*\()\s*['"][^'"]*\bsrc\//);
+  }
+  expect(declarations[0]).toBe(declarations[1]);
 });

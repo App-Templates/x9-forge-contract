@@ -2,6 +2,14 @@
 
 ## Non rilasciato
 
+## v1.326.0 — external-event waits in the built package (tasks 8709, 8710)
+
+- Reserve 1.326.0 after 1.325.0. Package the explicit `PaperclipFollowUp` variant `{ mode: 'until_external_event' }` at `capability/paperclip/native-wait`, for ESM, CJS and declarations.
+- `paperclipMonitorBounds` returns `maxAttempts: null` and `recoveryPolicy: 'wake_owner'` for this variant, without a finite timeout or a reset of the live attempt count. Each check remains one-shot and needs explicit rearming; the first check remains within seven days. Blocked waits do not acquire a monitor.
+- Numeric attempts 1–5, their cap of 100, absent follow-ups and saved inputs retain their parsing, JSON, canonical bytes and digests. Referent, PDF, dossier and approved-units retry contracts are preserved.
+- X9 adoption is still required: consumers must pin this package before they can express this wait. Packaging alone does not rearm GOO-466 or restart any task. The GOO-466 example is a reconstruction of supplied facts, not a complete database snapshot or a live check.
+- Generate `dist/` only through `pnpm build`; nothing is published, tagged or released here. Native-loader regression cases exercise the variant's parse and monitor bounds separately in ESM and CJS.
+
 ## v1.325.0 — approved-units retry ceiling in the built package (tasks 8705, 8706)
 
 - Reserve 1.325.0 after 1.324.0; versions 1.320.0 and 1.321.0 stay reserved for other work and existing entries are preserved.

@@ -12,34 +12,40 @@ import { z } from 'zod';
  * - an async external job owned by the assignee is a one-shot monitor (`executionPolicy.monitor.nextCheckAt`, notes up to
  *   500 characters, serviceName up to 120), consumed by an `issue_monitor_due` wake.
  * Paperclip monitors support timeoutAt, maxAttempts and recoveryPolicy (validators/issue.ts:390-430).
- * The bridge uses maxAttempts with wake_owner and bounds the first check to one week, equal to retryAfterSeconds.
+ * The bridge uses wake_owner and bounds the first check to one week, equal to retryAfterSeconds. Checks are one-shot:
+ * the owner explicitly rearms them, either with numeric bounds or until an external event, without a timeout.
  */
 export declare const PAPERCLIP_NATIVE_WAIT_TOOLS: {
     readonly checkLater: "paperclip_check_later";
 };
 export declare const PAPERCLIP_CHECK_LATER_MAX_SECONDS = 604800;
 export declare const PAPERCLIP_FOLLOW_UP_MAX_ATTEMPTS = 5;
-/** Paperclip refuses a monitor with maxAttempts above 100 (validators/issue.ts:419-425). */
+/** Paperclip caps numeric maxAttempts at 100; null has no attempt ceiling (validators/issue.ts:418-426). */
 export declare const PAPERCLIP_MONITOR_MAX_ATTEMPTS_CAP = 100;
 /**
  * `attempts` = at most that many wake-ups FROM NOW, whatever the task already had. Paperclip keeps one count per task
  * that is never reset and refuses a rearm when count >= maxAttempts (server/src/services/issue-execution-policy.ts:221),
- * so the bridge writes maxAttempts = live count + attempts. A blocked wait cannot carry this field because a monitor
- * never fires on a blocked issue.
+ * so the bridge writes maxAttempts = live count + attempts, capped at 100 for numeric bounds only.
+ * `until_external_event` explicitly removes the attempt ceiling without adding a timeout or resetting the count.
+ * Both modes require explicit rearming of each one-shot check. A blocked wait cannot carry this field because a
+ * monitor never fires on a blocked issue.
  */
-export declare const PaperclipFollowUpSchema: z.ZodObject<{
+export declare const PaperclipFollowUpSchema: z.ZodUnion<readonly [z.ZodObject<{
     attempts: z.ZodInt;
-}, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    mode: z.ZodLiteral<"until_external_event">;
+}, z.core.$strict>]>;
 export type PaperclipFollowUp = z.infer<typeof PaperclipFollowUpSchema>;
 /** The only monitor recovery policy the bridge uses; Paperclip supports three policies. */
 export declare const PAPERCLIP_MONITOR_RECOVERY_POLICIES: readonly ["wake_owner"];
 /**
  * The single builder of the monitor bounds sent to Paperclip; existing checks remain unbounded.
  * `attemptCount` is the live count of the task, passed only with a followUp the agent just gave; a limit the task
- * already holds is absolute and is written back with `attemptCount` omitted (0).
+ * already holds is absolute and is written back with `attemptCount` omitted (0). Only an explicit
+ * `until_external_event` input sets maxAttempts to null, without a timeout or a change to the live count.
  */
 export declare function paperclipMonitorBounds(followUp: PaperclipFollowUp | undefined, attemptCount?: number): {
-    maxAttempts: number;
+    maxAttempts: number | null;
     recoveryPolicy: (typeof PAPERCLIP_MONITOR_RECOVERY_POLICIES)[number];
 } | undefined;
 /** Exact refusal text copied from Paperclip server/src/services/issue-execution-policy.ts:75. */
@@ -136,9 +142,11 @@ export declare const PaperclipCheckLaterSchema: z.ZodObject<{
         kind: z.ZodLiteral<"research">;
         researchId: z.ZodString;
     }, z.core.$strict>], "kind">>>;
-    followUp: z.ZodOptional<z.ZodObject<{
+    followUp: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
         attempts: z.ZodInt;
-    }, z.core.$strict>>;
+    }, z.core.$strict>, z.ZodObject<{
+        mode: z.ZodLiteral<"until_external_event">;
+    }, z.core.$strict>]>>;
 }, z.core.$strict>;
 /** A decision asked of another agent (resolved from `roleRef` by the consumer): Paperclip interaction + task in_review. */
 export declare const PaperclipAskSchema: z.ZodObject<{
@@ -344,9 +352,11 @@ export declare const PaperclipNativeReviewInputSchema: z.ZodObject<{
             kind: z.ZodLiteral<"research">;
             researchId: z.ZodString;
         }, z.core.$strict>], "kind">>>;
-        followUp: z.ZodOptional<z.ZodObject<{
+        followUp: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
             attempts: z.ZodInt;
-        }, z.core.$strict>>;
+        }, z.core.$strict>, z.ZodObject<{
+            mode: z.ZodLiteral<"until_external_event">;
+        }, z.core.$strict>]>>;
     }, z.core.$strict>>;
     answer: z.ZodOptional<z.ZodObject<{
         outcome: z.ZodEnum<{
@@ -746,9 +756,11 @@ export declare const PaperclipNativeReviewAddressedInputSchema: z.ZodObject<{
             kind: z.ZodLiteral<"research">;
             researchId: z.ZodString;
         }, z.core.$strict>], "kind">>>;
-        followUp: z.ZodOptional<z.ZodObject<{
+        followUp: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
             attempts: z.ZodInt;
-        }, z.core.$strict>>;
+        }, z.core.$strict>, z.ZodObject<{
+            mode: z.ZodLiteral<"until_external_event">;
+        }, z.core.$strict>]>>;
     }, z.core.$strict>>;
     answer: z.ZodOptional<z.ZodObject<{
         outcome: z.ZodEnum<{
@@ -941,9 +953,11 @@ export declare const PaperclipCheckLaterInputSchema: z.ZodObject<{
         kind: z.ZodLiteral<"research">;
         researchId: z.ZodString;
     }, z.core.$strict>], "kind">>>;
-    followUp: z.ZodOptional<z.ZodObject<{
+    followUp: z.ZodOptional<z.ZodUnion<readonly [z.ZodObject<{
         attempts: z.ZodInt;
-    }, z.core.$strict>>;
+    }, z.core.$strict>, z.ZodObject<{
+        mode: z.ZodLiteral<"until_external_event">;
+    }, z.core.$strict>]>>;
 }, z.core.$strict>;
 export declare const PaperclipCheckLaterOutputSchema: z.ZodObject<{
     issue: z.ZodObject<{
