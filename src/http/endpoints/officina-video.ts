@@ -1,4 +1,4 @@
-import { VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema } from '../../capability/video/format-ricerche.js';
+import { VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema } from '../../capability/video/format-ricerche.js';
 import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from '../../capability/video/lungo-fotogrammi.js';
@@ -878,5 +878,51 @@ export const officinaVideoFormatResearchReportGetContract = {
   paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
   querySchema: VideoFormatScopeQuerySchema,
   responseSchema: VideoFormatResearchReportFileSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format ComparisonPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatComparisonPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/confronto',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatComparisonDocumentSchema,
+  responseSchema: VideoFormatComparisonSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format ComparisonGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatComparisonGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId/confronto',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatComparisonSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format SelectionPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatSelectionPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/scelta',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatSelectionRequestSchema,
+  responseSchema: VideoFormatSelectionSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format SelectionGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatSelectionGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId/scelta',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatSelectionSchema,
   responseStatus: 200,
 } as const;

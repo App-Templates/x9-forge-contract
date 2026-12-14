@@ -222,6 +222,25 @@ const formatWithMandate: V.VideoFormat = {
 // SUMMARY 8810: six additive research entries. Gate mutations (not run here):
 // remove videoEngineFormatResearch from the corpus: 'covers every' must fail;
 // restore it afterwards. Acceptance, types and mutations are delegated to the gate.
+// SUMMARY 8811: gate mutation (not run here): removing videoEngineFormatSelectionRequest
+// from the corpus must fail 'covers every'; restore it afterwards.
+const formatComparison: V.VideoFormatComparisonDocument = {
+  mandateDigest: sha('a'), reportDigests: { astra: sha('b'), fable: sha('c') }, works: [],
+  points: [{
+    id: 'ritmo', section: 'divergono', topic: 'Ritmo', question: 'Quanto dura una scena?',
+    positions: { astra: { says: 'Breve', why: 'Tiene il passo.' }, fable: null }, workIds: [],
+  }],
+};
+const formatStoredComparison: V.VideoFormatComparison = {
+  ...formatComparison, formatId: ID, revision: 1, digest: sha('d'), composedAt: '2026-12-14T11:00:00Z',
+};
+const formatSelection: V.VideoFormatSelectionRequest = {
+  comparisonRevision: 1, comparisonDigest: sha('d'), workIds: ['opera-1'], userWorks: [],
+  decisions: [{ pointId: 'ritmo', decision: 'deciso-da-te', note: null }], confirmedBy: 'editor-3',
+};
+const formatStoredSelection: V.VideoFormatSelection = {
+  ...formatSelection, formatId: ID, revision: 1, mandateDigest: sha('a'), confirmedAt: '2026-12-14T12:00:00Z',
+};
 const formatResearchMandate = { mandateRevision: 1, mandateDigest: sha('a') };
 const formatResearchQuote: V.VideoFormatResearchQuote = {
   id: ID, ...formatResearchMandate,
@@ -1328,6 +1347,38 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'fable report': { ...formatResearchReportFile, researcher: 'fable' },
       'unknown researcher': { ...formatResearchReportFile, researcher: 'opus' },
       'empty markdown': { ...formatResearchReportFile, markdown: '' },
+    },
+  },
+  videoEngineFormatComparisonDocument: {
+    schema: V.VideoFormatComparisonDocumentSchema, minimum: 1, accepted: ['comparison'],
+    cases: {
+      comparison: formatComparison,
+      'missing fable digest': { ...formatComparison, reportDigests: { astra: formatComparison.reportDigests.astra } },
+      'unknown section': { ...formatComparison, points: [{ ...formatComparison.points[0], section: 'altro' }] },
+    },
+  },
+  videoEngineFormatComparison: {
+    schema: V.VideoFormatComparisonSchema, minimum: 1, accepted: ['stored comparison'],
+    cases: {
+      'stored comparison': formatStoredComparison,
+      'missing digest': { ...formatStoredComparison, digest: undefined },
+      'zero revision': { ...formatStoredComparison, revision: 0 },
+    },
+  },
+  videoEngineFormatSelectionRequest: {
+    schema: V.VideoFormatSelectionRequestSchema, minimum: 1, accepted: ['selection'],
+    cases: {
+      selection: formatSelection,
+      'missing comparison digest': { ...formatSelection, comparisonDigest: undefined },
+      '13 works': { ...formatSelection, workIds: Array.from({ length: 13 }, (_, i) => `opera-${i}`) },
+    },
+  },
+  videoEngineFormatSelection: {
+    schema: V.VideoFormatSelectionSchema, minimum: 1, accepted: ['stored selection'],
+    cases: {
+      'stored selection': formatStoredSelection,
+      'missing confirmation time': { ...formatStoredSelection, confirmedAt: undefined },
+      'no works': { ...formatStoredSelection, workIds: [] },
     },
   },
 };
