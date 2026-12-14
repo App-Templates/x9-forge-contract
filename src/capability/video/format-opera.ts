@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { CapabilityAgentScopeSchema } from '../capability-call-identity.js';
-import { VideoEngineRevisionSchema } from './engine.js';
+import { VideoEngineIdSchema, VideoEngineRevisionSchema } from './engine.js';
 import { VideoFormatDigestSchema, VideoFormatIdSchema } from './format-brief.js';
 import {
-  VIDEO_FORMAT_MAX_SELECTED_WORKS, VideoFormatWorkAccessSchema, VideoFormatWorkIdSchema,
+  VIDEO_FORMAT_MAX_SELECTED_WORKS, VideoFormatResearchApprovalSchema, VideoFormatWorkAccessSchema,
+  VideoFormatWorkIdSchema,
 } from './format-ricerche.js';
 import { VIDEO_MODEL_REF_MEDIA_TYPES } from './modella.js';
 
@@ -324,3 +325,90 @@ export const VideoFormatPackageRefusalSchema = z.enum([
   'motore_non_disponibile',
 ]);
 export type VideoFormatPackageRefusal = z.infer<typeof VideoFormatPackageRefusalSchema>;
+
+/** The only kind of audio served when listening to a point of a public work. */
+export const VIDEO_FORMAT_LISTEN_MEDIA_TYPES = ['audio/mpeg'] as const;
+
+/** Picture and sound are measured by the engine; speech by the paid transcription service. */
+export const VideoFormatMeasurePartSchema = z.enum(['immagine', 'audio', 'parlato']);
+export type VideoFormatMeasurePart = z.infer<typeof VideoFormatMeasurePartSchema>;
+
+/** An unknown tariff is null, never a zero-cost placeholder. */
+export const VideoFormatMeasurePartQuoteSchema = z.strictObject({
+  estimatedUsd: AmountSchema.nullable(),
+  paid: z.boolean(),
+});
+export type VideoFormatMeasurePartQuote = z.infer<typeof VideoFormatMeasurePartQuoteSchema>;
+
+export const VideoFormatMeasureQuoteRequestSchema = z.strictObject({
+  selectionRevision: VideoEngineRevisionSchema,
+});
+export type VideoFormatMeasureQuoteRequest = z.infer<typeof VideoFormatMeasureQuoteRequestSchema>;
+
+/** The cap per work comes from the engine; audio is null on a protected work. */
+export const VideoFormatMeasureQuoteSchema = z.strictObject({
+  id: VideoEngineIdSchema,
+  workId: VideoFormatWorkIdSchema,
+  selectionRevision: VideoEngineRevisionSchema,
+  durationSeconds: DurationSchema,
+  parts: z.strictObject({
+    immagine: VideoFormatMeasurePartQuoteSchema,
+    audio: VideoFormatMeasurePartQuoteSchema.nullable(),
+    parlato: VideoFormatMeasurePartQuoteSchema,
+  }),
+  estimatedUsd: AmountSchema.nullable(),
+  capUsd: z.number().positive().finite(),
+  tariffDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  tariffFresh: z.boolean(),
+  expiresAt: TimestampSchema,
+});
+export type VideoFormatMeasureQuote = z.infer<typeof VideoFormatMeasureQuoteSchema>;
+
+export const VideoFormatMeasureStartRequestSchema = z.strictObject({
+  quoteId: VideoEngineIdSchema,
+  selectionRevision: VideoEngineRevisionSchema,
+  approvedUsd: z.number().positive().finite(),
+  approvedBy: AuthorSchema,
+});
+export type VideoFormatMeasureStartRequest = z.infer<typeof VideoFormatMeasureStartRequestSchema>;
+
+export const VideoFormatMeasurePartStatusSchema = z.enum(['da-fare', 'in-corso', 'fatta', 'fallita']);
+export type VideoFormatMeasurePartStatus = z.infer<typeof VideoFormatMeasurePartStatusSchema>;
+
+/** A stored measure always carries the approval of its spend. */
+export const VideoFormatMeasureRunSchema = z.strictObject({
+  formatId: VideoFormatIdSchema,
+  workId: VideoFormatWorkIdSchema,
+  selectionRevision: VideoEngineRevisionSchema,
+  approval: VideoFormatResearchApprovalSchema,
+  status: VideoFormatMeasureStatusSchema,
+  parts: z.strictObject({
+    immagine: VideoFormatMeasurePartStatusSchema,
+    audio: VideoFormatMeasurePartStatusSchema.nullable(),
+    parlato: VideoFormatMeasurePartStatusSchema,
+  }),
+  spentUsd: AmountSchema.nullable(),
+  error: z.string().min(1).max(300).nullable(),
+  startedAt: TimestampSchema,
+  finishedAt: TimestampSchema.nullable(),
+});
+export type VideoFormatMeasureRun = z.infer<typeof VideoFormatMeasureRunSchema>;
+
+/** Seconds as text because they travel in the query. */
+const ListenSecondSchema = z.string().regex(/^\d{1,5}(\.\d{1,3})?$/);
+
+/** The engine refuses a protected work and a stretch over 60 seconds. */
+export const VideoFormatListenQuerySchema = z.strictObject({
+  ...CapabilityAgentScopeSchema.shape,
+  fromS: ListenSecondSchema,
+  toS: ListenSecondSchema,
+});
+export type VideoFormatListenQuery = z.infer<typeof VideoFormatListenQuerySchema>;
+
+export const VideoFormatMeasureRefusalSchema = z.enum([
+  'format_sconosciuto', 'opera_sconosciuta', 'opera_non_scelta', 'scelta_cambiata',
+  'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
+  'tariffa_scaduta', 'misura_gia_avviata', 'chiave_mancante', 'niente_audio',
+  'motore_non_disponibile',
+]);
+export type VideoFormatMeasureRefusal = z.infer<typeof VideoFormatMeasureRefusalSchema>;
