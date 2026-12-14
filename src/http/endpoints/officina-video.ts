@@ -993,6 +993,17 @@ export const officinaVideoFormatWorkGetContract = {
   responseStatus: 200,
 } as const;
 
+/** cap-video -> engine: retry the failed download of a selected public work; answers the work list. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatWorkDownloadRetryContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/opere/:workId/scarico',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatWorkListSchema,
+  responseStatus: 202,
+} as const;
+
 /** cap-video -> engine: quote the measure of a work. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
 export const officinaVideoFormatMeasureQuoteContract = {
   errorSchema: VideoEngineErrorSchema,

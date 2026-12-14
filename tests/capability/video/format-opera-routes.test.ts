@@ -17,6 +17,7 @@ const workId = 'opera-1';
 const routes = [
   ['videoEngineFormatWorkList', endpoints.officinaVideoFormatWorkListContract, 'GET', '/api/format/:formatId/opere', 200, undefined, undefined, 'videoEngineFormatWorkList', VideoFormatWorkListSchema],
   ['videoEngineFormatWorkGet', endpoints.officinaVideoFormatWorkGetContract, 'GET', '/api/format/:formatId/opere/:workId', 200, undefined, undefined, 'videoEngineFormatWork', VideoFormatWorkSchema],
+  ['videoEngineFormatWorkDownloadRetry', endpoints.officinaVideoFormatWorkDownloadRetryContract, 'POST', '/api/format/:formatId/opere/:workId/scarico', 202, undefined, undefined, 'videoEngineFormatWorkList', VideoFormatWorkListSchema],
   ['videoEngineFormatMeasureQuote', endpoints.officinaVideoFormatMeasureQuoteContract, 'POST', '/api/format/:formatId/opere/:workId/misura/preventivo', 200, 'videoEngineFormatMeasureQuoteRequest', VideoFormatMeasureQuoteRequestSchema, 'videoEngineFormatMeasureQuote', VideoFormatMeasureQuoteSchema],
   ['videoEngineFormatMeasureStart', endpoints.officinaVideoFormatMeasureStartContract, 'POST', '/api/format/:formatId/opere/:workId/misura', 202, 'videoEngineFormatMeasureStartRequest', VideoFormatMeasureStartRequestSchema, 'videoEngineFormatMeasureRun', VideoFormatMeasureRunSchema],
   ['videoEngineFormatMeasureGet', endpoints.officinaVideoFormatMeasureGetContract, 'GET', '/api/format/:formatId/opere/:workId/misura', 200, undefined, undefined, 'videoEngineFormatMeasureRun', VideoFormatMeasureRunSchema],
@@ -25,6 +26,10 @@ const routes = [
 // SUMMARY 8815: gate mutations (not run here): replace /misura/preventivo with
 // /misura/stima: the quote method/path/status case must fail, then restore.
 // Removing videoEngineFormatMeasureRun from the parity corpus must fail 'covers every'.
+// SUMMARY 8992: gate mutations, not run here: changing the retry responseStatus to 200
+// must fail its method/path/status case; removing videoEngineFormatWorkDownloadRetry
+// from the catalog must fail 'publishes six authenticated transports'. Restore afterwards.
+// Acceptance and type checks are delegated to the gate.
 describe('format work and measure routes', () => {
   for (const [name, contract, method, path, responseStatus, , requestSchema, , responseSchema] of routes) {
     it(`${name} publishes its method, path, status and schemas`, () => {
@@ -60,7 +65,7 @@ describe('format work and measure routes', () => {
     });
   }
 
-  it('publishes five authenticated transports with fully supported contracts', () => {
+  it('publishes six authenticated transports with fully supported contracts', () => {
     const { contracts, transports } = getPortableCapabilityContracts();
     for (const [name, contract, method, path, , requestContract, , responseContract] of routes) {
       expect(transports[name], name).toEqual({
@@ -76,6 +81,20 @@ describe('format work and measure routes', () => {
         }
       }
     }
+  });
+
+  it('accepts retry response lists with and without preparations', () => {
+    const schema = endpoints.officinaVideoFormatWorkDownloadRetryContract.responseSchema;
+    const list = { formatId, works: [] };
+    expect(schema.parse(list)).toEqual(list);
+    const preparing = {
+      ...list,
+      preparations: [
+        { workId, state: 'in-corso' },
+        { workId: 'opera-fallita', state: 'fallita', failure: 'sito_non_ammesso' },
+      ],
+    };
+    expect(schema.parse(preparing)).toEqual(preparing);
   });
 
   it('keeps every catalog method and path pair unique', () => {
