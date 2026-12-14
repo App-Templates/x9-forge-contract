@@ -108,11 +108,11 @@ export declare const VideoLongResearchSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type VideoLongResearch = z.infer<typeof VideoLongResearchSchema>;
 export declare const VideoLongResearchRefusalSchema: z.ZodEnum<{
-    bozza_non_approvata: "bozza_non_approvata";
     revisione_cambiata: "revisione_cambiata";
+    motore_non_disponibile: "motore_non_disponibile";
     impronta_diversa: "impronta_diversa";
     ricerca_gia_avviata: "ricerca_gia_avviata";
-    motore_non_disponibile: "motore_non_disponibile";
+    bozza_non_approvata: "bozza_non_approvata";
 }>;
 export type VideoLongResearchRefusal = z.infer<typeof VideoLongResearchRefusalSchema>;
 /**

@@ -18,6 +18,13 @@ export declare const VIDEO_FORMAT_RESEARCHER_ROUTES: {
     readonly astra: "cap-ricerca";
     readonly fable: "regia";
 };
+/** «manuale» is a report launched outside the product and uploaded by a person. */
+export declare const VideoFormatResearchOriginSchema: z.ZodEnum<{
+    manuale: "manuale";
+    "cap-ricerca": "cap-ricerca";
+    regia: "regia";
+}>;
+export type VideoFormatResearchOrigin = z.infer<typeof VideoFormatResearchOriginSchema>;
 export declare const VideoFormatWorkIdSchema: z.ZodString;
 export type VideoFormatWorkId = z.infer<typeof VideoFormatWorkIdSchema>;
 export declare const VideoFormatWorkAccessSchema: z.ZodEnum<{
@@ -84,12 +91,33 @@ export declare const VideoFormatResearchApprovalSchema: z.ZodObject<{
     approvedAt: z.ZodString;
 }, z.core.$strict>;
 export type VideoFormatResearchApproval = z.infer<typeof VideoFormatResearchApprovalSchema>;
+export declare const VideoFormatResearchFailureReasonSchema: z.ZodEnum<{
+    tetto_esaurito: "tetto_esaurito";
+    ricerca_fallita: "ricerca_fallita";
+    tempo_scaduto: "tempo_scaduto";
+    via_non_disponibile: "via_non_disponibile";
+    rapporto_non_valido: "rapporto_non_valido";
+}>;
+export type VideoFormatResearchFailureReason = z.infer<typeof VideoFormatResearchFailureReasonSchema>;
+export declare const VideoFormatResearchFailureSchema: z.ZodObject<{
+    reason: z.ZodEnum<{
+        tetto_esaurito: "tetto_esaurito";
+        ricerca_fallita: "ricerca_fallita";
+        tempo_scaduto: "tempo_scaduto";
+        via_non_disponibile: "via_non_disponibile";
+        rapporto_non_valido: "rapporto_non_valido";
+    }>;
+    detail: z.ZodString;
+    failedAt: z.ZodString;
+}, z.core.$strict>;
+export type VideoFormatResearchFailure = z.infer<typeof VideoFormatResearchFailureSchema>;
 export declare const VideoFormatResearchReportStateSchema: z.ZodObject<{
     researcher: z.ZodEnum<{
         astra: "astra";
         fable: "fable";
     }>;
     route: z.ZodEnum<{
+        manuale: "manuale";
         "cap-ricerca": "cap-ricerca";
         regia: "regia";
     }>;
@@ -110,12 +138,21 @@ export declare const VideoFormatResearchReportStateSchema: z.ZodObject<{
     hasReport: z.ZodBoolean;
     startedAt: z.ZodString;
     finishedAt: z.ZodNullable<z.ZodString>;
+    /** The engine sets state to failed or budget_exhausted together with failure. */
+    failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        reason: z.ZodEnum<{
+            tetto_esaurito: "tetto_esaurito";
+            ricerca_fallita: "ricerca_fallita";
+            tempo_scaduto: "tempo_scaduto";
+            via_non_disponibile: "via_non_disponibile";
+            rapporto_non_valido: "rapporto_non_valido";
+        }>;
+        detail: z.ZodString;
+        failedAt: z.ZodString;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 export type VideoFormatResearchReportState = z.infer<typeof VideoFormatResearchReportStateSchema>;
-/** The engine checks quote approval and mandate revisions/digests, rejecting
- * reports whose received mandate digest differs from the start as impronta_diversa.
- */
-export declare const VideoFormatResearchSchema: z.ZodObject<{
+export declare const VideoFormatAutomaticResearchSchema: z.ZodObject<{
     formatId: z.ZodString;
     mandateRevision: z.ZodNumber;
     mandateDigest: z.ZodString;
@@ -144,6 +181,17 @@ export declare const VideoFormatResearchSchema: z.ZodObject<{
             hasReport: z.ZodBoolean;
             startedAt: z.ZodString;
             finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
             researcher: z.ZodLiteral<"astra">;
             route: z.ZodLiteral<"cap-ricerca">;
         }, z.core.$strict>;
@@ -165,6 +213,17 @@ export declare const VideoFormatResearchSchema: z.ZodObject<{
             hasReport: z.ZodBoolean;
             startedAt: z.ZodString;
             finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
             researcher: z.ZodLiteral<"fable">;
             route: z.ZodLiteral<"regia">;
         }, z.core.$strict>;
@@ -172,7 +231,247 @@ export declare const VideoFormatResearchSchema: z.ZodObject<{
     startedAt: z.ZodString;
     finishedAt: z.ZodNullable<z.ZodString>;
 }, z.core.$strict>;
+/** Both reports are uploaded by a person: no quote, approval or research id. */
+export declare const VideoFormatManualResearchSchema: z.ZodObject<{
+    formatId: z.ZodString;
+    mandateRevision: z.ZodNumber;
+    mandateDigest: z.ZodString;
+    approval: z.ZodNull;
+    startedBy: z.ZodString;
+    reports: z.ZodObject<{
+        astra: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"astra">;
+            route: z.ZodLiteral<"manuale">;
+            researchId: z.ZodNull;
+        }, z.core.$strict>;
+        fable: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"fable">;
+            route: z.ZodLiteral<"manuale">;
+            researchId: z.ZodNull;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+    startedAt: z.ZodString;
+    finishedAt: z.ZodNullable<z.ZodString>;
+}, z.core.$strict>;
+/** The engine checks quote approval and mandate revisions/digests, rejecting
+ * reports whose received mandate digest differs from the start as impronta_diversa.
+ * The automatic and manual forms cannot be mixed.
+ */
+export declare const VideoFormatResearchSchema: z.ZodUnion<readonly [z.ZodObject<{
+    formatId: z.ZodString;
+    mandateRevision: z.ZodNumber;
+    mandateDigest: z.ZodString;
+    approval: z.ZodObject<{
+        quoteId: z.ZodString;
+        approvedUsd: z.ZodNumber;
+        approvedBy: z.ZodString;
+        approvedAt: z.ZodString;
+    }, z.core.$strict>;
+    reports: z.ZodObject<{
+        astra: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            researchId: z.ZodNullable<z.ZodString>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"astra">;
+            route: z.ZodLiteral<"cap-ricerca">;
+        }, z.core.$strict>;
+        fable: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            researchId: z.ZodNullable<z.ZodString>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"fable">;
+            route: z.ZodLiteral<"regia">;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+    startedAt: z.ZodString;
+    finishedAt: z.ZodNullable<z.ZodString>;
+}, z.core.$strict>, z.ZodObject<{
+    formatId: z.ZodString;
+    mandateRevision: z.ZodNumber;
+    mandateDigest: z.ZodString;
+    approval: z.ZodNull;
+    startedBy: z.ZodString;
+    reports: z.ZodObject<{
+        astra: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"astra">;
+            route: z.ZodLiteral<"manuale">;
+            researchId: z.ZodNull;
+        }, z.core.$strict>;
+        fable: z.ZodObject<{
+            mandateRevision: z.ZodNumber;
+            mandateDigest: z.ZodString;
+            state: z.ZodEnum<{
+                failed: "failed";
+                completed: "completed";
+                queued: "queued";
+                running: "running";
+                budget_exhausted: "budget_exhausted";
+            }>;
+            summary: z.ZodNullable<z.ZodString>;
+            worksProposed: z.ZodNumber;
+            sourcesRead: z.ZodNumber;
+            spentUsd: z.ZodNullable<z.ZodNumber>;
+            hasReport: z.ZodBoolean;
+            startedAt: z.ZodString;
+            finishedAt: z.ZodNullable<z.ZodString>;
+            failure: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                reason: z.ZodEnum<{
+                    tetto_esaurito: "tetto_esaurito";
+                    ricerca_fallita: "ricerca_fallita";
+                    tempo_scaduto: "tempo_scaduto";
+                    via_non_disponibile: "via_non_disponibile";
+                    rapporto_non_valido: "rapporto_non_valido";
+                }>;
+                detail: z.ZodString;
+                failedAt: z.ZodString;
+            }, z.core.$strict>>>;
+            researcher: z.ZodLiteral<"fable">;
+            route: z.ZodLiteral<"manuale">;
+            researchId: z.ZodNull;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+    startedAt: z.ZodString;
+    finishedAt: z.ZodNullable<z.ZodString>;
+}, z.core.$strict>]>;
 export type VideoFormatResearch = z.infer<typeof VideoFormatResearchSchema>;
+/** The engine checks revision and digest as for a quoted start. */
+export declare const VideoFormatManualResearchStartRequestSchema: z.ZodObject<{
+    mandateRevision: z.ZodNumber;
+    mandateDigest: z.ZodString;
+    startedBy: z.ZodString;
+}, z.core.$strict>;
+export type VideoFormatManualResearchStartRequest = z.infer<typeof VideoFormatManualResearchStartRequestSchema>;
 /** The researcher is supplied by the report route. */
 export declare const VideoFormatResearchReportDocumentSchema: z.ZodObject<{
     mandateDigest: z.ZodString;
@@ -231,6 +530,9 @@ export declare const VideoFormatResearchRefusalSchema: z.ZodEnum<{
     ricercatore_non_pronto: "ricercatore_non_pronto";
     rapporto_mancante: "rapporto_mancante";
     rapporto_doppio: "rapporto_doppio";
+    ricerca_non_avviata: "ricerca_non_avviata";
+    esito_gia_registrato: "esito_gia_registrato";
+    ricerca_a_mano: "ricerca_a_mano";
 }>;
 export type VideoFormatResearchRefusal = z.infer<typeof VideoFormatResearchRefusalSchema>;
 /** Keeps the works to study within what one selection can realistically cover. */
@@ -476,6 +778,30 @@ export declare const VideoFormatSelectionRefusalSchema: z.ZodEnum<{
     confronto_cambiato: "confronto_cambiato";
     opera_sconosciuta: "opera_sconosciuta";
     troppe_opere: "troppe_opere";
+    scelta_mancante: "scelta_mancante";
 }>;
 export type VideoFormatSelectionRefusal = z.infer<typeof VideoFormatSelectionRefusalSchema>;
+/** The engine rejects a route that differs from VIDEO_FORMAT_RESEARCHER_ROUTES[researcher]. */
+export declare const VideoFormatResearchLaunchDocumentSchema: z.ZodObject<{
+    mandateDigest: z.ZodString;
+    route: z.ZodEnum<{
+        "cap-ricerca": "cap-ricerca";
+        regia: "regia";
+    }>;
+    researchId: z.ZodString;
+}, z.core.$strict>;
+export type VideoFormatResearchLaunchDocument = z.infer<typeof VideoFormatResearchLaunchDocumentSchema>;
+export declare const VideoFormatResearchFailureDocumentSchema: z.ZodObject<{
+    mandateDigest: z.ZodString;
+    reason: z.ZodEnum<{
+        tetto_esaurito: "tetto_esaurito";
+        ricerca_fallita: "ricerca_fallita";
+        tempo_scaduto: "tempo_scaduto";
+        via_non_disponibile: "via_non_disponibile";
+        rapporto_non_valido: "rapporto_non_valido";
+    }>;
+    detail: z.ZodString;
+    spentUsd: z.ZodNullable<z.ZodNumber>;
+}, z.core.$strict>;
+export type VideoFormatResearchFailureDocument = z.infer<typeof VideoFormatResearchFailureDocumentSchema>;
 //# sourceMappingURL=format-ricerche.d.ts.map

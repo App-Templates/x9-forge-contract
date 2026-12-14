@@ -72,8 +72,8 @@ export declare const VideoLongProductionSettingsPutToolInputSchema: z.ZodObject<
         voice: z.ZodString;
     }, z.core.$strict>;
     subtitles: z.ZodEnum<{
-        morbidi: "morbidi";
         nessuno: "nessuno";
+        morbidi: "morbidi";
     }>;
 }, z.core.$strict>;
 export type VideoLongProductionSettingsPutToolInput = z.infer<typeof VideoLongProductionSettingsPutToolInputSchema>;
@@ -195,8 +195,8 @@ export declare const VideoLongProductionGetToolResponseSchema: z.ZodObject<{
             voice: z.ZodString;
         }, z.core.$strict>;
         subtitles: z.ZodEnum<{
-            morbidi: "morbidi";
             nessuno: "nessuno";
+            morbidi: "morbidi";
         }>;
     }, z.core.$strict>>;
     chapters: z.ZodArray<z.ZodObject<{
@@ -391,8 +391,8 @@ export declare const VideoLongFramesApproveToolResponseSchema: z.ZodDiscriminate
 }, z.core.$strict>, z.ZodObject<{
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
-        impronta_diversa: "impronta_diversa";
         motore_non_disponibile: "motore_non_disponibile";
+        impronta_diversa: "impronta_diversa";
         progetto_sconosciuto: "progetto_sconosciuto";
         revisione_superata: "revisione_superata";
         capitoli_non_approvati: "capitoli_non_approvati";
@@ -428,8 +428,8 @@ export declare const VideoLongProductionSettingsPutToolResponseSchema: z.ZodDisc
                 voice: z.ZodString;
             }, z.core.$strict>;
             subtitles: z.ZodEnum<{
-                morbidi: "morbidi";
                 nessuno: "nessuno";
+                morbidi: "morbidi";
             }>;
         }, z.core.$strict>>;
         chapters: z.ZodArray<z.ZodObject<{
@@ -521,9 +521,9 @@ export declare const VideoLongRunQuoteToolResponseSchema: z.ZodDiscriminatedUnio
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
         motore_non_disponibile: "motore_non_disponibile";
+        tariffa_scaduta: "tariffa_scaduta";
         piano_non_approvato: "piano_non_approvato";
         fotogrammi_non_approvati: "fotogrammi_non_approvati";
-        tariffa_scaduta: "tariffa_scaduta";
         fornitore_non_pronto: "fornitore_non_pronto";
         progetto_sconosciuto: "progetto_sconosciuto";
         voce_mancante: "voce_mancante";
@@ -557,8 +557,8 @@ export declare const VideoLongRunStartToolResponseSchema: z.ZodDiscriminatedUnio
                 voice: z.ZodString;
             }, z.core.$strict>;
             subtitles: z.ZodEnum<{
-                morbidi: "morbidi";
                 nessuno: "nessuno";
+                morbidi: "morbidi";
             }>;
         }, z.core.$strict>>;
         chapters: z.ZodArray<z.ZodObject<{
@@ -610,12 +610,12 @@ export declare const VideoLongRunStartToolResponseSchema: z.ZodDiscriminatedUnio
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
         motore_non_disponibile: "motore_non_disponibile";
-        piano_non_approvato: "piano_non_approvato";
-        fotogrammi_non_approvati: "fotogrammi_non_approvati";
         preventivo_scaduto: "preventivo_scaduto";
         preventivo_diverso: "preventivo_diverso";
         tetto_superato: "tetto_superato";
         tariffa_scaduta: "tariffa_scaduta";
+        piano_non_approvato: "piano_non_approvato";
+        fotogrammi_non_approvati: "fotogrammi_non_approvati";
         fornitore_non_pronto: "fornitore_non_pronto";
         tappa_gia_in_corso: "tappa_gia_in_corso";
         esito_incerto: "esito_incerto";
@@ -651,8 +651,8 @@ export declare const VideoLongChapterFramesApproveToolResponseSchema: z.ZodDiscr
 }, z.core.$strict>, z.ZodObject<{
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
-        impronta_diversa: "impronta_diversa";
         motore_non_disponibile: "motore_non_disponibile";
+        impronta_diversa: "impronta_diversa";
         progetto_sconosciuto: "progetto_sconosciuto";
         revisione_superata: "revisione_superata";
         fotogrammi_non_trovati: "fotogrammi_non_trovati";

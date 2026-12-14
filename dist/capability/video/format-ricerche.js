@@ -13,6 +13,8 @@ export const VIDEO_FORMAT_RESEARCHER_ROUTES = {
     astra: 'cap-ricerca',
     fable: 'regia',
 };
+/** «manuale» is a report launched outside the product and uploaded by a person. */
+export const VideoFormatResearchOriginSchema = z.enum([...VideoFormatResearchRouteSchema.options, 'manuale']);
 const TimestampSchema = z.string().min(1).max(40);
 export const VideoFormatWorkIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 export const VideoFormatWorkAccessSchema = z.enum(['pubblica', 'protetta']);
@@ -60,9 +62,17 @@ export const VideoFormatResearchApprovalSchema = z.strictObject({
     approvedBy: z.string().min(1).max(256),
     approvedAt: TimestampSchema,
 });
+export const VideoFormatResearchFailureReasonSchema = z.enum([
+    'tetto_esaurito', 'ricerca_fallita', 'tempo_scaduto', 'via_non_disponibile', 'rapporto_non_valido',
+]);
+export const VideoFormatResearchFailureSchema = z.strictObject({
+    reason: VideoFormatResearchFailureReasonSchema,
+    detail: z.string().min(1).max(300),
+    failedAt: TimestampSchema,
+});
 export const VideoFormatResearchReportStateSchema = z.strictObject({
     researcher: VideoFormatResearcherSchema,
-    route: VideoFormatResearchRouteSchema,
+    route: VideoFormatResearchOriginSchema,
     mandateRevision: VideoEngineRevisionSchema,
     mandateDigest: VideoFormatDigestSchema,
     state: ResearchStateSchema,
@@ -74,11 +84,10 @@ export const VideoFormatResearchReportStateSchema = z.strictObject({
     hasReport: z.boolean(),
     startedAt: TimestampSchema,
     finishedAt: TimestampSchema.nullable(),
+    /** The engine sets state to failed or budget_exhausted together with failure. */
+    failure: VideoFormatResearchFailureSchema.nullable().optional(),
 });
-/** The engine checks quote approval and mandate revisions/digests, rejecting
- * reports whose received mandate digest differs from the start as impronta_diversa.
- */
-export const VideoFormatResearchSchema = z.strictObject({
+export const VideoFormatAutomaticResearchSchema = z.strictObject({
     formatId: VideoFormatIdSchema,
     mandateRevision: VideoEngineRevisionSchema,
     mandateDigest: VideoFormatDigestSchema,
@@ -95,6 +104,39 @@ export const VideoFormatResearchSchema = z.strictObject({
     }),
     startedAt: TimestampSchema,
     finishedAt: TimestampSchema.nullable(),
+});
+/** Both reports are uploaded by a person: no quote, approval or research id. */
+export const VideoFormatManualResearchSchema = z.strictObject({
+    formatId: VideoFormatIdSchema,
+    mandateRevision: VideoEngineRevisionSchema,
+    mandateDigest: VideoFormatDigestSchema,
+    approval: z.null(),
+    startedBy: z.string().min(1).max(256),
+    reports: z.strictObject({
+        astra: VideoFormatResearchReportStateSchema.extend({
+            researcher: z.literal('astra'),
+            route: z.literal('manuale'),
+            researchId: z.null(),
+        }),
+        fable: VideoFormatResearchReportStateSchema.extend({
+            researcher: z.literal('fable'),
+            route: z.literal('manuale'),
+            researchId: z.null(),
+        }),
+    }),
+    startedAt: TimestampSchema,
+    finishedAt: TimestampSchema.nullable(),
+});
+/** The engine checks quote approval and mandate revisions/digests, rejecting
+ * reports whose received mandate digest differs from the start as impronta_diversa.
+ * The automatic and manual forms cannot be mixed.
+ */
+export const VideoFormatResearchSchema = z.union([VideoFormatAutomaticResearchSchema, VideoFormatManualResearchSchema]);
+/** The engine checks revision and digest as for a quoted start. */
+export const VideoFormatManualResearchStartRequestSchema = z.strictObject({
+    mandateRevision: VideoEngineRevisionSchema,
+    mandateDigest: VideoFormatDigestSchema,
+    startedBy: z.string().min(1).max(256),
 });
 /** The researcher is supplied by the report route. */
 export const VideoFormatResearchReportDocumentSchema = z.strictObject({
@@ -114,6 +156,7 @@ export const VideoFormatResearchRefusalSchema = z.enum([
     'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
     'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
     'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
+    'ricerca_non_avviata', 'esito_gia_registrato', 'ricerca_a_mano',
 ]);
 /** Keeps the works to study within what one selection can realistically cover. */
 export const VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
@@ -187,5 +230,18 @@ export const VideoFormatSelectionSchema = z.strictObject({
 export const VideoFormatSelectionRefusalSchema = z.enum([
     'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
     'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+    'scelta_mancante',
 ]);
+/** The engine rejects a route that differs from VIDEO_FORMAT_RESEARCHER_ROUTES[researcher]. */
+export const VideoFormatResearchLaunchDocumentSchema = z.strictObject({
+    mandateDigest: VideoFormatDigestSchema,
+    route: VideoFormatResearchRouteSchema,
+    researchId: ResearchIdSchema,
+});
+export const VideoFormatResearchFailureDocumentSchema = z.strictObject({
+    mandateDigest: VideoFormatDigestSchema,
+    reason: VideoFormatResearchFailureReasonSchema,
+    detail: z.string().min(1).max(300),
+    spentUsd: z.number().min(0).finite().nullable(),
+});
 //# sourceMappingURL=format-ricerche.js.map

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VideoFormatSelectionRefusalSchema = exports.VideoFormatSelectionSchema = exports.VideoFormatSelectionRequestSchema = exports.VideoFormatPointDecisionSchema = exports.VideoFormatDecisionSchema = exports.VideoFormatComparisonSchema = exports.VideoFormatComparisonDocumentSchema = exports.VideoFormatComparisonPointSchema = exports.VideoFormatComparisonPositionSchema = exports.VideoFormatComparisonSectionSchema = exports.VideoFormatProposedWorkSchema = exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS = exports.VIDEO_FORMAT_MAX_USER_WORKS = exports.VIDEO_FORMAT_MAX_SELECTED_WORKS = exports.VideoFormatResearchRefusalSchema = exports.VideoFormatResearchReportFileSchema = exports.VideoFormatResearchReportDocumentSchema = exports.VideoFormatResearchSchema = exports.VideoFormatResearchReportStateSchema = exports.VideoFormatResearchApprovalSchema = exports.VideoFormatResearchStartRequestSchema = exports.VideoFormatResearchQuoteSchema = exports.VideoFormatResearchQuoteRequestSchema = exports.VideoFormatResearcherQuoteSchema = exports.VideoFormatReportWorkSchema = exports.VideoFormatWorkAccessSchema = exports.VideoFormatWorkIdSchema = exports.VIDEO_FORMAT_RESEARCHER_ROUTES = exports.VideoFormatResearchRouteSchema = exports.VideoFormatResearcherSchema = exports.VIDEO_FORMAT_REPORT_MAX_CHARS = exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS = void 0;
+exports.VideoFormatResearchFailureDocumentSchema = exports.VideoFormatResearchLaunchDocumentSchema = exports.VideoFormatSelectionRefusalSchema = exports.VideoFormatSelectionSchema = exports.VideoFormatSelectionRequestSchema = exports.VideoFormatPointDecisionSchema = exports.VideoFormatDecisionSchema = exports.VideoFormatComparisonSchema = exports.VideoFormatComparisonDocumentSchema = exports.VideoFormatComparisonPointSchema = exports.VideoFormatComparisonPositionSchema = exports.VideoFormatComparisonSectionSchema = exports.VideoFormatProposedWorkSchema = exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS = exports.VIDEO_FORMAT_MAX_USER_WORKS = exports.VIDEO_FORMAT_MAX_SELECTED_WORKS = exports.VideoFormatResearchRefusalSchema = exports.VideoFormatResearchReportFileSchema = exports.VideoFormatResearchReportDocumentSchema = exports.VideoFormatManualResearchStartRequestSchema = exports.VideoFormatResearchSchema = exports.VideoFormatManualResearchSchema = exports.VideoFormatAutomaticResearchSchema = exports.VideoFormatResearchReportStateSchema = exports.VideoFormatResearchFailureSchema = exports.VideoFormatResearchFailureReasonSchema = exports.VideoFormatResearchApprovalSchema = exports.VideoFormatResearchStartRequestSchema = exports.VideoFormatResearchQuoteSchema = exports.VideoFormatResearchQuoteRequestSchema = exports.VideoFormatResearcherQuoteSchema = exports.VideoFormatReportWorkSchema = exports.VideoFormatWorkAccessSchema = exports.VideoFormatWorkIdSchema = exports.VideoFormatResearchOriginSchema = exports.VIDEO_FORMAT_RESEARCHER_ROUTES = exports.VideoFormatResearchRouteSchema = exports.VideoFormatResearcherSchema = exports.VIDEO_FORMAT_REPORT_MAX_CHARS = exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS = void 0;
 const zod_1 = require("zod");
 const research_js_1 = require("../ricerca/research.cjs");
 const engine_js_1 = require("./engine.cjs");
@@ -16,6 +16,8 @@ exports.VIDEO_FORMAT_RESEARCHER_ROUTES = {
     astra: 'cap-ricerca',
     fable: 'regia',
 };
+/** «manuale» is a report launched outside the product and uploaded by a person. */
+exports.VideoFormatResearchOriginSchema = zod_1.z.enum([...exports.VideoFormatResearchRouteSchema.options, 'manuale']);
 const TimestampSchema = zod_1.z.string().min(1).max(40);
 exports.VideoFormatWorkIdSchema = zod_1.z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 exports.VideoFormatWorkAccessSchema = zod_1.z.enum(['pubblica', 'protetta']);
@@ -63,9 +65,17 @@ exports.VideoFormatResearchApprovalSchema = zod_1.z.strictObject({
     approvedBy: zod_1.z.string().min(1).max(256),
     approvedAt: TimestampSchema,
 });
+exports.VideoFormatResearchFailureReasonSchema = zod_1.z.enum([
+    'tetto_esaurito', 'ricerca_fallita', 'tempo_scaduto', 'via_non_disponibile', 'rapporto_non_valido',
+]);
+exports.VideoFormatResearchFailureSchema = zod_1.z.strictObject({
+    reason: exports.VideoFormatResearchFailureReasonSchema,
+    detail: zod_1.z.string().min(1).max(300),
+    failedAt: TimestampSchema,
+});
 exports.VideoFormatResearchReportStateSchema = zod_1.z.strictObject({
     researcher: exports.VideoFormatResearcherSchema,
-    route: exports.VideoFormatResearchRouteSchema,
+    route: exports.VideoFormatResearchOriginSchema,
     mandateRevision: engine_js_1.VideoEngineRevisionSchema,
     mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
     state: research_js_1.ResearchStateSchema,
@@ -77,11 +87,10 @@ exports.VideoFormatResearchReportStateSchema = zod_1.z.strictObject({
     hasReport: zod_1.z.boolean(),
     startedAt: TimestampSchema,
     finishedAt: TimestampSchema.nullable(),
+    /** The engine sets state to failed or budget_exhausted together with failure. */
+    failure: exports.VideoFormatResearchFailureSchema.nullable().optional(),
 });
-/** The engine checks quote approval and mandate revisions/digests, rejecting
- * reports whose received mandate digest differs from the start as impronta_diversa.
- */
-exports.VideoFormatResearchSchema = zod_1.z.strictObject({
+exports.VideoFormatAutomaticResearchSchema = zod_1.z.strictObject({
     formatId: format_brief_js_1.VideoFormatIdSchema,
     mandateRevision: engine_js_1.VideoEngineRevisionSchema,
     mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
@@ -98,6 +107,39 @@ exports.VideoFormatResearchSchema = zod_1.z.strictObject({
     }),
     startedAt: TimestampSchema,
     finishedAt: TimestampSchema.nullable(),
+});
+/** Both reports are uploaded by a person: no quote, approval or research id. */
+exports.VideoFormatManualResearchSchema = zod_1.z.strictObject({
+    formatId: format_brief_js_1.VideoFormatIdSchema,
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    approval: zod_1.z.null(),
+    startedBy: zod_1.z.string().min(1).max(256),
+    reports: zod_1.z.strictObject({
+        astra: exports.VideoFormatResearchReportStateSchema.extend({
+            researcher: zod_1.z.literal('astra'),
+            route: zod_1.z.literal('manuale'),
+            researchId: zod_1.z.null(),
+        }),
+        fable: exports.VideoFormatResearchReportStateSchema.extend({
+            researcher: zod_1.z.literal('fable'),
+            route: zod_1.z.literal('manuale'),
+            researchId: zod_1.z.null(),
+        }),
+    }),
+    startedAt: TimestampSchema,
+    finishedAt: TimestampSchema.nullable(),
+});
+/** The engine checks quote approval and mandate revisions/digests, rejecting
+ * reports whose received mandate digest differs from the start as impronta_diversa.
+ * The automatic and manual forms cannot be mixed.
+ */
+exports.VideoFormatResearchSchema = zod_1.z.union([exports.VideoFormatAutomaticResearchSchema, exports.VideoFormatManualResearchSchema]);
+/** The engine checks revision and digest as for a quoted start. */
+exports.VideoFormatManualResearchStartRequestSchema = zod_1.z.strictObject({
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    startedBy: zod_1.z.string().min(1).max(256),
 });
 /** The researcher is supplied by the report route. */
 exports.VideoFormatResearchReportDocumentSchema = zod_1.z.strictObject({
@@ -117,6 +159,7 @@ exports.VideoFormatResearchRefusalSchema = zod_1.z.enum([
     'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
     'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
     'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
+    'ricerca_non_avviata', 'esito_gia_registrato', 'ricerca_a_mano',
 ]);
 /** Keeps the works to study within what one selection can realistically cover. */
 exports.VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
@@ -190,5 +233,18 @@ exports.VideoFormatSelectionSchema = zod_1.z.strictObject({
 exports.VideoFormatSelectionRefusalSchema = zod_1.z.enum([
     'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
     'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+    'scelta_mancante',
 ]);
+/** The engine rejects a route that differs from VIDEO_FORMAT_RESEARCHER_ROUTES[researcher]. */
+exports.VideoFormatResearchLaunchDocumentSchema = zod_1.z.strictObject({
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    route: exports.VideoFormatResearchRouteSchema,
+    researchId: research_js_1.ResearchIdSchema,
+});
+exports.VideoFormatResearchFailureDocumentSchema = zod_1.z.strictObject({
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    reason: exports.VideoFormatResearchFailureReasonSchema,
+    detail: zod_1.z.string().min(1).max(300),
+    spentUsd: zod_1.z.number().min(0).finite().nullable(),
+});
 //# sourceMappingURL=format-ricerche.js.map

@@ -2,6 +2,17 @@
 
 ## Non rilasciato
 
+## v1.336.0 — Officina video: Analisi dei format, opere misurate, opera protetta e letture, additivo
+
+- Nuovi contratti `capability/video/format-opera`: opera con provenienza, sette tracce e misure; preventivo, tetto per opera e avvio della misura; ascolto; pacchetto dell'opera protetta con soli sottotitoli, fotogrammi e provenienza, senza video o audio.
+- Nuovi contratti `capability/video/format-letture`: letture con chi le dà, chi le controlla, esito e punto; tabella delle opere a confronto.
+- Aggiunte a `capability/video/format-ricerche`: fallimento e lancio di un ricercatore; rifiuti `ricerca_non_avviata`, `esito_gia_registrato`, `scelta_mancante` e `ricerca_a_mano`; origine `manuale` per Astra e Fable, con ricerca caricata a mano senza preventivo né approvazione. `VideoFormatResearchSchema` diventa l'unione di ricerca automatica e a mano: tutto ciò che la 1.335.0 accettava resta accettato.
+- Sedici nuove strade `/api/format/…` per opere, preventivo e avvio della misura, ascolto e immagini, pacchetto e fotogrammi, letture e confronto, lancio e fallimento delle ricerche, compresa `POST /api/format/:formatId/ricerche/a-mano`, con il relativo catalogo portabile.
+- Consumer: motore dell'Officina e cap-video (X9); ordine di rilascio: prima il motore, poi cap-video.
+- `dist/` rigenerata con `pnpm build`, anche catalogo e modulo Python in `dist/python`.
+
+Versione scelta confrontando `package.json` e `CHANGELOG.md` degli 810 riferimenti Git locali, remoti tracciati e tag (1620 documenti): 1.335.0 è l'ultima versione del ponte presa; 1.336.0 è la minore successiva libera.
+
 ## v1.335.0 — Officina video: Analisi dei format, brief e mandato, due ricerche, confronto e scelta delle opere, additivo
 
 - Nuovi contratti `capability/video/format-brief` e `capability/video/format-ricerche`: format, brief e mandato, due ricerche con lo stesso mandato (`astra` e `fable`), confronto e scelta delle opere, con schemi e tipi esportati da `@x9-forge/contracts/capability/video`.

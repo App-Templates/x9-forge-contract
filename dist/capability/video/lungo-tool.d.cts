@@ -385,8 +385,8 @@ export declare const VideoLongDraftApproveToolResponseSchema: z.ZodDiscriminated
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
         revisione_cambiata: "revisione_cambiata";
-        impronta_diversa: "impronta_diversa";
         motore_non_disponibile: "motore_non_disponibile";
+        impronta_diversa: "impronta_diversa";
         progetto_sconosciuto: "progetto_sconosciuto";
         gia_approvata: "gia_approvata";
         bozza_mancante: "bozza_mancante";

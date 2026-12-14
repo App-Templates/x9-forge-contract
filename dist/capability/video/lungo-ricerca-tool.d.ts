@@ -162,11 +162,11 @@ export declare const VideoLongResearchStartToolResponseSchema: z.ZodDiscriminate
 }, z.core.$strict>, z.ZodObject<{
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
-        bozza_non_approvata: "bozza_non_approvata";
         revisione_cambiata: "revisione_cambiata";
+        motore_non_disponibile: "motore_non_disponibile";
         impronta_diversa: "impronta_diversa";
         ricerca_gia_avviata: "ricerca_gia_avviata";
-        motore_non_disponibile: "motore_non_disponibile";
+        bozza_non_approvata: "bozza_non_approvata";
         progetto_sconosciuto: "progetto_sconosciuto";
         richiesta_non_valida: "richiesta_non_valida";
         lab_non_collegato: "lab_non_collegato";
@@ -215,9 +215,9 @@ export declare const VideoLongChaptersPutToolResponseSchema: z.ZodDiscriminatedU
 }, z.core.$strict>, z.ZodObject<{
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
-        bozza_non_approvata: "bozza_non_approvata";
         revisione_cambiata: "revisione_cambiata";
         motore_non_disponibile: "motore_non_disponibile";
+        bozza_non_approvata: "bozza_non_approvata";
         progetto_sconosciuto: "progetto_sconosciuto";
         dossier_non_trovato: "dossier_non_trovato";
         dossier_cambiato: "dossier_cambiato";
@@ -268,9 +268,9 @@ export declare const VideoLongChaptersApproveToolResponseSchema: z.ZodDiscrimina
 }, z.core.$strict>, z.ZodObject<{
     status: z.ZodLiteral<"rifiutata">;
     reason: z.ZodEnum<{
-        bozza_non_approvata: "bozza_non_approvata";
-        impronta_diversa: "impronta_diversa";
         motore_non_disponibile: "motore_non_disponibile";
+        impronta_diversa: "impronta_diversa";
+        bozza_non_approvata: "bozza_non_approvata";
         progetto_sconosciuto: "progetto_sconosciuto";
         dossier_cambiato: "dossier_cambiato";
         revisione_superata: "revisione_superata";

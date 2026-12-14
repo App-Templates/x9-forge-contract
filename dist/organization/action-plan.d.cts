@@ -267,6 +267,12 @@ export declare const ActionPlanDraftSchema: z.ZodObject<{
         measure: z.ZodString;
     }, z.core.$strict>;
     projectId: z.ZodString;
+    exchanges: z.ZodArray<z.ZodObject<{
+        fromBu: z.ZodString;
+        toBu: z.ZodString;
+        what: z.ZodString;
+        format: z.ZodString;
+    }, z.core.$strict>>;
     clientId: z.ZodString;
     questions: z.ZodArray<z.ZodObject<{
         question: z.ZodString;
@@ -356,12 +362,6 @@ export declare const ActionPlanDraftSchema: z.ZodObject<{
         blockedBy: z.ZodArray<z.ZodNumber>;
     }, z.core.$strict>>;
     criticalPath: z.ZodArray<z.ZodNumber>;
-    exchanges: z.ZodArray<z.ZodObject<{
-        fromBu: z.ZodString;
-        toBu: z.ZodString;
-        what: z.ZodString;
-        format: z.ZodString;
-    }, z.core.$strict>>;
     risks: z.ZodArray<z.ZodString>;
     assumptions: z.ZodArray<z.ZodString>;
     missingMaterials: z.ZodArray<z.ZodObject<{

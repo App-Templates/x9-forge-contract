@@ -33,8 +33,8 @@ export declare const VideoLongProductionSettingsSchema: z.ZodObject<{
         voice: z.ZodString;
     }, z.core.$strict>;
     subtitles: z.ZodEnum<{
-        morbidi: "morbidi";
         nessuno: "nessuno";
+        morbidi: "morbidi";
     }>;
 }, z.core.$strict>;
 export type VideoLongProductionSettings = z.infer<typeof VideoLongProductionSettingsSchema>;
@@ -107,12 +107,12 @@ export declare const VideoLongRunRequestSchema: z.ZodObject<{
 export type VideoLongRunRequest = z.infer<typeof VideoLongRunRequestSchema>;
 export declare const VideoLongRunRefusalSchema: z.ZodEnum<{
     motore_non_disponibile: "motore_non_disponibile";
-    piano_non_approvato: "piano_non_approvato";
-    fotogrammi_non_approvati: "fotogrammi_non_approvati";
     preventivo_scaduto: "preventivo_scaduto";
     preventivo_diverso: "preventivo_diverso";
     tetto_superato: "tetto_superato";
     tariffa_scaduta: "tariffa_scaduta";
+    piano_non_approvato: "piano_non_approvato";
+    fotogrammi_non_approvati: "fotogrammi_non_approvati";
     fornitore_non_pronto: "fornitore_non_pronto";
     tappa_gia_in_corso: "tappa_gia_in_corso";
     esito_incerto: "esito_incerto";
@@ -264,8 +264,8 @@ export declare const VideoLongProductionSchema: z.ZodObject<{
             voice: z.ZodString;
         }, z.core.$strict>;
         subtitles: z.ZodEnum<{
-            morbidi: "morbidi";
             nessuno: "nessuno";
+            morbidi: "morbidi";
         }>;
     }, z.core.$strict>>;
     chapters: z.ZodArray<z.ZodObject<{
