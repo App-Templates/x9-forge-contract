@@ -19,6 +19,8 @@ import {
   VideoFormatResearchApprovalSchema,
   VideoFormatResearchReportStateSchema,
   VideoFormatResearchSchema,
+  VideoFormatAutomaticResearchSchema,
+  VideoFormatManualResearchSchema,
   VideoFormatResearchReportDocumentSchema,
   VideoFormatResearchReportFileSchema,
   VideoFormatResearchRefusalSchema,
@@ -128,7 +130,8 @@ describe('video format research', () => {
     expect(VideoFormatResearcherSchema.options).toEqual(['astra', 'fable']);
     expect(VideoFormatResearchRouteSchema.options).toEqual(['cap-ricerca', 'regia']);
     expect(VideoFormatWorkAccessSchema.options).toEqual(['pubblica', 'protetta']);
-    expect(VideoFormatResearchSchema.shape.formatId).toBe(VideoFormatIdSchema);
+    expect(VideoFormatAutomaticResearchSchema.shape.formatId).toBe(VideoFormatIdSchema);
+    expect(VideoFormatManualResearchSchema.shape.formatId).toBe(VideoFormatIdSchema);
     expect(VideoFormatResearchQuoteSchema.shape.id).toBe(VideoEngineIdSchema);
     expect(VideoFormatResearchStartRequestSchema.shape.mandateRevision).toBe(VideoEngineRevisionSchema);
     expect(VideoFormatResearchStartRequestSchema.shape.mandateDigest).toBe(VideoFormatDigestSchema);
@@ -152,6 +155,12 @@ describe('video format research', () => {
   it('rejects regia in the Astra slot', () => {
     expect(VideoFormatResearchSchema.safeParse({
       ...research, reports: { astra: { ...astra, route: 'regia' }, fable },
+    }).success).toBe(false);
+  });
+
+  it('rejects cap-ricerca in the Fable slot', () => {
+    expect(VideoFormatResearchSchema.safeParse({
+      ...research, reports: { astra, fable: { ...fable, route: 'cap-ricerca' } },
     }).success).toBe(false);
   });
 
@@ -237,9 +246,9 @@ describe('video format research', () => {
     ['approval', VideoFormatResearchApprovalSchema, approval],
     ['report state', VideoFormatResearchReportStateSchema, astra],
     ['research', VideoFormatResearchSchema, research],
-    ['reports', VideoFormatResearchSchema.shape.reports, research.reports],
-    ['Astra state', VideoFormatResearchSchema.shape.reports.shape.astra, astra],
-    ['Fable state', VideoFormatResearchSchema.shape.reports.shape.fable, fable],
+    ['reports', VideoFormatAutomaticResearchSchema.shape.reports, research.reports],
+    ['Astra state', VideoFormatAutomaticResearchSchema.shape.reports.shape.astra, astra],
+    ['Fable state', VideoFormatAutomaticResearchSchema.shape.reports.shape.fable, fable],
     ['document', VideoFormatResearchReportDocumentSchema, document],
     ['file', VideoFormatResearchReportFileSchema, file],
   ] as const;
@@ -254,7 +263,7 @@ describe('video format research', () => {
       'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
       'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
       'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
-      'ricerca_non_avviata', 'esito_gia_registrato',
+      'ricerca_non_avviata', 'esito_gia_registrato', 'ricerca_a_mano',
     ]);
     expect(VideoFormatResearchRefusalSchema.safeParse('errore').success).toBe(false);
   });
