@@ -219,6 +219,42 @@ const formatWithMandate: V.VideoFormat = {
   },
 };
 
+// SUMMARY 8810: six additive research entries. Gate mutations (not run here):
+// remove videoEngineFormatResearch from the corpus: 'covers every' must fail;
+// restore it afterwards. Acceptance, types and mutations are delegated to the gate.
+const formatResearchMandate = { mandateRevision: 1, mandateDigest: sha('a') };
+const formatResearchQuote: V.VideoFormatResearchQuote = {
+  id: ID, ...formatResearchMandate,
+  researchers: { astra: { estimatedUsd: null, capUsd: 2 }, fable: { estimatedUsd: null, capUsd: 3 } },
+  estimatedUsd: null, capUsd: 5, tariffDate: '2026-12-14', tariffFresh: true,
+  expiresAt: '2026-12-14T11:00:00Z',
+};
+const formatResearchStart: V.VideoFormatResearchStartRequest = {
+  quoteId: ID, ...formatResearchMandate, approvedUsd: 5, approvedBy: 'editor-3',
+};
+const formatResearchReport: V.VideoFormatResearchReportDocument = {
+  mandateDigest: sha('a'), markdown: '# Comic timing\nCompare pauses and reactions.',
+  works: [{ id: 'friends', title: 'Friends', whereToWatch: 'Streaming catalogue',
+    why: 'Study ensemble comic timing.', access: 'protetta', url: null }],
+  sourcesRead: 2, spentUsd: null,
+};
+const formatResearch: V.VideoFormatResearch = {
+  formatId: ID, ...formatResearchMandate,
+  approval: { quoteId: ID, approvedUsd: 5, approvedBy: 'editor-3', approvedAt: '2026-12-14T10:00:00Z' },
+  reports: {
+    astra: { researcher: 'astra', route: 'cap-ricerca', ...formatResearchMandate,
+      state: 'running', researchId: 'research-astra', summary: null, worksProposed: 0,
+      sourcesRead: 0, spentUsd: null, hasReport: false, startedAt: '2026-12-14T10:00:00Z', finishedAt: null },
+    fable: { researcher: 'fable', route: 'regia', ...formatResearchMandate,
+      state: 'queued', researchId: null, summary: null, worksProposed: 0,
+      sourcesRead: 0, spentUsd: null, hasReport: false, startedAt: '2026-12-14T10:00:00Z', finishedAt: null },
+  },
+  startedAt: '2026-12-14T10:00:00Z', finishedAt: null,
+};
+const formatResearchReportFile: V.VideoFormatResearchReportFile = {
+  ...formatResearchReport, researcher: 'astra', digest: sha('b'), recordedAt: '2026-12-14T10:30:00Z',
+};
+
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1243,6 +1279,55 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'revised brief': { text: 'Una sitcom con Nico.', baseRevision: 2 },
       '6001 characters': { text: 'a'.repeat(6001), baseRevision: null },
       'zero revision': { text: 'Una sitcom con Nico.', baseRevision: 0 },
+    },
+  },
+  videoEngineFormatResearchQuoteRequest: {
+    schema: V.VideoFormatResearchQuoteRequestSchema, minimum: 1, accepted: ['mandate'],
+    cases: {
+      mandate: formatResearchMandate,
+      'missing digest': { mandateRevision: 1 },
+      'zero revision': { ...formatResearchMandate, mandateRevision: 0 },
+    },
+  },
+  videoEngineFormatResearchQuote: {
+    schema: V.VideoFormatResearchQuoteSchema, minimum: 1, accepted: ['unknown estimate'],
+    cases: {
+      'unknown estimate': formatResearchQuote,
+      'zero cap': { ...formatResearchQuote, capUsd: 0 },
+      'missing fable': { ...formatResearchQuote, researchers: { astra: formatResearchQuote.researchers.astra } },
+    },
+  },
+  videoEngineFormatResearchStartRequest: {
+    schema: V.VideoFormatResearchStartRequestSchema, minimum: 1, accepted: ['approved start'],
+    cases: {
+      'approved start': formatResearchStart,
+      'missing digest': { quoteId: ID, mandateRevision: 1, approvedUsd: 5, approvedBy: 'editor-3' },
+      'zero approval': { ...formatResearchStart, approvedUsd: 0 },
+    },
+  },
+  videoEngineFormatResearch: {
+    schema: V.VideoFormatResearchSchema, minimum: 1, accepted: ['two researchers'],
+    cases: {
+      'two researchers': formatResearch,
+      'missing fable': { ...formatResearch, reports: { astra: formatResearch.reports.astra } },
+      'fable in astra slot': { ...formatResearch, reports: { ...formatResearch.reports, astra: formatResearch.reports.fable } },
+    },
+  },
+  videoEngineFormatResearchReportDocument: {
+    schema: V.VideoFormatResearchReportDocumentSchema, minimum: 1, accepted: ['report'],
+    cases: {
+      report: formatResearchReport,
+      'empty markdown': { ...formatResearchReport, markdown: '' },
+      'invalid digest': { ...formatResearchReport, mandateDigest: 'abc' },
+    },
+  },
+  videoEngineFormatResearchReportFile: {
+    schema: V.VideoFormatResearchReportFileSchema, minimum: 1, accepted: ['astra report', 'fable report'],
+    cases: {
+      'astra report': formatResearchReportFile,
+      'fable report': { ...formatResearchReportFile, researcher: 'fable' },
+      'unknown researcher': { ...formatResearchReportFile, researcher: 'opus' },
+      'empty markdown': { ...formatResearchReportFile, markdown: '' },
     },
   },
 };
