@@ -274,6 +274,59 @@ const formatResearchReportFile: V.VideoFormatResearchReportFile = {
   ...formatResearchReport, researcher: 'astra', digest: sha('b'), recordedAt: '2026-12-14T10:30:00Z',
 };
 
+const formatWorkId = 'opera-1';
+const measuredTrack: V.VideoFormatMeasuredTrack = {
+  status: 'misurata', source: 'fotogrammi',
+  events: [{ startS: 0, endS: 2.5, kind: 'piano', speakerId: null, frame: 'piano-1.jpg' }],
+  images: [{ name: 'piano-1.jpg', fromS: 0, toS: 2.5, widthPx: 1280, heightPx: 720 }],
+  bandHz: null, minPauseS: null,
+};
+const workMeasures: V.VideoFormatWorkMeasures = {
+  measuredSeconds: 1200, shotCount: 240, meanShotSeconds: 5, wordsPerMinute: 150, pauseCount: 30,
+  longestPauseSeconds: 2.5, meanPauseBeforeLineSeconds: 0.4, laughsPerMinute: 3, secondsBetweenJokes: 18,
+  coldOpenSeconds: null, musicSharePct: 12,
+  speakers: [{ id: 'voce-1', label: 'Voce 1', name: null, nameSource: null, speakingSeconds: 300, sharePct: 60 }],
+  pairs: [{ a: 'voce-1', b: 'voce-2', exchanges: 40, sharePct: 70 }],
+};
+const measuredWork = {
+  identity: job.identity, formatId: ID, workId: formatWorkId, kind: 'opera' as const, title: 'Pilota',
+  durationSeconds: 1200, status: 'misurata' as const, measuredWith: { id: 'misura-opera', version: 1 },
+  measuredAt: '2026-12-14T11:00:00Z', revision: 1,
+};
+const publicWork: V.VideoFormatPublicWork = {
+  ...measuredWork, access: 'pubblica',
+  source: { method: 'scarico-pubblico', origin: 'Canale ufficiale', url: 'https://example.com/pilota',
+    takenAt: '2026-12-14T09:00:00Z', takenBy: 'editor-3' },
+  tracks: { fotogrammi: measuredTrack, formaOnda: measuredTrack, spettro: measuredTrack, pause: measuredTrack,
+    chiParla: measuredTrack, battuteRisate: measuredTrack, musica: measuredTrack },
+  measures: workMeasures,
+};
+const absentTrack: V.VideoFormatAbsentTrack = { status: 'assente-opera-protetta' };
+const protectedWork: V.VideoFormatProtectedWork = {
+  ...measuredWork, access: 'protetta',
+  source: { method: 'pacchetto-browser', origin: 'Servizio in abbonamento', takenAt: '2026-12-14T09:00:00Z',
+    takenBy: 'editor-3', packageDigest: sha('a') },
+  tracks: { ...publicWork.tracks, formaOnda: absentTrack, spettro: absentTrack, musica: absentTrack },
+  measures: { ...workMeasures, meanPauseBeforeLineSeconds: null, musicSharePct: null },
+};
+const workSummary: V.VideoFormatWorkSummary = {
+  workId: formatWorkId, kind: 'opera', title: 'Pilota', access: 'pubblica', origin: 'Canale ufficiale',
+  durationSeconds: 1200, measuredSeconds: 1200, status: 'misurata', tracksMeasured: 7,
+};
+const measureQuote: V.VideoFormatMeasureQuote = {
+  id: ID, workId: formatWorkId, selectionRevision: 1, durationSeconds: 1200,
+  parts: { immagine: { estimatedUsd: 0, paid: false }, audio: null, parlato: { estimatedUsd: 0.6, paid: true } },
+  estimatedUsd: 0.6, capUsd: 2, tariffDate: '2026-12-14', tariffFresh: true, expiresAt: '2026-12-14T12:00:00Z',
+};
+const measureStart: V.VideoFormatMeasureStartRequest = {
+  quoteId: ID, selectionRevision: 1, approvedUsd: 2, approvedBy: 'editor-3',
+};
+const measureRun: V.VideoFormatMeasureRun = {
+  formatId: ID, workId: formatWorkId, selectionRevision: 1,
+  approval: { quoteId: ID, approvedUsd: 2, approvedBy: 'editor-3', approvedAt: '2026-12-14T10:00:00Z' },
+  status: 'in-corso', parts: { immagine: 'fatta', audio: 'in-corso', parlato: 'da-fare' },
+  spentUsd: null, error: null, startedAt: '2026-12-14T10:00:00Z', finishedAt: null,
+};
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1408,6 +1461,56 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'research failed': { mandateDigest: sha('a'), reason: 'ricerca_fallita', detail: 'Research provider failed.', spentUsd: null },
       'unknown reason': { mandateDigest: sha('a'), reason: 'boh', detail: 'Research provider failed.', spentUsd: null },
       'empty detail': { mandateDigest: sha('a'), reason: 'ricerca_fallita', detail: '', spentUsd: null },
+    },
+  },
+  videoEngineFormatWorkList: {
+    schema: V.VideoFormatWorkListSchema, minimum: 1, accepted: ['two works'],
+    cases: {
+      'two works': { formatId: ID, works: [workSummary, { ...workSummary, workId: 'opera-2', access: 'protetta' }] },
+      '14 works': { formatId: ID, works: Array.from({ length: 14 }, (_, i) => ({ ...workSummary, workId: `opera-${i}` })) },
+      'extra field': { formatId: ID, works: [], extra: true },
+    },
+  },
+  videoEngineFormatWork: {
+    schema: V.VideoFormatWorkSchema, minimum: 1, accepted: ['measured public', 'protected without audio tracks'],
+    cases: {
+      'measured public': publicWork,
+      'protected without audio tracks': protectedWork,
+      'protected with waveform': { ...protectedWork, tracks: { ...protectedWork.tracks, formaOnda: measuredTrack } },
+      'protected with music share': { ...protectedWork, measures: { ...protectedWork.measures, musicSharePct: 7 } },
+      'unknown access': { ...publicWork, access: 'altro' },
+    },
+  },
+  videoEngineFormatMeasureQuoteRequest: {
+    schema: V.VideoFormatMeasureQuoteRequestSchema, minimum: 1, accepted: ['selection revision'],
+    cases: {
+      'selection revision': { selectionRevision: 1 },
+      'zero revision': { selectionRevision: 0 },
+      'extra field': { selectionRevision: 1, extra: true },
+    },
+  },
+  videoEngineFormatMeasureQuote: {
+    schema: V.VideoFormatMeasureQuoteSchema, minimum: 1, accepted: ['no audio'],
+    cases: {
+      'no audio': measureQuote,
+      'zero cap': { ...measureQuote, capUsd: 0 },
+      'missing speech part': { ...measureQuote, parts: { immagine: measureQuote.parts.immagine, audio: null } },
+    },
+  },
+  videoEngineFormatMeasureStartRequest: {
+    schema: V.VideoFormatMeasureStartRequestSchema, minimum: 1, accepted: ['approved start'],
+    cases: {
+      'approved start': measureStart,
+      'missing approvedBy': { ...measureStart, approvedBy: undefined },
+      'zero approval': { ...measureStart, approvedUsd: 0 },
+    },
+  },
+  videoEngineFormatMeasureRun: {
+    schema: V.VideoFormatMeasureRunSchema, minimum: 1, accepted: ['running'],
+    cases: {
+      running: measureRun,
+      'missing approval': { ...measureRun, approval: undefined },
+      'unknown part status': { ...measureRun, parts: { ...measureRun.parts, parlato: 'boh' } },
     },
   },
 };
