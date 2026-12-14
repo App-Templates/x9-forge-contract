@@ -348,6 +348,39 @@ const storedPackage: V.VideoFormatProtectedPackage = {
   recordedAt: '2026-12-14T10:05:00Z', framesReceived: 2, framesRejectedBlack: 0,
 };
 const listenQuery = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1', fromS: '252', toS: '262.5' };
+// SUMMARY 8817: removing videoEngineFormatReadings below must fail 'covers every'.
+// Gate-owned mutation: restore the entry afterwards; not executed by this worker.
+const confirmedReading: V.VideoFormatReading = {
+  id: 'lettura-1', kind: 'blocco', label: 'Cold open', text: 'Nico loses the key.',
+  span: { startS: 0, endS: 30 }, block: 'apertura-a-freddo', hook: 'apertura',
+  speakerId: null, role: null,
+  givenBy: { model: 'reader-a', route: 'regia', at: '2026-12-14T10:00:00Z' },
+  checkedBy: { model: 'reader-b', route: 'cap-ricerca', at: '2026-12-14T10:05:00Z' },
+  outcome: 'confermata', outcomeNote: null,
+  evidence: { track: 'fotogrammi', span: { startS: 0, endS: 30 } },
+};
+const readingsDocument: V.VideoFormatReadingsDocument = {
+  workRevision: 1, readings: [confirmedReading, {
+    ...confirmedReading, id: 'lettura-2', outcome: 'smentita',
+    outcomeNote: 'The measured pause does not support this block.',
+  }],
+};
+const storedReadings: V.VideoFormatReadings = {
+  ...readingsDocument, formatId: ID, workId: 'opera-1', revision: 1,
+  digest: 'c'.repeat(64), composedAt: '2026-12-14T10:10:00Z',
+  counts: { given: 2, confirmed: 1, refuted: 1, toReread: 0 },
+};
+const worksComparison: V.VideoFormatWorksComparison = {
+  formatId: ID, ourWorkId: 'nostra-puntata',
+  workIds: ['opera-1', 'opera-2', 'nostra-puntata'],
+  rows: [{ measure: 'parole-al-minuto', unit: 'parole-al-minuto',
+    band: { min: 90, max: 130 }, cells: [
+      { workId: 'opera-1', value: 110, missing: null, inBand: true },
+      { workId: 'opera-2', value: null, missing: 'niente-audio', inBand: null },
+      { workId: 'nostra-puntata', value: 140, missing: null, inBand: false },
+    ] }], composedAt: '2026-12-14T10:10:00Z',
+};
+
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1558,6 +1591,31 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'stored package': storedPackage,
       'missing digest': { ...storedPackage, digest: undefined },
       'video field': { ...storedPackage, video: 'episodio.mp4' },
+    },
+  },
+  videoEngineFormatReadingsDocument: {
+    schema: V.VideoFormatReadingsDocumentSchema, minimum: 1, accepted: ['cross-checked blocks'],
+    cases: {
+      'cross-checked blocks': readingsDocument,
+      'missing checkedBy': { ...readingsDocument, readings: [{ ...confirmedReading, checkedBy: undefined }] },
+      'missing span': { ...readingsDocument, readings: [{ ...confirmedReading, span: undefined }] },
+      'unknown outcome': { ...readingsDocument, readings: [{ ...confirmedReading, outcome: 'vera' }] },
+    },
+  },
+  videoEngineFormatReadings: {
+    schema: V.VideoFormatReadingsSchema, minimum: 1, accepted: ['saved counts'],
+    cases: {
+      'saved counts': storedReadings,
+      'missing digest': { ...storedReadings, digest: undefined },
+      'missing counts': { ...storedReadings, counts: undefined },
+    },
+  },
+  videoEngineFormatWorksComparison: {
+    schema: V.VideoFormatWorksComparisonSchema, minimum: 1, accepted: ['three works including ours without audio'],
+    cases: {
+      'three works including ours without audio': worksComparison,
+      'unknown measure': { ...worksComparison, rows: [{ ...worksComparison.rows[0], measure: 'risate' }] },
+      'missing ourWorkId': { ...worksComparison, ourWorkId: undefined },
     },
   },
 };

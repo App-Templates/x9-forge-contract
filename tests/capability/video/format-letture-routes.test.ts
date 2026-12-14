@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { INTERNAL_SECRET_HEADER } from '../../../src/auth/auth-headers.js';
+import { getPortableCapabilityContracts } from '../../../src/capability/portable-contracts.js';
+import { VideoEngineErrorSchema } from '../../../src/capability/video/engine.js';
+import { VideoFormatScopeQuerySchema, VideoFormatIdSchema } from '../../../src/capability/video/format-brief.js';
+import { VideoFormatWorkIdSchema } from '../../../src/capability/video/format-ricerche.js';
+import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoFormatWorksComparisonSchema } from '../../../src/capability/video/format-letture.js';
+import * as endpoints from '../../../src/http/endpoints/officina-video.js';
+
+const identity = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1' };
+const formatId = 'a'.repeat(32);
+const workId = 'opera-1';
+const routes = [
+  ['videoEngineFormatReadingsPut', endpoints.officinaVideoFormatReadingsPutContract, 'PUT', '/api/format/:formatId/opere/:workId/letture', 200, 'videoEngineFormatReadingsDocument', VideoFormatReadingsDocumentSchema, 'videoEngineFormatReadings', VideoFormatReadingsSchema],
+  ['videoEngineFormatReadingsGet', endpoints.officinaVideoFormatReadingsGetContract, 'GET', '/api/format/:formatId/opere/:workId/letture', 200, undefined, undefined, 'videoEngineFormatReadings', VideoFormatReadingsSchema],
+  ['videoEngineFormatWorksComparisonGet', endpoints.officinaVideoFormatWorksComparisonGetContract, 'GET', '/api/format/:formatId/opere-a-confronto', 200, undefined, undefined, 'videoEngineFormatWorksComparison', VideoFormatWorksComparisonSchema],
+] as const;
+
+// SUMMARY 8817: mutations are delegated to the gate, not executed by this worker.
+// Change /opere-a-confronto to /confronto: the unique method/path test must fail
+// because the research comparison already uses GET /confronto; then restore.
+// Remove videoEngineFormatReadings from the parity corpus: 'covers every' must
+// fail; then restore. Acceptance and type checks also belong to the gate.
+describe('format readings and works comparison routes', () => {
+  for (const [name, contract, method, path, responseStatus, , requestSchema, , responseSchema] of routes) {
+    it(`${name} publishes its method, path, status and schemas`, () => {
+      expect(contract).toMatchObject({ method, path, responseStatus });
+      expect(contract.errorSchema).toBe(VideoEngineErrorSchema);
+      expect(contract.responseSchema).toBe(responseSchema);
+      if (requestSchema) expect(contract).toHaveProperty('requestSchema', requestSchema);
+      else expect(contract).not.toHaveProperty('requestSchema');
+    });
+
+    it(`${name} requires the whole identity in the query`, () => {
+      expect(contract.querySchema).toBe(VideoFormatScopeQuerySchema);
+      expect(contract.querySchema.safeParse(identity).success).toBe(true);
+      for (const key of Object.keys(identity)) {
+        const missing = Object.fromEntries(Object.entries(identity).filter(([field]) => field !== key));
+        expect(contract.querySchema.safeParse(missing).success, key).toBe(false);
+      }
+      expect(contract.querySchema.safeParse({ ...identity, extra: 1 }).success).toBe(false);
+    });
+
+    it(`${name} has strict path parameters`, () => {
+      const hasWork = 'workId' in contract.paramsSchema.shape;
+      expect(hasWork).toBe(path.includes(':workId'));
+      const params = hasWork ? { formatId, workId } : { formatId };
+      expect(contract.paramsSchema.shape.formatId).toBe(VideoFormatIdSchema);
+      if ('workId' in contract.paramsSchema.shape) expect(contract.paramsSchema.shape.workId).toBe(VideoFormatWorkIdSchema);
+      expect(contract.paramsSchema.safeParse(params).success).toBe(true);
+      const invalid: object[] = [{}, { ...params, formatId: 'abc' }, { ...params, extra: 1 }];
+      if (hasWork) invalid.push({ formatId }, { formatId, workId: 'Opera_1' }, { formatId, workId: '../x' });
+      for (const value of invalid) {
+        expect(contract.paramsSchema.safeParse(value).success, JSON.stringify(value)).toBe(false);
+      }
+    });
+  }
+
+  it('publishes three authenticated transports with fully supported contracts', () => {
+    const { contracts, transports } = getPortableCapabilityContracts();
+    for (const [name, contract, method, path, , requestContract, , responseContract] of routes) {
+      expect(transports[name], name).toEqual({
+        method, path, authHeader: INTERNAL_SECRET_HEADER,
+        paramsSchema: z.toJSONSchema(contract.paramsSchema),
+        queryContract: 'videoEngineLongQuery', responseContract, errorContract: 'videoEngineError',
+        ...(requestContract ? { requestContract } : {}),
+      });
+      for (const target of ['videoEngineLongQuery', requestContract, responseContract, 'videoEngineError']) {
+        if (target) {
+          expect(contracts[target], target).toMatchObject({ supported: true, rules: [], customRefinements: 0, gates: [] });
+          expect(contracts[target]!.schema, target).not.toBeNull();
+        }
+      }
+    }
+  });
+
+  it('keeps every catalog method and path pair unique', () => {
+    const keys = Object.values(getPortableCapabilityContracts().transports)
+      .map(transport => `${transport.method} ${transport.path}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const [, , method, path] of routes) expect(keys).toContain(`${method} ${path}`);
+  });
+});
