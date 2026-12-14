@@ -146,3 +146,99 @@ export const VideoFormatResearchRefusalSchema = z.enum([
   'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
 ]);
 export type VideoFormatResearchRefusal = z.infer<typeof VideoFormatResearchRefusalSchema>;
+
+/** Keeps the works to study within what one selection can realistically cover. */
+export const VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
+/** User additions complement the researched shortlist without replacing it. */
+export const VIDEO_FORMAT_MAX_USER_WORKS = 5;
+/** Bounds the comparison, and its decisions, to a reviewable stored document. */
+export const VIDEO_FORMAT_MAX_COMPARISON_POINTS = 60;
+
+/** The engine rejects duplicate proposedBy values and allows none only for user additions. */
+export const VideoFormatProposedWorkSchema = VideoFormatReportWorkSchema.extend({
+  proposedBy: z.array(VideoFormatResearcherSchema).max(2),
+  addedByUser: z.boolean(),
+});
+export type VideoFormatProposedWork = z.infer<typeof VideoFormatProposedWorkSchema>;
+
+/** Option order is the order of the four comparison sections. */
+export const VideoFormatComparisonSectionSchema = z.enum(['concordano', 'solo-uno', 'divergono', 'da-verificare']);
+export type VideoFormatComparisonSection = z.infer<typeof VideoFormatComparisonSectionSchema>;
+
+export const VideoFormatComparisonPositionSchema = z.strictObject({
+  says: z.string().min(1).max(200),
+  why: z.string().min(1).max(300),
+});
+export type VideoFormatComparisonPosition = z.infer<typeof VideoFormatComparisonPositionSchema>;
+
+export const VideoFormatComparisonPointSchema = z.strictObject({
+  id: VideoFormatWorkIdSchema,
+  section: VideoFormatComparisonSectionSchema,
+  topic: z.string().min(1).max(120),
+  question: z.string().min(1).max(300),
+  positions: z.strictObject({
+    astra: VideoFormatComparisonPositionSchema.nullable(),
+    fable: VideoFormatComparisonPositionSchema.nullable(),
+  }),
+  workIds: z.array(VideoFormatWorkIdSchema).max(VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+});
+export type VideoFormatComparisonPoint = z.infer<typeof VideoFormatComparisonPointSchema>;
+
+/** Both report digests are required: one researcher alone cannot form a comparison. */
+export const VideoFormatComparisonDocumentSchema = z.strictObject({
+  mandateDigest: VideoFormatDigestSchema,
+  reportDigests: z.strictObject({
+    astra: VideoFormatDigestSchema,
+    fable: VideoFormatDigestSchema,
+  }),
+  works: z.array(VideoFormatProposedWorkSchema).max(VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+  points: z.array(VideoFormatComparisonPointSchema).max(VIDEO_FORMAT_MAX_COMPARISON_POINTS),
+});
+export type VideoFormatComparisonDocument = z.infer<typeof VideoFormatComparisonDocumentSchema>;
+
+export const VideoFormatComparisonSchema = VideoFormatComparisonDocumentSchema.extend({
+  formatId: VideoFormatIdSchema,
+  revision: VideoEngineRevisionSchema,
+  digest: VideoFormatDigestSchema,
+  composedAt: TimestampSchema,
+});
+export type VideoFormatComparison = z.infer<typeof VideoFormatComparisonSchema>;
+
+export const VideoFormatDecisionSchema = z.enum(['da-decidere', 'deciso-da-te', 'lo-dicono-le-misure']);
+export type VideoFormatDecision = z.infer<typeof VideoFormatDecisionSchema>;
+
+export const VideoFormatPointDecisionSchema = z.strictObject({
+  pointId: VideoFormatWorkIdSchema,
+  decision: VideoFormatDecisionSchema,
+  note: z.string().min(1).max(600).nullable(),
+});
+export type VideoFormatPointDecision = z.infer<typeof VideoFormatPointDecisionSchema>;
+
+/** The engine rejects a missing comparison as confronto_mancante and a stale
+ * revision or digest as confronto_cambiato.
+ */
+export const VideoFormatSelectionRequestSchema = z.strictObject({
+  comparisonRevision: VideoEngineRevisionSchema,
+  comparisonDigest: VideoFormatDigestSchema,
+  workIds: z.array(VideoFormatWorkIdSchema).min(1).max(VIDEO_FORMAT_MAX_SELECTED_WORKS),
+  userWorks: z.array(VideoFormatReportWorkSchema).max(VIDEO_FORMAT_MAX_USER_WORKS),
+  decisions: z.array(VideoFormatPointDecisionSchema).max(VIDEO_FORMAT_MAX_COMPARISON_POINTS),
+  confirmedBy: z.string().min(1).max(256),
+});
+export type VideoFormatSelectionRequest = z.infer<typeof VideoFormatSelectionRequestSchema>;
+
+export const VideoFormatSelectionSchema = z.strictObject({
+  formatId: VideoFormatIdSchema,
+  revision: VideoEngineRevisionSchema,
+  mandateDigest: VideoFormatDigestSchema,
+  ...VideoFormatSelectionRequestSchema.shape,
+  confirmedAt: TimestampSchema,
+});
+export type VideoFormatSelection = z.infer<typeof VideoFormatSelectionSchema>;
+
+/** Selection refusals are separate from the research refusals. */
+export const VideoFormatSelectionRefusalSchema = z.enum([
+  'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
+  'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+]);
+export type VideoFormatSelectionRefusal = z.infer<typeof VideoFormatSelectionRefusalSchema>;
