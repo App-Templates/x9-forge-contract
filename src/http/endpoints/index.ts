@@ -147,3 +147,4 @@ export * from './paperclip-protocollo-turno.js';
 export * from './officina-video.js';
 export * from './parallel-personaggi.js';
 export * from './internal-dev-regia.js'; // v1.89.0 — regia of a video: cap-video -> cap-dev
+export * from './internal-dev-regia-ricerca.js';
