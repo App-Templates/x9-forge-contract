@@ -1,4 +1,4 @@
-import { VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema } from '../../capability/video/format-ricerche.js';
+import { VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema } from '../../capability/video/format-ricerche.js';
 import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from '../../capability/video/lungo-fotogrammi.js';
@@ -866,6 +866,30 @@ export const officinaVideoFormatResearchReportPutContract = {
   paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
   querySchema: VideoFormatScopeQuerySchema,
   requestSchema: VideoFormatResearchReportDocumentSchema,
+  responseSchema: VideoFormatResearchSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: record research launch. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchLaunchPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/ricerche/:researcher/lancio',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatResearchLaunchDocumentSchema,
+  responseSchema: VideoFormatResearchSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: record research failure. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchFailurePutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/ricerche/:researcher/fallimento',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatResearchFailureDocumentSchema,
   responseSchema: VideoFormatResearchSchema,
   responseStatus: 200,
 } as const;

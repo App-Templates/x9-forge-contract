@@ -1325,9 +1325,17 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
     },
   },
   videoEngineFormatResearch: {
-    schema: V.VideoFormatResearchSchema, minimum: 1, accepted: ['two researchers'],
+    schema: V.VideoFormatResearchSchema, minimum: 1, accepted: ['two researchers', 'astra failed'],
     cases: {
       'two researchers': formatResearch,
+      'astra failed': { ...formatResearch, reports: { ...formatResearch.reports,
+        astra: { ...formatResearch.reports.astra, state: 'failed', finishedAt: '2026-12-14T10:30:00Z',
+          failure: { reason: 'ricerca_fallita', detail: 'Research provider failed.', failedAt: '2026-12-14T10:30:00Z' } },
+      } },
+      'unknown failure reason': { ...formatResearch, reports: { ...formatResearch.reports,
+        astra: { ...formatResearch.reports.astra, state: 'failed', finishedAt: '2026-12-14T10:30:00Z',
+          failure: { reason: 'boh', detail: 'Research provider failed.', failedAt: '2026-12-14T10:30:00Z' } },
+      } },
       'missing fable': { ...formatResearch, reports: { astra: formatResearch.reports.astra } },
       'fable in astra slot': { ...formatResearch, reports: { ...formatResearch.reports, astra: formatResearch.reports.fable } },
     },
@@ -1379,6 +1387,27 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'stored selection': formatStoredSelection,
       'missing confirmation time': { ...formatStoredSelection, confirmedAt: undefined },
       'no works': { ...formatStoredSelection, workIds: [] },
+    },
+  },
+
+  // SUMMARY 8818: mutations are delegated to the gate (not run here):
+  // changing /fallimento to /rapporto must fail the route uniqueness test; restore it.
+  // Removing videoEngineFormatResearchFailureDocument must fail 'covers every'; restore it.
+  videoEngineFormatResearchLaunchDocument: {
+    schema: V.VideoFormatResearchLaunchDocumentSchema, minimum: 1, accepted: ['astra cap-ricerca'],
+    cases: {
+      'astra cap-ricerca': { mandateDigest: sha('a'), route: 'cap-ricerca', researchId: 'research-astra' },
+      'missing researchId': { mandateDigest: sha('a'), route: 'cap-ricerca' },
+      'unknown route': { mandateDigest: sha('a'), route: 'opus', researchId: 'research-astra' },
+    },
+  },
+  videoEngineFormatResearchFailureDocument: {
+    schema: V.VideoFormatResearchFailureDocumentSchema, minimum: 1, accepted: ['budget exhausted', 'research failed'],
+    cases: {
+      'budget exhausted': { mandateDigest: sha('a'), reason: 'tetto_esaurito', detail: 'Research budget exhausted.', spentUsd: 4.9 },
+      'research failed': { mandateDigest: sha('a'), reason: 'ricerca_fallita', detail: 'Research provider failed.', spentUsd: null },
+      'unknown reason': { mandateDigest: sha('a'), reason: 'boh', detail: 'Research provider failed.', spentUsd: null },
+      'empty detail': { mandateDigest: sha('a'), reason: 'ricerca_fallita', detail: '', spentUsd: null },
     },
   },
 };
