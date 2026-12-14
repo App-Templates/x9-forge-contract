@@ -1432,9 +1432,30 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
     },
   },
   videoEngineFormatResearch: {
-    schema: V.VideoFormatResearchSchema, minimum: 1, accepted: ['two researchers', 'astra failed'],
+    schema: V.VideoFormatResearchSchema, minimum: 1, accepted: ['two researchers', 'astra failed', 'manual both'],
     cases: {
       'two researchers': formatResearch,
+      'manual both': {
+        ...formatResearch, approval: null, startedBy: 'editor-3',
+        reports: {
+          astra: { ...formatResearch.reports.astra, state: 'queued', route: 'manuale', researchId: null },
+          fable: { ...formatResearch.reports.fable, route: 'manuale', researchId: null },
+        },
+      },
+      'manual with approval': {
+        ...formatResearch, startedBy: 'editor-3',
+        reports: {
+          astra: { ...formatResearch.reports.astra, state: 'queued', route: 'manuale', researchId: null },
+          fable: { ...formatResearch.reports.fable, route: 'manuale', researchId: null },
+        },
+      },
+      'mixed manual and regia': {
+        ...formatResearch, approval: null, startedBy: 'editor-3',
+        reports: { ...formatResearch.reports,
+          astra: { ...formatResearch.reports.astra, state: 'queued', route: 'manuale', researchId: null } },
+      },
+      'fable from cap-ricerca': { ...formatResearch, reports: { ...formatResearch.reports,
+        fable: { ...formatResearch.reports.fable, route: 'cap-ricerca' } } },
       'astra failed': { ...formatResearch, reports: { ...formatResearch.reports,
         astra: { ...formatResearch.reports.astra, state: 'failed', finishedAt: '2026-12-14T10:30:00Z',
           failure: { reason: 'ricerca_fallita', detail: 'Research provider failed.', failedAt: '2026-12-14T10:30:00Z' } },
@@ -1616,6 +1637,14 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'three works including ours without audio': worksComparison,
       'unknown measure': { ...worksComparison, rows: [{ ...worksComparison.rows[0], measure: 'risate' }] },
       'missing ourWorkId': { ...worksComparison, ourWorkId: undefined },
+    },
+  },
+  videoEngineFormatManualResearchStartRequest: {
+    schema: V.VideoFormatManualResearchStartRequestSchema, minimum: 1, accepted: ['manual start'],
+    cases: {
+      'manual start': { mandateRevision: 1, mandateDigest: sha('a'), startedBy: 'editor-3' },
+      'missing startedBy': { mandateRevision: 1, mandateDigest: sha('a') },
+      'extra approvedUsd': { mandateRevision: 1, mandateDigest: sha('a'), startedBy: 'editor-3', approvedUsd: 5 },
     },
   },
 };

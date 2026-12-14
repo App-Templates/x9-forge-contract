@@ -1,5 +1,5 @@
 import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoFormatWorksComparisonSchema } from '../../capability/video/format-letture.js';
-import { VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema, VideoFormatWorkIdSchema } from '../../capability/video/format-ricerche.js';
+import { VideoFormatManualResearchStartRequestSchema, VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema, VideoFormatWorkIdSchema } from '../../capability/video/format-ricerche.js';
 import { VideoFormatWorkListSchema, VideoFormatWorkSchema, VideoFormatMeasureQuoteRequestSchema, VideoFormatMeasureQuoteSchema, VideoFormatMeasureStartRequestSchema, VideoFormatMeasureRunSchema, VideoFormatImageNameSchema, VIDEO_FORMAT_IMAGE_MEDIA_TYPES, VideoFormatListenQuerySchema, VIDEO_FORMAT_LISTEN_MEDIA_TYPES, VideoFormatProtectedPackageDocumentSchema, VideoFormatProtectedPackageSchema, VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES, VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES } from '../../capability/video/format-opera.js';
 import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
@@ -847,6 +847,24 @@ export const officinaVideoFormatResearchStartContract = {
   requestSchema: VideoFormatResearchStartRequestSchema,
   responseSchema: VideoFormatResearchSchema,
   responseStatus: 202,
+} as const;
+
+/**
+ * cap-video -> engine: start both researchers manually. Identity is in the query.
+ * Internal, INTERNAL_SECRET_HEADER. The engine rejects mandato_mancante,
+ * revisione_cambiata, impronta_diversa and ricerca_gia_avviata (including an
+ * existing automatic research). Quote, start, launch and failure on a manual
+ * research are rejected as ricerca_a_mano.
+ */
+export const officinaVideoFormatResearchManualStartContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/ricerche/a-mano',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatManualResearchStartRequestSchema,
+  responseSchema: VideoFormatResearchSchema,
+  responseStatus: 201,
 } as const;
 
 /** cap-video -> engine: format research Get. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
