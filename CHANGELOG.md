@@ -2,6 +2,13 @@
 
 ## Non rilasciato
 
+## v1.324.1 — regia: incarico «ricerca» (porto identico della 8893)
+
+- Add the self-contained `capability/video/regia-ricerca` contract: a request carries identity, format, a mandate of up to 16000 characters and its fingerprint; the result is pending, failed or delivered with `rapporto.md` and `opere.json`.
+- Add `POST /internal/dev/regia/ricerca` and `POST /internal/dev/regia/ricerca/:regiaId/result` through `http/endpoints/internal-dev-regia-ricerca`, authenticated with the internal secret.
+- Additive port only: video direction (`regia.ts`, `internal-dev-regia.ts`) and existing saved data are unchanged.
+- `dist/` is generated only by `pnpm build`, with ESM and CJS exports and declarations. The consumer is cap-dev (lane ov-capdev, task 8921); adoption is still required. Nothing is published, tagged or released.
+
 ## v1.324.0 — project referents in the built package (tasks 8399, 8700)
 
 - Reserve 1.324.0 after 1.323.0; versions 1.320.0 and 1.321.0 stay reserved for other work and existing entries are preserved.
