@@ -327,6 +327,27 @@ const measureRun: V.VideoFormatMeasureRun = {
   status: 'in-corso', parts: { immagine: 'fatta', audio: 'in-corso', parlato: 'da-fare' },
   spentUsd: null, error: null, startedAt: '2026-12-14T10:00:00Z', finishedAt: null,
 };
+const packageDocument: V.VideoFormatProtectedPackageDocument = {
+  durationSeconds: 1320,
+  provenance: {
+    service: 'Netflix', title: 'Episodio 1', capturedFrom: 'browser-di-chi-guarda',
+    capturedAt: '2026-12-14T10:00:00Z', capturedBy: 'editor-3', procedure: { id: 'pacchetto-browser', version: 1 },
+  },
+  subtitles: { language: 'it', cues: [
+    { startS: 1, endS: 2.5, text: 'Ciao.', speaker: 'Nico' },
+    { startS: 3, endS: 4, text: 'Chi è?', speaker: null },
+    { startS: 252, endS: 262.5, text: 'Sono io.', speaker: null },
+  ] },
+  frames: [
+    { name: 'foto-1.png', atS: 1, sha256: sha('a'), bytes: 1024, mediaType: 'image/png', widthPx: 1280, heightPx: 720 },
+    { name: 'foto-2.jpg', atS: 3, sha256: sha('b'), bytes: 2048, mediaType: 'image/jpeg', widthPx: 1280, heightPx: 720 },
+  ],
+};
+const storedPackage: V.VideoFormatProtectedPackage = {
+  ...packageDocument, formatId: ID, workId: 'opera-2', digest: sha('c'),
+  recordedAt: '2026-12-14T10:05:00Z', framesReceived: 2, framesRejectedBlack: 0,
+};
+const listenQuery = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1', fromS: '252', toS: '262.5' };
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1511,6 +1532,32 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       running: measureRun,
       'missing approval': { ...measureRun, approval: undefined },
       'unknown part status': { ...measureRun, parts: { ...measureRun.parts, parlato: 'boh' } },
+    },
+  },
+  videoEngineFormatListenQuery: {
+    schema: V.VideoFormatListenQuerySchema, minimum: 1, accepted: ['stretch'],
+    cases: {
+      stretch: listenQuery,
+      'text second': { ...listenQuery, fromS: 'abc' },
+      'missing tenantId': { ...listenQuery, tenantId: undefined },
+    },
+  },
+  videoEngineFormatPackageDocument: {
+    schema: V.VideoFormatProtectedPackageDocumentSchema, minimum: 1, accepted: ['package'],
+    cases: {
+      package: packageDocument,
+      'video field': { ...packageDocument, video: 'episodio.mp4' },
+      'audio field': { ...packageDocument, audio: 'episodio.mp3' },
+      'video frame': { ...packageDocument, frames: [{ ...packageDocument.frames[0], mediaType: 'video/mp4' }] },
+      'missing capturedBy': { ...packageDocument, provenance: { ...packageDocument.provenance, capturedBy: undefined } },
+    },
+  },
+  videoEngineFormatPackage: {
+    schema: V.VideoFormatProtectedPackageSchema, minimum: 1, accepted: ['stored package'],
+    cases: {
+      'stored package': storedPackage,
+      'missing digest': { ...storedPackage, digest: undefined },
+      'video field': { ...storedPackage, video: 'episodio.mp4' },
     },
   },
 };
