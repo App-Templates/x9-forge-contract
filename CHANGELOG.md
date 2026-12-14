@@ -2,6 +2,11 @@
 
 ## Non rilasciato
 
+## v1.294.1 — ricerca: contratto della ricerca su mandato, solo per i servizi (porto identico della 8938)
+
+- File autosufficiente `capability/ricerca/mandato` (importa solo `zod`): tre strumenti per i servizi `research_mandate_quote`, `research_mandate_start`, `research_mandate_report`, fuori da `RICERCA_TOOLS` e dal manifesto dei modelli; mandato fino a 16000 caratteri, modello, chiave d'idempotenza, preventivo, rapporto intero con le opere.
+- Solo aggiunte: `ResearchRequestSchema`, `RICERCA_TOOLS` e i risultati di oggi non cambiano. Consumer: cap-ricerca (corsia ov-ricerca).
+
 ## v1.294.0 — social listening: optional postAnalyses on the verify job result (task 9897)
 
 - Task 9897: optional `postAnalyses` on the verify job result, validated by `SocialVerifyPostAnalysisSchema`, with a verdict, reason and tools with optional links for each post; post IDs must be unique.
