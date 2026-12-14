@@ -245,3 +245,82 @@ export const VideoFormatWorkRefusalSchema = z.enum([
   'immagine_sconosciuta', 'motore_non_disponibile',
 ]);
 export type VideoFormatWorkRefusal = z.infer<typeof VideoFormatWorkRefusalSchema>;
+
+/** Bounds the subtitles of one package to a manifest that stays reviewable. */
+export const VIDEO_FORMAT_PACKAGE_MAX_CUES = 5000;
+/** One frame every two seconds over a 20 minute episode. */
+export const VIDEO_FORMAT_PACKAGE_MAX_FRAMES = 600;
+/** A still picture taken from a screen fits well within this; each frame is uploaded alone. */
+export const VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = 2 * 1024 * 1024;
+/** A frame is a still image: no video or audio type is ever accepted. */
+export const VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = VIDEO_FORMAT_IMAGE_MEDIA_TYPES;
+
+export const VideoFormatSubtitleCueSchema = z.strictObject({
+  startS: VideoFormatSecondSchema,
+  endS: VideoFormatSecondSchema,
+  text: z.string().min(1).max(500),
+  /** Who speaks, when the subtitles say it. */
+  speaker: z.string().min(1).max(80).nullable(),
+});
+export type VideoFormatSubtitleCue = z.infer<typeof VideoFormatSubtitleCueSchema>;
+
+export const VideoFormatPackageFrameSchema = z.strictObject({
+  name: VideoFormatImageNameSchema,
+  atS: VideoFormatSecondSchema,
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  bytes: z.number().int().min(1).max(VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES),
+  mediaType: z.enum(VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES),
+  widthPx: z.number().int().min(1).max(8000),
+  heightPx: z.number().int().min(1).max(8000),
+});
+export type VideoFormatPackageFrame = z.infer<typeof VideoFormatPackageFrameSchema>;
+
+/** The written procedure followed to take the package. */
+export const VideoFormatPackageProcedureSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+  version: z.number().int().min(1),
+});
+export type VideoFormatPackageProcedure = z.infer<typeof VideoFormatPackageProcedureSchema>;
+
+export const VideoFormatPackageProvenanceSchema = z.strictObject({
+  service: z.string().min(1).max(80),
+  title: TitleSchema,
+  capturedFrom: z.literal('browser-di-chi-guarda'),
+  capturedAt: TimestampSchema,
+  capturedBy: AuthorSchema,
+  procedure: VideoFormatPackageProcedureSchema,
+});
+export type VideoFormatPackageProvenance = z.infer<typeof VideoFormatPackageProvenanceSchema>;
+
+/**
+ * Nessun campo per video o audio: le puntate protette non si scaricano e non si
+ * registrano (Stefano, 12/12).
+ */
+export const VideoFormatProtectedPackageDocumentSchema = z.strictObject({
+  durationSeconds: DurationSchema,
+  provenance: VideoFormatPackageProvenanceSchema,
+  subtitles: z.strictObject({
+    language: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
+    cues: z.array(VideoFormatSubtitleCueSchema).min(1).max(VIDEO_FORMAT_PACKAGE_MAX_CUES),
+  }),
+  frames: z.array(VideoFormatPackageFrameSchema).min(1).max(VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
+});
+export type VideoFormatProtectedPackageDocument = z.infer<typeof VideoFormatProtectedPackageDocumentSchema>;
+
+/** The stored package: the engine refuses black frames and counts them. */
+export const VideoFormatProtectedPackageSchema = VideoFormatProtectedPackageDocumentSchema.extend({
+  formatId: VideoFormatIdSchema,
+  workId: VideoFormatWorkIdSchema,
+  digest: VideoFormatDigestSchema,
+  recordedAt: TimestampSchema,
+  framesReceived: CountSchema,
+  framesRejectedBlack: CountSchema,
+});
+export type VideoFormatProtectedPackage = z.infer<typeof VideoFormatProtectedPackageSchema>;
+
+export const VideoFormatPackageRefusalSchema = z.enum([
+  'format_sconosciuto', 'opera_sconosciuta', 'opera_non_protetta', 'pacchetto_doppio',
+  'pacchetto_incompleto', 'fotogramma_sconosciuto', 'fotogramma_diverso', 'fotogramma_nero',
+  'motore_non_disponibile',
+]);
+export type VideoFormatPackageRefusal = z.infer<typeof VideoFormatPackageRefusalSchema>;
