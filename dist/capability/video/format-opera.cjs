@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
-exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = void 0;
+exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkPreparationSchema = exports.VideoFormatWorkDownloadFailureSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
+exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = void 0;
 const zod_1 = require("zod");
 const capability_call_identity_js_1 = require("../capability-call-identity.cjs");
 const engine_js_1 = require("./engine.cjs");
@@ -184,9 +184,28 @@ exports.VideoFormatWorkSummarySchema = zod_1.z.strictObject({
     status: exports.VideoFormatMeasureStatusSchema,
     tracksMeasured: zod_1.z.number().int().min(0).max(exports.VideoFormatTrackKindSchema.options.length),
 });
+exports.VideoFormatWorkDownloadFailureSchema = zod_1.z.enum([
+    'url_non_valida', 'host_non_risolto', 'rete_interna', 'tempo_scaduto',
+    'troppi_redirect', 'errore_http', 'non_e_un_video', 'sito_non_ammesso',
+    'pagina_non_scaricabile', 'video_troppo_grande', 'video_troppo_lungo',
+    'scarico_fallito', 'limiti_non_validi', 'niente_audio', 'errore_interno',
+]);
+exports.VideoFormatWorkPreparationSchema = zod_1.z.discriminatedUnion('state', [
+    zod_1.z.strictObject({
+        workId: format_ricerche_js_1.VideoFormatWorkIdSchema,
+        state: zod_1.z.literal('in-corso'),
+    }),
+    zod_1.z.strictObject({
+        workId: format_ricerche_js_1.VideoFormatWorkIdSchema,
+        state: zod_1.z.literal('fallita'),
+        failure: exports.VideoFormatWorkDownloadFailureSchema,
+    }),
+]);
 exports.VideoFormatWorkListSchema = zod_1.z.strictObject({
     formatId: format_brief_js_1.VideoFormatIdSchema,
     works: zod_1.z.array(exports.VideoFormatWorkSummarySchema).max(exports.VIDEO_FORMAT_MAX_MEASURED_WORKS),
+    /** Selected public works not downloaded yet; absent from engines before this field */
+    preparations: zod_1.z.array(exports.VideoFormatWorkPreparationSchema).max(format_ricerche_js_1.VIDEO_FORMAT_MAX_SELECTED_WORKS).optional(),
 });
 exports.VideoFormatWorkRefusalSchema = zod_1.z.enum([
     'format_sconosciuto', 'opera_sconosciuta', 'opera_non_scelta', 'misura_mancante',

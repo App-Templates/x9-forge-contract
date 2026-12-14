@@ -1542,10 +1542,19 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'empty detail': { mandateDigest: sha('a'), reason: 'ricerca_fallita', detail: '', spentUsd: null },
     },
   },
+  // SUMMARY 8993: gate mutation (not run here): make failure optional in the
+  // fallita branch of VideoFormatWorkPreparationSchema. The case 'failed preparation
+  // without failure' must fail for both Zod and generated Python; restore afterwards.
   videoEngineFormatWorkList: {
-    schema: V.VideoFormatWorkListSchema, minimum: 1, accepted: ['two works'],
+    schema: V.VideoFormatWorkListSchema, minimum: 1, accepted: ['two works', 'with preparations'],
     cases: {
       'two works': { formatId: ID, works: [workSummary, { ...workSummary, workId: 'opera-2', access: 'protetta' }] },
+      'with preparations': { formatId: ID, works: [workSummary], preparations: [
+        { workId: 'opera-3', state: 'in-corso' },
+        { workId: 'opera-4', state: 'fallita', failure: 'sito_non_ammesso' },
+      ] },
+      'failed preparation without failure': { formatId: ID, works: [workSummary], preparations: [{ workId: 'opera-4', state: 'fallita' }] },
+      'unknown preparation state': { formatId: ID, works: [workSummary], preparations: [{ workId: 'opera-3', state: 'pronta' }] },
       '14 works': { formatId: ID, works: Array.from({ length: 14 }, (_, i) => ({ ...workSummary, workId: `opera-${i}` })) },
       'extra field': { formatId: ID, works: [], extra: true },
     },

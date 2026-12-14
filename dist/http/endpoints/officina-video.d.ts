@@ -6119,6 +6119,30 @@ export declare const officinaVideoFormatWorkListContract: {
             }>;
             tracksMeasured: z.ZodNumber;
         }, z.core.$strict>>;
+        preparations: z.ZodOptional<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            workId: z.ZodString;
+            state: z.ZodLiteral<"in-corso">;
+        }, z.core.$strict>, z.ZodObject<{
+            workId: z.ZodString;
+            state: z.ZodLiteral<"fallita">;
+            failure: z.ZodEnum<{
+                tempo_scaduto: "tempo_scaduto";
+                url_non_valida: "url_non_valida";
+                host_non_risolto: "host_non_risolto";
+                rete_interna: "rete_interna";
+                troppi_redirect: "troppi_redirect";
+                errore_http: "errore_http";
+                non_e_un_video: "non_e_un_video";
+                sito_non_ammesso: "sito_non_ammesso";
+                pagina_non_scaricabile: "pagina_non_scaricabile";
+                video_troppo_grande: "video_troppo_grande";
+                video_troppo_lungo: "video_troppo_lungo";
+                scarico_fallito: "scarico_fallito";
+                limiti_non_validi: "limiti_non_validi";
+                niente_audio: "niente_audio";
+                errore_interno: "errore_interno";
+            }>;
+        }, z.core.$strict>], "state">>>;
     }, z.core.$strict>;
     readonly responseStatus: 200;
 };
@@ -6719,6 +6743,79 @@ export declare const officinaVideoFormatWorkGetContract: {
         revision: z.ZodNumber;
     }, z.core.$strict>], "access">;
     readonly responseStatus: 200;
+};
+/** cap-video -> engine: retry the failed download of a selected public work; answers the work list. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatWorkDownloadRetryContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/:formatId/opere/:workId/scarico";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        workId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        works: z.ZodArray<z.ZodObject<{
+            workId: z.ZodString;
+            kind: z.ZodEnum<{
+                opera: "opera";
+                "nostra-puntata": "nostra-puntata";
+            }>;
+            title: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            origin: z.ZodString;
+            durationSeconds: z.ZodNumber;
+            measuredSeconds: z.ZodNumber;
+            status: z.ZodEnum<{
+                "in-corso": "in-corso";
+                "da-misurare": "da-misurare";
+                misurata: "misurata";
+                fallita: "fallita";
+            }>;
+            tracksMeasured: z.ZodNumber;
+        }, z.core.$strict>>;
+        preparations: z.ZodOptional<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            workId: z.ZodString;
+            state: z.ZodLiteral<"in-corso">;
+        }, z.core.$strict>, z.ZodObject<{
+            workId: z.ZodString;
+            state: z.ZodLiteral<"fallita">;
+            failure: z.ZodEnum<{
+                tempo_scaduto: "tempo_scaduto";
+                url_non_valida: "url_non_valida";
+                host_non_risolto: "host_non_risolto";
+                rete_interna: "rete_interna";
+                troppi_redirect: "troppi_redirect";
+                errore_http: "errore_http";
+                non_e_un_video: "non_e_un_video";
+                sito_non_ammesso: "sito_non_ammesso";
+                pagina_non_scaricabile: "pagina_non_scaricabile";
+                video_troppo_grande: "video_troppo_grande";
+                video_troppo_lungo: "video_troppo_lungo";
+                scarico_fallito: "scarico_fallito";
+                limiti_non_validi: "limiti_non_validi";
+                niente_audio: "niente_audio";
+                errore_interno: "errore_interno";
+            }>;
+        }, z.core.$strict>], "state">>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 202;
 };
 /** cap-video -> engine: quote the measure of a work. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
 export declare const officinaVideoFormatMeasureQuoteContract: {

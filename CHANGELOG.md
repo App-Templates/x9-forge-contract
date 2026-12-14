@@ -2,6 +2,16 @@
 
 ## Non rilasciato
 
+## v1.338.0 — Officina video: stato dello scarico delle opere del format, additivo
+
+- Aggiunti `VideoFormatWorkDownloadFailureSchema` e `VideoFormatWorkPreparationSchema`, con stato `in-corso` o `fallita` e motivo obbligatorio per il fallimento; `VideoFormatWorkListSchema` include il campo facoltativo `preparations`. L'elenco di oggi senza il campo resta valido.
+- Nuova strada interna `POST /api/format/:formatId/opere/:workId/scarico`: `officinaVideoFormatWorkDownloadRetryContract` e trasporto portabile `videoEngineFormatWorkDownloadRetry`, identità intera nella query e nessun corpo; risposta 202 con l'elenco `VideoFormatWorkListSchema`.
+- Aggiunto `VideoFormatEngineRequestErrorSchema` per `identita_non_valida` e `richiesta_non_valida`, codici generici 400 del motore del format.
+- Consumer: motore dell'Officina e cap-video; ordine di rilascio: prima il motore, che risponde alla strada nuova e manda il campo, poi cap-video.
+- `dist/` rigenerata con `pnpm build`, anche catalogo portabile e modulo Python in `dist/python`; aggiunti al corpus della parità l'elenco con preparazioni e i rifiuti del fallimento senza motivo e dello stato sconosciuto, conservando l'elenco di oggi senza preparazioni.
+
+Versione scelta confrontando `package.json` e `CHANGELOG.md` dei 720 riferimenti Git locali, remoti tracciati e tag (1440 documenti): 1.337.0 è l'ultima versione del ponte presa; 1.338.0 è la minore successiva libera.
+
 ## v1.337.0 — Officina video: ricerche automatiche del format, additivo
 
 - Nuovo contratto `capability/ricerca/mandato`: ricerca su mandato di cap-ricerca, solo per i servizi e fuori dall'elenco degli strumenti dei modelli; mandato fino a 16000 caratteri, modello, chiave d'idempotenza, preventivo e rapporto intero con le opere. Il file è autosufficiente, importa solo `zod` ed è destinato al porto identico sulle linee `night/sl-ponte-20261117-r3` e `night/ec-ponte-conferme-20261109`.

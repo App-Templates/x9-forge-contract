@@ -166,6 +166,8 @@ export const VideoFormatResearchRefusalSchema = z.enum([
     'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
     'ricerca_non_avviata', 'esito_gia_registrato', 'ricerca_a_mano',
 ]);
+/** Generic engine codes of every format route, answered 400: not refusals of the format */
+export const VideoFormatEngineRequestErrorSchema = z.enum(['identita_non_valida', 'richiesta_non_valida']);
 /** Keeps the works to study within what one selection can realistically cover. */
 export const VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
 /** User additions complement the researched shortlist without replacing it. */

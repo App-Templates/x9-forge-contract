@@ -1859,6 +1859,49 @@ export declare const VideoFormatWorkSummarySchema: z.ZodObject<{
     tracksMeasured: z.ZodNumber;
 }, z.core.$strict>;
 export type VideoFormatWorkSummary = z.infer<typeof VideoFormatWorkSummarySchema>;
+export declare const VideoFormatWorkDownloadFailureSchema: z.ZodEnum<{
+    tempo_scaduto: "tempo_scaduto";
+    url_non_valida: "url_non_valida";
+    host_non_risolto: "host_non_risolto";
+    rete_interna: "rete_interna";
+    troppi_redirect: "troppi_redirect";
+    errore_http: "errore_http";
+    non_e_un_video: "non_e_un_video";
+    sito_non_ammesso: "sito_non_ammesso";
+    pagina_non_scaricabile: "pagina_non_scaricabile";
+    video_troppo_grande: "video_troppo_grande";
+    video_troppo_lungo: "video_troppo_lungo";
+    scarico_fallito: "scarico_fallito";
+    limiti_non_validi: "limiti_non_validi";
+    niente_audio: "niente_audio";
+    errore_interno: "errore_interno";
+}>;
+export type VideoFormatWorkDownloadFailure = z.infer<typeof VideoFormatWorkDownloadFailureSchema>;
+export declare const VideoFormatWorkPreparationSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    workId: z.ZodString;
+    state: z.ZodLiteral<"in-corso">;
+}, z.core.$strict>, z.ZodObject<{
+    workId: z.ZodString;
+    state: z.ZodLiteral<"fallita">;
+    failure: z.ZodEnum<{
+        tempo_scaduto: "tempo_scaduto";
+        url_non_valida: "url_non_valida";
+        host_non_risolto: "host_non_risolto";
+        rete_interna: "rete_interna";
+        troppi_redirect: "troppi_redirect";
+        errore_http: "errore_http";
+        non_e_un_video: "non_e_un_video";
+        sito_non_ammesso: "sito_non_ammesso";
+        pagina_non_scaricabile: "pagina_non_scaricabile";
+        video_troppo_grande: "video_troppo_grande";
+        video_troppo_lungo: "video_troppo_lungo";
+        scarico_fallito: "scarico_fallito";
+        limiti_non_validi: "limiti_non_validi";
+        niente_audio: "niente_audio";
+        errore_interno: "errore_interno";
+    }>;
+}, z.core.$strict>], "state">;
+export type VideoFormatWorkPreparation = z.infer<typeof VideoFormatWorkPreparationSchema>;
 export declare const VideoFormatWorkListSchema: z.ZodObject<{
     formatId: z.ZodString;
     works: z.ZodArray<z.ZodObject<{
@@ -1883,6 +1926,31 @@ export declare const VideoFormatWorkListSchema: z.ZodObject<{
         }>;
         tracksMeasured: z.ZodNumber;
     }, z.core.$strict>>;
+    /** Selected public works not downloaded yet; absent from engines before this field */
+    preparations: z.ZodOptional<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        workId: z.ZodString;
+        state: z.ZodLiteral<"in-corso">;
+    }, z.core.$strict>, z.ZodObject<{
+        workId: z.ZodString;
+        state: z.ZodLiteral<"fallita">;
+        failure: z.ZodEnum<{
+            tempo_scaduto: "tempo_scaduto";
+            url_non_valida: "url_non_valida";
+            host_non_risolto: "host_non_risolto";
+            rete_interna: "rete_interna";
+            troppi_redirect: "troppi_redirect";
+            errore_http: "errore_http";
+            non_e_un_video: "non_e_un_video";
+            sito_non_ammesso: "sito_non_ammesso";
+            pagina_non_scaricabile: "pagina_non_scaricabile";
+            video_troppo_grande: "video_troppo_grande";
+            video_troppo_lungo: "video_troppo_lungo";
+            scarico_fallito: "scarico_fallito";
+            limiti_non_validi: "limiti_non_validi";
+            niente_audio: "niente_audio";
+            errore_interno: "errore_interno";
+        }>;
+    }, z.core.$strict>], "state">>>;
 }, z.core.$strict>;
 export type VideoFormatWorkList = z.infer<typeof VideoFormatWorkListSchema>;
 export declare const VideoFormatWorkRefusalSchema: z.ZodEnum<{
@@ -2159,11 +2227,11 @@ export declare const VideoFormatMeasureRefusalSchema: z.ZodEnum<{
     tetto_superato: "tetto_superato";
     tariffa_scaduta: "tariffa_scaduta";
     opera_sconosciuta: "opera_sconosciuta";
+    niente_audio: "niente_audio";
     opera_non_scelta: "opera_non_scelta";
     scelta_cambiata: "scelta_cambiata";
     misura_gia_avviata: "misura_gia_avviata";
     chiave_mancante: "chiave_mancante";
-    niente_audio: "niente_audio";
 }>;
 export type VideoFormatMeasureRefusal = z.infer<typeof VideoFormatMeasureRefusalSchema>;
 //# sourceMappingURL=format-opera.d.ts.map

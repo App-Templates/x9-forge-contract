@@ -548,6 +548,12 @@ export declare const VideoFormatResearchRefusalSchema: z.ZodEnum<{
     ricerca_a_mano: "ricerca_a_mano";
 }>;
 export type VideoFormatResearchRefusal = z.infer<typeof VideoFormatResearchRefusalSchema>;
+/** Generic engine codes of every format route, answered 400: not refusals of the format */
+export declare const VideoFormatEngineRequestErrorSchema: z.ZodEnum<{
+    identita_non_valida: "identita_non_valida";
+    richiesta_non_valida: "richiesta_non_valida";
+}>;
+export type VideoFormatEngineRequestError = z.infer<typeof VideoFormatEngineRequestErrorSchema>;
 /** Keeps the works to study within what one selection can realistically cover. */
 export declare const VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
 /** User additions complement the researched shortlist without replacing it. */
