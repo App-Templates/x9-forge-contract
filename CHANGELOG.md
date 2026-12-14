@@ -2,6 +2,15 @@
 
 ## Non rilasciato
 
+## v1.335.0 — Officina video: Analisi dei format, brief e mandato, due ricerche, confronto e scelta delle opere, additivo
+
+- Nuovi contratti `capability/video/format-brief` e `capability/video/format-ricerche`: format, brief e mandato, due ricerche con lo stesso mandato (`astra` e `fable`), confronto e scelta delle opere, con schemi e tipi esportati da `@x9-forge/contracts/capability/video`.
+- Tredici strade `/api/format…`: quattro del format (creazione, elenco, lettura e aggiornamento del brief), cinque delle ricerche (preventivo, avvio, stato, scrittura e lettura dei rapporti) e quattro di confronto e scelta (scrittura e lettura di entrambi), con il relativo catalogo portabile.
+- Consumer: motore dell'Officina e cap-video (X9); ordine di rilascio: prima il motore, poi cap-video, perché le strade sono servite dal motore.
+- `dist/` rigenerata con `pnpm build`, anche catalogo e modulo Python in `dist/python`.
+
+Nessun contratto esistente cambia: contratti e strade delle schede 8800, 8801, 8808, 8809, 8810 e 8811 sono additivi. Versione scelta confrontando `package.json` e `CHANGELOG.md` dei 716 riferimenti Git locali, remoti tracciati e tag: 1.334.0 è l'ultima presa; 1.335.0 è la minore successiva libera.
+
 ## v1.334.0 — Officina video: fino a dieci viste per versione di ambiente, additivo
 
 - `VIDEO_ENVIRONMENT_MAX_ANGLES` passa da 8 a 10; gli ambienti con meno viste, inclusi quelli già salvati con 8 viste, restano validi.

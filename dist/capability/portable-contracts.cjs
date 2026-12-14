@@ -7,21 +7,27 @@ exports.parsePortableAuthorityResponse = parsePortableAuthorityResponse;
 exports.parsePortableRagToolCall = parsePortableRagToolCall;
 exports.parsePortableLifecycleRequest = parsePortableLifecycleRequest;
 exports.parsePortableOrdinaryToolCall = parsePortableOrdinaryToolCall;
+const format_ricerche_js_1 = require("./video/format-ricerche.cjs");
+const officina_video_js_1 = require("../http/endpoints/officina-video.cjs");
+const format_ricerche_js_2 = require("./video/format-ricerche.cjs");
+const officina_video_js_2 = require("../http/endpoints/officina-video.cjs");
+const format_brief_js_1 = require("./video/format-brief.cjs");
+const officina_video_js_3 = require("../http/endpoints/officina-video.cjs");
 const zod_1 = require("zod");
 const lungo_fotogrammi_js_1 = require("./video/lungo-fotogrammi.cjs");
 const lungo_produzione_js_1 = require("./video/lungo-produzione.cjs");
-const officina_video_js_1 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_4 = require("../http/endpoints/officina-video.cjs");
 const lungo_ricerca_js_1 = require("./video/lungo-ricerca.cjs");
-const officina_video_js_2 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_5 = require("../http/endpoints/officina-video.cjs");
 const parallel_personaggi_js_1 = require("../http/endpoints/parallel-personaggi.cjs");
 const personaggio_parallel_js_1 = require("./video/personaggio-parallel.cjs");
 const personaggio_parallel_import_js_1 = require("./video/personaggio-parallel-import.cjs");
 const abito_stile_js_1 = require("./video/abito-stile.cjs");
-const officina_video_js_3 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_6 = require("../http/endpoints/officina-video.cjs");
 const lungo_js_1 = require("./video/lungo.cjs");
 const lungo_bozza_js_1 = require("./video/lungo-bozza.cjs");
 const costo_passi_js_1 = require("./video/costo-passi.cjs");
-const officina_video_js_4 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_7 = require("../http/endpoints/officina-video.cjs");
 const ordinary_configuration_js_1 = require("./ordinary-configuration.cjs");
 const parameters_js_1 = require("./parameters.cjs");
 const tool_call_js_1 = require("./tool-call.cjs");
@@ -34,8 +40,8 @@ const ordinary_lifecycle_js_1 = require("./ordinary-lifecycle.cjs");
 const internal_agents_ordinary_authority_js_1 = require("../http/endpoints/internal-agents-ordinary-authority.cjs");
 const internal_capability_agent_js_1 = require("../http/endpoints/internal-capability-agent.cjs");
 const cap_tool_call_js_1 = require("../http/endpoints/cap-tool-call.cjs");
-const officina_video_js_5 = require("../http/endpoints/officina-video.cjs");
-const officina_video_js_6 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_8 = require("../http/endpoints/officina-video.cjs");
+const officina_video_js_9 = require("../http/endpoints/officina-video.cjs");
 const modella_js_1 = require("./video/modella.cjs");
 const ambiente_js_1 = require("./video/ambiente.cjs");
 const abito_js_1 = require("./video/abito.cjs");
@@ -209,6 +215,20 @@ function getPortableCapabilityContracts() {
     add('videoEngineOutfitProductionQuery', abito_js_1.VideoOutfitProductionQuerySchema, [], 0);
     add('videoEngineOutfitProductionCreated', abito_js_1.VideoOutfitProductionCreatedSchema, [], 0);
     add('videoEngineLongQuery', lungo_js_1.VideoLongScopeQuerySchema, [], 0);
+    add('videoEngineFormatCreateRequest', format_brief_js_1.VideoFormatCreateRequestSchema, [], 0);
+    add('videoEngineFormat', format_brief_js_1.VideoFormatSchema, [], 0);
+    add('videoEngineFormatList', format_brief_js_1.VideoFormatListSchema, [], 0);
+    add('videoEngineFormatBriefDocument', format_brief_js_1.VideoFormatBriefDocumentSchema, [], 0);
+    add('videoEngineFormatResearchQuoteRequest', format_ricerche_js_2.VideoFormatResearchQuoteRequestSchema, [], 0);
+    add('videoEngineFormatResearchQuote', format_ricerche_js_2.VideoFormatResearchQuoteSchema, [], 0);
+    add('videoEngineFormatResearchStartRequest', format_ricerche_js_2.VideoFormatResearchStartRequestSchema, [], 0);
+    add('videoEngineFormatResearch', format_ricerche_js_2.VideoFormatResearchSchema, [], 0);
+    add('videoEngineFormatResearchReportDocument', format_ricerche_js_2.VideoFormatResearchReportDocumentSchema, [], 0);
+    add('videoEngineFormatResearchReportFile', format_ricerche_js_2.VideoFormatResearchReportFileSchema, [], 0);
+    add('videoEngineFormatComparisonDocument', format_ricerche_js_1.VideoFormatComparisonDocumentSchema, [], 0);
+    add('videoEngineFormatComparison', format_ricerche_js_1.VideoFormatComparisonSchema, [], 0);
+    add('videoEngineFormatSelectionRequest', format_ricerche_js_1.VideoFormatSelectionRequestSchema, [], 0);
+    add('videoEngineFormatSelection', format_ricerche_js_1.VideoFormatSelectionSchema, [], 0);
     add('videoEngineLongFramesDocument', lungo_fotogrammi_js_1.VideoLongFramesDocumentSchema, [], 0);
     add('videoEngineLongFrames', lungo_fotogrammi_js_1.VideoLongFramesSchema, [], 0);
     add('videoEngineLongFramesApproveRequest', lungo_fotogrammi_js_1.VideoLongFramesApproveRequestSchema, [], 0);
@@ -276,81 +296,94 @@ function getPortableCapabilityContracts() {
             authority: { ...transport(internal_agents_ordinary_authority_js_1.agentOrdinaryAuthorityContract), queryContract: 'authorityQuery' },
             ordinaryGet: { ...transport(internal_capability_agent_js_1.ordinaryCapabilityAgentConfigGetContract), queryContract: 'ordinaryQuery' },
             lifecycle: transport(internal_capability_agent_js_1.ordinaryCapabilityLifecyclePutContract), call: transport(cap_tool_call_js_1.capToolCallContract),
-            videoEngineJob: { ...transport(officina_video_js_5.officinaVideoJobContract), errorContract: 'videoEngineError' },
-            videoEngineHealth: { ...transport(officina_video_js_5.officinaVideoHealthContract), responseContract: 'videoEngineHealth', errorContract: 'videoEngineError' },
-            videoEngineStory: { ...transport(officina_video_js_5.officinaVideoStoryContract), requestContract: 'videoEngineStoryRequest', errorContract: 'videoEngineError' },
-            videoEngineStoryEstimate: { ...transport(officina_video_js_5.officinaVideoStoryEstimateContract), requestContract: 'videoEngineStoryRequest', responseContract: 'videoEngineStoryEstimate', errorContract: 'videoEngineError' },
-            videoEngineProjectGet: { ...transport(officina_video_js_5.officinaVideoProjectGetContract), responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
-            videoEnginePlan: { ...transport(officina_video_js_5.officinaVideoPlanContract), requestContract: 'videoEnginePlanRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
-            videoEngineApprove: { ...transport(officina_video_js_5.officinaVideoApproveContract), requestContract: 'videoEngineApproveRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
-            videoEngineRun: { ...transport(officina_video_js_5.officinaVideoRunContract), requestContract: 'videoEngineRunRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
+            videoEngineJob: { ...transport(officina_video_js_8.officinaVideoJobContract), errorContract: 'videoEngineError' },
+            videoEngineHealth: { ...transport(officina_video_js_8.officinaVideoHealthContract), responseContract: 'videoEngineHealth', errorContract: 'videoEngineError' },
+            videoEngineStory: { ...transport(officina_video_js_8.officinaVideoStoryContract), requestContract: 'videoEngineStoryRequest', errorContract: 'videoEngineError' },
+            videoEngineStoryEstimate: { ...transport(officina_video_js_8.officinaVideoStoryEstimateContract), requestContract: 'videoEngineStoryRequest', responseContract: 'videoEngineStoryEstimate', errorContract: 'videoEngineError' },
+            videoEngineProjectGet: { ...transport(officina_video_js_8.officinaVideoProjectGetContract), responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
+            videoEnginePlan: { ...transport(officina_video_js_8.officinaVideoPlanContract), requestContract: 'videoEnginePlanRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
+            videoEngineApprove: { ...transport(officina_video_js_8.officinaVideoApproveContract), requestContract: 'videoEngineApproveRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
+            videoEngineRun: { ...transport(officina_video_js_8.officinaVideoRunContract), requestContract: 'videoEngineRunRequest', responseContract: 'videoEngineProject', errorContract: 'videoEngineError' },
             videoEngineFootageAdd: {
-                ...transport(officina_video_js_5.officinaVideoFootageAddContract), queryContract: 'videoEngineFootageAddQuery', responseContract: 'videoEngineFootageJobAccepted', errorContract: 'videoEngineError',
-                bodyMediaTypes: officina_video_js_5.officinaVideoFootageAddContract.bodyMediaTypes, maxBodyBytes: officina_video_js_5.officinaVideoFootageAddContract.maxBodyBytes,
+                ...transport(officina_video_js_8.officinaVideoFootageAddContract), queryContract: 'videoEngineFootageAddQuery', responseContract: 'videoEngineFootageJobAccepted', errorContract: 'videoEngineError',
+                bodyMediaTypes: officina_video_js_8.officinaVideoFootageAddContract.bodyMediaTypes, maxBodyBytes: officina_video_js_8.officinaVideoFootageAddContract.maxBodyBytes,
             },
-            videoEngineFootageJobGet: { ...transport(officina_video_js_5.officinaVideoFootageJobGetContract), queryContract: 'videoEngineFootageJobQuery', responseContract: 'videoEngineFootageJob', errorContract: 'videoEngineError' },
-            videoEngineFootageList: { ...transport(officina_video_js_5.officinaVideoFootageListContract), queryContract: 'videoEngineFootageListQuery', responseContract: 'videoEngineFootageList', errorContract: 'videoEngineError' },
-            videoEngineModelCreate: { ...transport(officina_video_js_5.officinaVideoModelCreateContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelCreateRequest', responseContract: 'videoEngineModel', errorContract: 'videoEngineError' },
-            videoEngineModelList: { ...transport(officina_video_js_5.officinaVideoModelListContract), queryContract: 'videoEngineModelQuery', responseContract: 'videoEngineModelList', errorContract: 'videoEngineError' },
-            videoEngineModelGet: { ...transport(officina_video_js_5.officinaVideoModelGetContract), queryContract: 'videoEngineModelQuery', responseContract: 'videoEngineModel', errorContract: 'videoEngineError' },
-            videoEngineModelVersionCreate: { ...transport(officina_video_js_5.officinaVideoModelVersionCreateContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelVersionCreateRequest', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError' },
-            videoEngineModelRefAdd: { ...transport(officina_video_js_5.officinaVideoModelRefAddContract), queryContract: 'videoEngineModelRefAddQuery', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError', bodyMediaTypes: officina_video_js_5.officinaVideoModelRefAddContract.bodyMediaTypes, maxBodyBytes: officina_video_js_5.officinaVideoModelRefAddContract.maxBodyBytes },
-            videoEngineModelRefGet: { ...transport(officina_video_js_5.officinaVideoModelRefGetContract), queryContract: 'videoEngineModelQuery', errorContract: 'videoEngineError' },
-            videoEngineModelApprove: { ...transport(officina_video_js_5.officinaVideoModelApproveContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelApproveRequest', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError' },
+            videoEngineFootageJobGet: { ...transport(officina_video_js_8.officinaVideoFootageJobGetContract), queryContract: 'videoEngineFootageJobQuery', responseContract: 'videoEngineFootageJob', errorContract: 'videoEngineError' },
+            videoEngineFootageList: { ...transport(officina_video_js_8.officinaVideoFootageListContract), queryContract: 'videoEngineFootageListQuery', responseContract: 'videoEngineFootageList', errorContract: 'videoEngineError' },
+            videoEngineModelCreate: { ...transport(officina_video_js_8.officinaVideoModelCreateContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelCreateRequest', responseContract: 'videoEngineModel', errorContract: 'videoEngineError' },
+            videoEngineModelList: { ...transport(officina_video_js_8.officinaVideoModelListContract), queryContract: 'videoEngineModelQuery', responseContract: 'videoEngineModelList', errorContract: 'videoEngineError' },
+            videoEngineModelGet: { ...transport(officina_video_js_8.officinaVideoModelGetContract), queryContract: 'videoEngineModelQuery', responseContract: 'videoEngineModel', errorContract: 'videoEngineError' },
+            videoEngineModelVersionCreate: { ...transport(officina_video_js_8.officinaVideoModelVersionCreateContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelVersionCreateRequest', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError' },
+            videoEngineModelRefAdd: { ...transport(officina_video_js_8.officinaVideoModelRefAddContract), queryContract: 'videoEngineModelRefAddQuery', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError', bodyMediaTypes: officina_video_js_8.officinaVideoModelRefAddContract.bodyMediaTypes, maxBodyBytes: officina_video_js_8.officinaVideoModelRefAddContract.maxBodyBytes },
+            videoEngineModelRefGet: { ...transport(officina_video_js_8.officinaVideoModelRefGetContract), queryContract: 'videoEngineModelQuery', errorContract: 'videoEngineError' },
+            videoEngineModelApprove: { ...transport(officina_video_js_8.officinaVideoModelApproveContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineModelApproveRequest', responseContract: 'videoEngineModelVersion', errorContract: 'videoEngineError' },
             videoEngineModelProductionCreate: {
-                ...transport(officina_video_js_5.officinaVideoModelProductionCreateContract), queryContract: 'videoEngineModelProductionQuery', responseContract: 'videoEngineModelProductionCreated', errorContract: 'videoEngineError',
-                bodyMediaTypes: officina_video_js_5.officinaVideoModelProductionCreateContract.bodyMediaTypes, maxBodyBytes: officina_video_js_5.officinaVideoModelProductionCreateContract.maxBodyBytes,
+                ...transport(officina_video_js_8.officinaVideoModelProductionCreateContract), queryContract: 'videoEngineModelProductionQuery', responseContract: 'videoEngineModelProductionCreated', errorContract: 'videoEngineError',
+                bodyMediaTypes: officina_video_js_8.officinaVideoModelProductionCreateContract.bodyMediaTypes, maxBodyBytes: officina_video_js_8.officinaVideoModelProductionCreateContract.maxBodyBytes,
             },
             videoEngineOutfitProductionCreate: {
-                ...transport(officina_video_js_5.officinaVideoOutfitProductionCreateContract), queryContract: 'videoEngineOutfitProductionQuery', responseContract: 'videoEngineOutfitProductionCreated', errorContract: 'videoEngineError',
-                bodyMediaTypes: officina_video_js_5.officinaVideoOutfitProductionCreateContract.bodyMediaTypes, maxBodyBytes: officina_video_js_5.officinaVideoOutfitProductionCreateContract.maxBodyBytes,
+                ...transport(officina_video_js_8.officinaVideoOutfitProductionCreateContract), queryContract: 'videoEngineOutfitProductionQuery', responseContract: 'videoEngineOutfitProductionCreated', errorContract: 'videoEngineError',
+                bodyMediaTypes: officina_video_js_8.officinaVideoOutfitProductionCreateContract.bodyMediaTypes, maxBodyBytes: officina_video_js_8.officinaVideoOutfitProductionCreateContract.maxBodyBytes,
             },
-            videoEngineLongResearchStart: { ...transport(officina_video_js_2.officinaVideoLongResearchStartContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongResearchStartRequest', responseContract: 'videoEngineLongResearch', errorContract: 'videoEngineError' },
-            videoEngineLongResearchGet: { ...transport(officina_video_js_2.officinaVideoLongResearchGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongResearch', errorContract: 'videoEngineError' },
-            videoEngineLongDossierPut: { ...transport(officina_video_js_2.officinaVideoLongDossierPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDossierDocument', responseContract: 'videoEngineLongDossier', errorContract: 'videoEngineError' },
-            videoEngineLongDossierGet: { ...transport(officina_video_js_2.officinaVideoLongDossierGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongDossier', errorContract: 'videoEngineError' },
-            videoEngineLongChaptersPut: { ...transport(officina_video_js_2.officinaVideoLongChaptersPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChaptersDocument', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
-            videoEngineLongChaptersGet: { ...transport(officina_video_js_2.officinaVideoLongChaptersGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
-            videoEngineLongChaptersApprove: { ...transport(officina_video_js_2.officinaVideoLongChaptersApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChaptersApproveRequest', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
-            videoEngineLongFramesPut: { ...transport(officina_video_js_1.officinaVideoLongFramesPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongFramesDocument', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
-            videoEngineLongFramesGet: { ...transport(officina_video_js_1.officinaVideoLongFramesGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
-            videoEngineLongFramesApprove: { ...transport(officina_video_js_1.officinaVideoLongFramesApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongFramesApproveRequest', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
-            videoEngineLongProductionSettingsPut: { ...transport(officina_video_js_1.officinaVideoLongProductionSettingsPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongProductionSettings', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
-            videoEngineLongProductionGet: { ...transport(officina_video_js_1.officinaVideoLongProductionGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
-            videoEngineLongRunQuote: { ...transport(officina_video_js_1.officinaVideoLongRunQuoteContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongRunQuoteRequest', responseContract: 'videoEngineLongRunQuote', errorContract: 'videoEngineError' },
-            videoEngineLongRunStart: { ...transport(officina_video_js_1.officinaVideoLongRunStartContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongRunRequest', responseContract: 'videoEngineLongChapterRun', errorContract: 'videoEngineError' },
-            videoEngineLongChapterFramesGet: { ...transport(officina_video_js_1.officinaVideoLongChapterFramesGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongChapterFrames', errorContract: 'videoEngineError' },
-            videoEngineLongChapterFramesApprove: { ...transport(officina_video_js_1.officinaVideoLongChapterFramesApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChapterFramesApproveRequest', responseContract: 'videoEngineLongChapterFrames', errorContract: 'videoEngineError' },
-            videoEngineLongChapterFrameImageGet: { ...transport(officina_video_js_1.officinaVideoLongChapterFrameImageGetContract), queryContract: 'videoEngineLongQuery', errorContract: 'videoEngineError' },
-            videoEngineLongJoin: { ...transport(officina_video_js_1.officinaVideoLongJoinContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongJoinRequest', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
-            videoEngineLongVideoGet: { ...transport(officina_video_js_1.officinaVideoLongVideoGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongFinalVideo', errorContract: 'videoEngineError' },
-            videoEngineLongVideoFileGet: { ...transport(officina_video_js_1.officinaVideoLongVideoFileGetContract), queryContract: 'videoEngineLongQuery', errorContract: 'videoEngineError' },
-            videoEngineLongCreate: { ...transport(officina_video_js_4.officinaVideoLongCreateContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongCreateRequest', responseContract: 'videoEngineLongProject', errorContract: 'videoEngineError' },
-            videoEngineLongList: { ...transport(officina_video_js_4.officinaVideoLongListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProjectList', errorContract: 'videoEngineError' },
-            videoEngineLongGet: { ...transport(officina_video_js_4.officinaVideoLongGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProject', errorContract: 'videoEngineError' },
-            videoEngineLongDraftPut: { ...transport(officina_video_js_4.officinaVideoLongDraftPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDraftDocument', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
-            videoEngineLongDraftGet: { ...transport(officina_video_js_4.officinaVideoLongDraftGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
-            videoEngineLongDraftApprove: { ...transport(officina_video_js_4.officinaVideoLongDraftApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDraftApproveRequest', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
-            videoEngineLongCostGet: { ...transport(officina_video_js_4.officinaVideoLongCostGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongCostByStep', errorContract: 'videoEngineError' },
+            videoEngineLongResearchStart: { ...transport(officina_video_js_5.officinaVideoLongResearchStartContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongResearchStartRequest', responseContract: 'videoEngineLongResearch', errorContract: 'videoEngineError' },
+            videoEngineLongResearchGet: { ...transport(officina_video_js_5.officinaVideoLongResearchGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongResearch', errorContract: 'videoEngineError' },
+            videoEngineLongDossierPut: { ...transport(officina_video_js_5.officinaVideoLongDossierPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDossierDocument', responseContract: 'videoEngineLongDossier', errorContract: 'videoEngineError' },
+            videoEngineLongDossierGet: { ...transport(officina_video_js_5.officinaVideoLongDossierGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongDossier', errorContract: 'videoEngineError' },
+            videoEngineLongChaptersPut: { ...transport(officina_video_js_5.officinaVideoLongChaptersPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChaptersDocument', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
+            videoEngineLongChaptersGet: { ...transport(officina_video_js_5.officinaVideoLongChaptersGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
+            videoEngineLongChaptersApprove: { ...transport(officina_video_js_5.officinaVideoLongChaptersApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChaptersApproveRequest', responseContract: 'videoEngineLongChapters', errorContract: 'videoEngineError' },
+            videoEngineLongFramesPut: { ...transport(officina_video_js_4.officinaVideoLongFramesPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongFramesDocument', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
+            videoEngineLongFramesGet: { ...transport(officina_video_js_4.officinaVideoLongFramesGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
+            videoEngineLongFramesApprove: { ...transport(officina_video_js_4.officinaVideoLongFramesApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongFramesApproveRequest', responseContract: 'videoEngineLongFrames', errorContract: 'videoEngineError' },
+            videoEngineLongProductionSettingsPut: { ...transport(officina_video_js_4.officinaVideoLongProductionSettingsPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongProductionSettings', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
+            videoEngineLongProductionGet: { ...transport(officina_video_js_4.officinaVideoLongProductionGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
+            videoEngineLongRunQuote: { ...transport(officina_video_js_4.officinaVideoLongRunQuoteContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongRunQuoteRequest', responseContract: 'videoEngineLongRunQuote', errorContract: 'videoEngineError' },
+            videoEngineLongRunStart: { ...transport(officina_video_js_4.officinaVideoLongRunStartContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongRunRequest', responseContract: 'videoEngineLongChapterRun', errorContract: 'videoEngineError' },
+            videoEngineLongChapterFramesGet: { ...transport(officina_video_js_4.officinaVideoLongChapterFramesGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongChapterFrames', errorContract: 'videoEngineError' },
+            videoEngineLongChapterFramesApprove: { ...transport(officina_video_js_4.officinaVideoLongChapterFramesApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongChapterFramesApproveRequest', responseContract: 'videoEngineLongChapterFrames', errorContract: 'videoEngineError' },
+            videoEngineLongChapterFrameImageGet: { ...transport(officina_video_js_4.officinaVideoLongChapterFrameImageGetContract), queryContract: 'videoEngineLongQuery', errorContract: 'videoEngineError' },
+            videoEngineLongJoin: { ...transport(officina_video_js_4.officinaVideoLongJoinContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongJoinRequest', responseContract: 'videoEngineLongProduction', errorContract: 'videoEngineError' },
+            videoEngineLongVideoGet: { ...transport(officina_video_js_4.officinaVideoLongVideoGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongFinalVideo', errorContract: 'videoEngineError' },
+            videoEngineLongVideoFileGet: { ...transport(officina_video_js_4.officinaVideoLongVideoFileGetContract), queryContract: 'videoEngineLongQuery', errorContract: 'videoEngineError' },
+            videoEngineFormatResearchQuote: { ...transport(officina_video_js_2.officinaVideoFormatResearchQuoteContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatResearchQuoteRequest', responseContract: 'videoEngineFormatResearchQuote', errorContract: 'videoEngineError' },
+            videoEngineFormatResearchStart: { ...transport(officina_video_js_2.officinaVideoFormatResearchStartContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatResearchStartRequest', responseContract: 'videoEngineFormatResearch', errorContract: 'videoEngineError' },
+            videoEngineFormatResearchGet: { ...transport(officina_video_js_2.officinaVideoFormatResearchGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatResearch', errorContract: 'videoEngineError' },
+            videoEngineFormatResearchReportPut: { ...transport(officina_video_js_2.officinaVideoFormatResearchReportPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatResearchReportDocument', responseContract: 'videoEngineFormatResearch', errorContract: 'videoEngineError' },
+            videoEngineFormatResearchReportGet: { ...transport(officina_video_js_2.officinaVideoFormatResearchReportGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatResearchReportFile', errorContract: 'videoEngineError' },
+            videoEngineFormatComparisonPut: { ...transport(officina_video_js_1.officinaVideoFormatComparisonPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatComparisonDocument', responseContract: 'videoEngineFormatComparison', errorContract: 'videoEngineError' },
+            videoEngineFormatComparisonGet: { ...transport(officina_video_js_1.officinaVideoFormatComparisonGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatComparison', errorContract: 'videoEngineError' },
+            videoEngineFormatSelectionPut: { ...transport(officina_video_js_1.officinaVideoFormatSelectionPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatSelectionRequest', responseContract: 'videoEngineFormatSelection', errorContract: 'videoEngineError' },
+            videoEngineFormatSelectionGet: { ...transport(officina_video_js_1.officinaVideoFormatSelectionGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatSelection', errorContract: 'videoEngineError' },
+            videoEngineFormatCreate: { ...transport(officina_video_js_3.officinaVideoFormatCreateContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatCreateRequest', responseContract: 'videoEngineFormat', errorContract: 'videoEngineError' },
+            videoEngineFormatList: { ...transport(officina_video_js_3.officinaVideoFormatListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatList', errorContract: 'videoEngineError' },
+            videoEngineFormatGet: { ...transport(officina_video_js_3.officinaVideoFormatGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormat', errorContract: 'videoEngineError' },
+            videoEngineFormatBriefPut: { ...transport(officina_video_js_3.officinaVideoFormatBriefPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatBriefDocument', responseContract: 'videoEngineFormat', errorContract: 'videoEngineError' },
+            videoEngineLongCreate: { ...transport(officina_video_js_7.officinaVideoLongCreateContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongCreateRequest', responseContract: 'videoEngineLongProject', errorContract: 'videoEngineError' },
+            videoEngineLongList: { ...transport(officina_video_js_7.officinaVideoLongListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProjectList', errorContract: 'videoEngineError' },
+            videoEngineLongGet: { ...transport(officina_video_js_7.officinaVideoLongGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongProject', errorContract: 'videoEngineError' },
+            videoEngineLongDraftPut: { ...transport(officina_video_js_7.officinaVideoLongDraftPutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDraftDocument', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
+            videoEngineLongDraftGet: { ...transport(officina_video_js_7.officinaVideoLongDraftGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
+            videoEngineLongDraftApprove: { ...transport(officina_video_js_7.officinaVideoLongDraftApproveContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineLongDraftApproveRequest', responseContract: 'videoEngineLongDraft', errorContract: 'videoEngineError' },
+            videoEngineLongCostGet: { ...transport(officina_video_js_7.officinaVideoLongCostGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineLongCostByStep', errorContract: 'videoEngineError' },
             parallelCharacterExport: { ...transport(parallel_personaggi_js_1.parallelCharacterExportContract), queryContract: 'parallelCharacterExportQuery', responseContract: 'parallelCharacterExport', errorContract: 'parallelCharacterExportError' },
             videoEngineParallelImport: { ...transport(parallel_personaggi_js_1.officinaVideoParallelImportContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineParallelImportRequest', responseContract: 'videoEngineParallelImportResult', errorContract: 'videoEngineError' },
-            videoEngineOutfitStyle: { ...transport(officina_video_js_3.officinaVideoModelOutfitStyleContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineOutfitStyleRequest', responseContract: 'videoEngineOutfitStyleResult', errorContract: 'videoEngineError' },
-            videoEnginePresetFromVideoStart: { ...transport(officina_video_js_5.officinaVideoPresetFromVideoStartContract), queryContract: 'videoEnginePresetFromVideoQuery', requestContract: 'videoEnginePresetFromVideoStartRequest', responseContract: 'videoEnginePresetFromVideoJob', errorContract: 'videoEngineError' },
-            videoEnginePresetFromVideoJobGet: { ...transport(officina_video_js_5.officinaVideoPresetFromVideoJobGetContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEnginePresetFromVideoJob', errorContract: 'videoEngineError' },
-            videoEngineUserPresetList: { ...transport(officina_video_js_5.officinaVideoUserPresetListContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEngineUserPresetList', errorContract: 'videoEngineError' },
-            videoEngineUserPresetGet: { ...transport(officina_video_js_5.officinaVideoUserPresetGetContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEngineUserPreset', errorContract: 'videoEngineError' },
-            videoEngineUserPresetSave: { ...transport(officina_video_js_5.officinaVideoUserPresetSaveContract), queryContract: 'videoEnginePresetFromVideoQuery', requestContract: 'videoEnginePresetSaveRequest', responseContract: 'videoEngineUserPreset', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentCreate: { ...transport(officina_video_js_6.officinaVideoEnvironmentCreateContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentCreateRequest', responseContract: 'videoEngineEnvironment', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentList: { ...transport(officina_video_js_6.officinaVideoEnvironmentListContract), queryContract: 'videoEngineEnvironmentQuery', responseContract: 'videoEngineEnvironmentList', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentGet: { ...transport(officina_video_js_6.officinaVideoEnvironmentGetContract), queryContract: 'videoEngineEnvironmentQuery', responseContract: 'videoEngineEnvironment', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentVersionCreate: { ...transport(officina_video_js_6.officinaVideoEnvironmentVersionCreateContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentVersionCreateRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentAngleAdd: { ...transport(officina_video_js_6.officinaVideoEnvironmentAngleAddContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentAngleRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentAngleGet: { ...transport(officina_video_js_6.officinaVideoEnvironmentAngleGetContract), queryContract: 'videoEngineEnvironmentQuery', errorContract: 'videoEngineError' },
-            videoEngineEnvironmentApprove: { ...transport(officina_video_js_6.officinaVideoEnvironmentApproveContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentApproveRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
-            videoEngineModelRegiaApply: { ...transport(officina_video_js_5.officinaVideoModelRegiaApplyContract), requestContract: 'videoEngineModelRegia', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
-            videoEngineModelState: { ...transport(officina_video_js_5.officinaVideoModelStateContract), responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
-            videoEngineModelFrame: { ...transport(officina_video_js_5.officinaVideoModelFrameContract), requestContract: 'videoEngineModelFrameRequest', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
-            videoEngineModelFrameApprove: { ...transport(officina_video_js_5.officinaVideoModelFrameApproveContract), requestContract: 'videoEngineModelFrameApproveRequest', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
+            videoEngineOutfitStyle: { ...transport(officina_video_js_6.officinaVideoModelOutfitStyleContract), queryContract: 'videoEngineModelQuery', requestContract: 'videoEngineOutfitStyleRequest', responseContract: 'videoEngineOutfitStyleResult', errorContract: 'videoEngineError' },
+            videoEnginePresetFromVideoStart: { ...transport(officina_video_js_8.officinaVideoPresetFromVideoStartContract), queryContract: 'videoEnginePresetFromVideoQuery', requestContract: 'videoEnginePresetFromVideoStartRequest', responseContract: 'videoEnginePresetFromVideoJob', errorContract: 'videoEngineError' },
+            videoEnginePresetFromVideoJobGet: { ...transport(officina_video_js_8.officinaVideoPresetFromVideoJobGetContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEnginePresetFromVideoJob', errorContract: 'videoEngineError' },
+            videoEngineUserPresetList: { ...transport(officina_video_js_8.officinaVideoUserPresetListContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEngineUserPresetList', errorContract: 'videoEngineError' },
+            videoEngineUserPresetGet: { ...transport(officina_video_js_8.officinaVideoUserPresetGetContract), queryContract: 'videoEnginePresetFromVideoQuery', responseContract: 'videoEngineUserPreset', errorContract: 'videoEngineError' },
+            videoEngineUserPresetSave: { ...transport(officina_video_js_8.officinaVideoUserPresetSaveContract), queryContract: 'videoEnginePresetFromVideoQuery', requestContract: 'videoEnginePresetSaveRequest', responseContract: 'videoEngineUserPreset', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentCreate: { ...transport(officina_video_js_9.officinaVideoEnvironmentCreateContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentCreateRequest', responseContract: 'videoEngineEnvironment', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentList: { ...transport(officina_video_js_9.officinaVideoEnvironmentListContract), queryContract: 'videoEngineEnvironmentQuery', responseContract: 'videoEngineEnvironmentList', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentGet: { ...transport(officina_video_js_9.officinaVideoEnvironmentGetContract), queryContract: 'videoEngineEnvironmentQuery', responseContract: 'videoEngineEnvironment', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentVersionCreate: { ...transport(officina_video_js_9.officinaVideoEnvironmentVersionCreateContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentVersionCreateRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentAngleAdd: { ...transport(officina_video_js_9.officinaVideoEnvironmentAngleAddContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentAngleRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentAngleGet: { ...transport(officina_video_js_9.officinaVideoEnvironmentAngleGetContract), queryContract: 'videoEngineEnvironmentQuery', errorContract: 'videoEngineError' },
+            videoEngineEnvironmentApprove: { ...transport(officina_video_js_9.officinaVideoEnvironmentApproveContract), queryContract: 'videoEngineEnvironmentQuery', requestContract: 'videoEngineEnvironmentApproveRequest', responseContract: 'videoEngineEnvironmentVersion', errorContract: 'videoEngineError' },
+            videoEngineModelRegiaApply: { ...transport(officina_video_js_8.officinaVideoModelRegiaApplyContract), requestContract: 'videoEngineModelRegia', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
+            videoEngineModelState: { ...transport(officina_video_js_8.officinaVideoModelStateContract), responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
+            videoEngineModelFrame: { ...transport(officina_video_js_8.officinaVideoModelFrameContract), requestContract: 'videoEngineModelFrameRequest', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
+            videoEngineModelFrameApprove: { ...transport(officina_video_js_8.officinaVideoModelFrameApproveContract), requestContract: 'videoEngineModelFrameApproveRequest', responseContract: 'videoEngineModelState', errorContract: 'videoEngineError' },
             videoEngineMedia: {
                 method: 'GET', path: '/media/:engineProjectId/:file', authHeader: auth_headers_js_1.INTERNAL_SECRET_HEADER, errorContract: 'videoEngineError',
                 paramsSchema: zod_1.z.toJSONSchema(zod_1.z.object({ engineProjectId: engine_js_1.VideoEngineIdSchema, file: zod_1.z.string().regex(/^[A-Za-z0-9_-]+\.(png|jpg|jpeg|mp4|mov|srt|wav|mp3|m4a|aac|zip)$/) }).strict()),

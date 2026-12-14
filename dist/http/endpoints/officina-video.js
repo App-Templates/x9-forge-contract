@@ -1,3 +1,5 @@
+import { VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema } from "../../capability/video/format-ricerche.js";
+import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from "../../capability/video/format-brief.js";
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from "../../capability/video/lungo-fotogrammi.js";
 import { VideoLongProductionSettingsSchema, VideoLongProductionSchema, VideoLongRunQuoteRequestSchema, VideoLongRunQuoteSchema, VideoLongRunRequestSchema, VideoLongChapterRunSchema, VideoLongChapterFramesSchema, VideoLongChapterFramesApproveRequestSchema, VideoLongJoinRequestSchema, VideoLongFinalVideoSchema, VideoLongFrameImageSchema } from "../../capability/video/lungo-produzione.js";
@@ -705,6 +707,143 @@ export const officinaVideoLongVideoFileGetContract = {
     paramsSchema: z.object({ projectId: VideoLongProjectIdSchema }).strict(),
     querySchema: VideoLongScopeQuerySchema,
     responseMediaTypes: ['video/mp4'],
+    responseStatus: 200,
+};
+/** cap-video -> engine: create a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatCreateContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'POST',
+    path: '/api/format',
+    paramsSchema: z.object({}).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatCreateRequestSchema,
+    responseSchema: VideoFormatSchema,
+    responseStatus: 201,
+};
+/** cap-video -> engine: list formats. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatListContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format',
+    paramsSchema: z.object({}).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatListSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: read one format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatGetContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/:formatId',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: save the brief and compose its mandate. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatBriefPutContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'PUT',
+    path: '/api/format/:formatId/brief',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatBriefDocumentSchema,
+    responseSchema: VideoFormatSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format research Quote. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchQuoteContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'POST',
+    path: '/api/format/:formatId/ricerche/preventivo',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatResearchQuoteRequestSchema,
+    responseSchema: VideoFormatResearchQuoteSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format research Start. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchStartContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'POST',
+    path: '/api/format/:formatId/ricerche',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatResearchStartRequestSchema,
+    responseSchema: VideoFormatResearchSchema,
+    responseStatus: 202,
+};
+/** cap-video -> engine: format research Get. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchGetContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/:formatId/ricerche',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatResearchSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format research ReportPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchReportPutContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'PUT',
+    path: '/api/format/:formatId/ricerche/:researcher/rapporto',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatResearchReportDocumentSchema,
+    responseSchema: VideoFormatResearchSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format research ReportGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatResearchReportGetContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/:formatId/ricerche/:researcher/rapporto',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema, researcher: VideoFormatResearcherSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatResearchReportFileSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format ComparisonPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatComparisonPutContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'PUT',
+    path: '/api/format/:formatId/confronto',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatComparisonDocumentSchema,
+    responseSchema: VideoFormatComparisonSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format ComparisonGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatComparisonGetContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/:formatId/confronto',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatComparisonSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format SelectionPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatSelectionPutContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'PUT',
+    path: '/api/format/:formatId/scelta',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    requestSchema: VideoFormatSelectionRequestSchema,
+    responseSchema: VideoFormatSelectionSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: format SelectionGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatSelectionGetContract = {
+    errorSchema: VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/:formatId/scelta',
+    paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+    querySchema: VideoFormatScopeQuerySchema,
+    responseSchema: VideoFormatSelectionSchema,
     responseStatus: 200,
 };
 //# sourceMappingURL=officina-video.js.map

@@ -1,0 +1,194 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.VideoFormatSelectionRefusalSchema = exports.VideoFormatSelectionSchema = exports.VideoFormatSelectionRequestSchema = exports.VideoFormatPointDecisionSchema = exports.VideoFormatDecisionSchema = exports.VideoFormatComparisonSchema = exports.VideoFormatComparisonDocumentSchema = exports.VideoFormatComparisonPointSchema = exports.VideoFormatComparisonPositionSchema = exports.VideoFormatComparisonSectionSchema = exports.VideoFormatProposedWorkSchema = exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS = exports.VIDEO_FORMAT_MAX_USER_WORKS = exports.VIDEO_FORMAT_MAX_SELECTED_WORKS = exports.VideoFormatResearchRefusalSchema = exports.VideoFormatResearchReportFileSchema = exports.VideoFormatResearchReportDocumentSchema = exports.VideoFormatResearchSchema = exports.VideoFormatResearchReportStateSchema = exports.VideoFormatResearchApprovalSchema = exports.VideoFormatResearchStartRequestSchema = exports.VideoFormatResearchQuoteSchema = exports.VideoFormatResearchQuoteRequestSchema = exports.VideoFormatResearcherQuoteSchema = exports.VideoFormatReportWorkSchema = exports.VideoFormatWorkAccessSchema = exports.VideoFormatWorkIdSchema = exports.VIDEO_FORMAT_RESEARCHER_ROUTES = exports.VideoFormatResearchRouteSchema = exports.VideoFormatResearcherSchema = exports.VIDEO_FORMAT_REPORT_MAX_CHARS = exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS = void 0;
+const zod_1 = require("zod");
+const research_js_1 = require("../ricerca/research.cjs");
+const engine_js_1 = require("./engine.cjs");
+const format_brief_js_1 = require("./format-brief.cjs");
+/** Bounds each researcher's shortlist before comparison and selection. */
+exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS = 40;
+/** Allows detailed evidence while bounding stored research reports. */
+exports.VIDEO_FORMAT_REPORT_MAX_CHARS = 200000;
+exports.VideoFormatResearcherSchema = zod_1.z.enum(['astra', 'fable']);
+exports.VideoFormatResearchRouteSchema = zod_1.z.enum(['cap-ricerca', 'regia']);
+/** Astra uses the cap-ricerca tariff catalogue; Fable starts through regia. */
+exports.VIDEO_FORMAT_RESEARCHER_ROUTES = {
+    astra: 'cap-ricerca',
+    fable: 'regia',
+};
+const TimestampSchema = zod_1.z.string().min(1).max(40);
+exports.VideoFormatWorkIdSchema = zod_1.z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
+exports.VideoFormatWorkAccessSchema = zod_1.z.enum(['pubblica', 'protetta']);
+exports.VideoFormatReportWorkSchema = zod_1.z.strictObject({
+    id: exports.VideoFormatWorkIdSchema,
+    title: zod_1.z.string().min(1).max(200),
+    whereToWatch: zod_1.z.string().min(1).max(200),
+    why: zod_1.z.string().min(1).max(600),
+    access: exports.VideoFormatWorkAccessSchema,
+    url: zod_1.z.url().max(2000).nullable(),
+});
+/** An unknown tariff is null, never a zero-cost placeholder. */
+exports.VideoFormatResearcherQuoteSchema = zod_1.z.strictObject({
+    estimatedUsd: zod_1.z.number().min(0).finite().nullable(),
+    capUsd: zod_1.z.number().positive().finite(),
+});
+exports.VideoFormatResearchQuoteRequestSchema = zod_1.z.strictObject({
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+});
+exports.VideoFormatResearchQuoteSchema = zod_1.z.strictObject({
+    id: engine_js_1.VideoEngineIdSchema,
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    researchers: zod_1.z.strictObject({
+        astra: exports.VideoFormatResearcherQuoteSchema,
+        fable: exports.VideoFormatResearcherQuoteSchema,
+    }),
+    estimatedUsd: zod_1.z.number().min(0).finite().nullable(),
+    capUsd: zod_1.z.number().positive().finite(),
+    tariffDate: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    tariffFresh: zod_1.z.boolean(),
+    expiresAt: TimestampSchema,
+});
+exports.VideoFormatResearchStartRequestSchema = zod_1.z.strictObject({
+    quoteId: engine_js_1.VideoEngineIdSchema,
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    approvedUsd: zod_1.z.number().positive().finite(),
+    approvedBy: zod_1.z.string().min(1).max(256),
+});
+exports.VideoFormatResearchApprovalSchema = zod_1.z.strictObject({
+    quoteId: engine_js_1.VideoEngineIdSchema,
+    approvedUsd: zod_1.z.number().positive().finite(),
+    approvedBy: zod_1.z.string().min(1).max(256),
+    approvedAt: TimestampSchema,
+});
+exports.VideoFormatResearchReportStateSchema = zod_1.z.strictObject({
+    researcher: exports.VideoFormatResearcherSchema,
+    route: exports.VideoFormatResearchRouteSchema,
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    state: research_js_1.ResearchStateSchema,
+    researchId: research_js_1.ResearchIdSchema.nullable(),
+    summary: zod_1.z.string().min(1).max(600).nullable(),
+    worksProposed: zod_1.z.number().int().min(0).max(exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+    sourcesRead: zod_1.z.number().int().min(0),
+    spentUsd: zod_1.z.number().min(0).finite().nullable(),
+    hasReport: zod_1.z.boolean(),
+    startedAt: TimestampSchema,
+    finishedAt: TimestampSchema.nullable(),
+});
+/** The engine checks quote approval and mandate revisions/digests, rejecting
+ * reports whose received mandate digest differs from the start as impronta_diversa.
+ */
+exports.VideoFormatResearchSchema = zod_1.z.strictObject({
+    formatId: format_brief_js_1.VideoFormatIdSchema,
+    mandateRevision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    approval: exports.VideoFormatResearchApprovalSchema,
+    reports: zod_1.z.strictObject({
+        astra: exports.VideoFormatResearchReportStateSchema.extend({
+            researcher: zod_1.z.literal('astra'),
+            route: zod_1.z.literal('cap-ricerca'),
+        }),
+        fable: exports.VideoFormatResearchReportStateSchema.extend({
+            researcher: zod_1.z.literal('fable'),
+            route: zod_1.z.literal('regia'),
+        }),
+    }),
+    startedAt: TimestampSchema,
+    finishedAt: TimestampSchema.nullable(),
+});
+/** The researcher is supplied by the report route. */
+exports.VideoFormatResearchReportDocumentSchema = zod_1.z.strictObject({
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    markdown: zod_1.z.string().min(1).max(exports.VIDEO_FORMAT_REPORT_MAX_CHARS),
+    works: zod_1.z.array(exports.VideoFormatReportWorkSchema).max(exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+    sourcesRead: zod_1.z.number().int().min(0),
+    spentUsd: zod_1.z.number().min(0).finite().nullable(),
+});
+exports.VideoFormatResearchReportFileSchema = exports.VideoFormatResearchReportDocumentSchema.extend({
+    researcher: exports.VideoFormatResearcherSchema,
+    digest: format_brief_js_1.VideoFormatDigestSchema,
+    recordedAt: TimestampSchema,
+});
+exports.VideoFormatResearchRefusalSchema = zod_1.z.enum([
+    'format_sconosciuto', 'mandato_mancante', 'revisione_cambiata', 'impronta_diversa',
+    'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
+    'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
+    'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
+]);
+/** Keeps the works to study within what one selection can realistically cover. */
+exports.VIDEO_FORMAT_MAX_SELECTED_WORKS = 12;
+/** User additions complement the researched shortlist without replacing it. */
+exports.VIDEO_FORMAT_MAX_USER_WORKS = 5;
+/** Bounds the comparison, and its decisions, to a reviewable stored document. */
+exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS = 60;
+/** The engine rejects duplicate proposedBy values and allows none only for user additions. */
+exports.VideoFormatProposedWorkSchema = exports.VideoFormatReportWorkSchema.extend({
+    proposedBy: zod_1.z.array(exports.VideoFormatResearcherSchema).max(2),
+    addedByUser: zod_1.z.boolean(),
+});
+/** Option order is the order of the four comparison sections. */
+exports.VideoFormatComparisonSectionSchema = zod_1.z.enum(['concordano', 'solo-uno', 'divergono', 'da-verificare']);
+exports.VideoFormatComparisonPositionSchema = zod_1.z.strictObject({
+    says: zod_1.z.string().min(1).max(200),
+    why: zod_1.z.string().min(1).max(300),
+});
+exports.VideoFormatComparisonPointSchema = zod_1.z.strictObject({
+    id: exports.VideoFormatWorkIdSchema,
+    section: exports.VideoFormatComparisonSectionSchema,
+    topic: zod_1.z.string().min(1).max(120),
+    question: zod_1.z.string().min(1).max(300),
+    positions: zod_1.z.strictObject({
+        astra: exports.VideoFormatComparisonPositionSchema.nullable(),
+        fable: exports.VideoFormatComparisonPositionSchema.nullable(),
+    }),
+    workIds: zod_1.z.array(exports.VideoFormatWorkIdSchema).max(exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+});
+/** Both report digests are required: one researcher alone cannot form a comparison. */
+exports.VideoFormatComparisonDocumentSchema = zod_1.z.strictObject({
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    reportDigests: zod_1.z.strictObject({
+        astra: format_brief_js_1.VideoFormatDigestSchema,
+        fable: format_brief_js_1.VideoFormatDigestSchema,
+    }),
+    works: zod_1.z.array(exports.VideoFormatProposedWorkSchema).max(exports.VIDEO_FORMAT_MAX_PROPOSED_WORKS),
+    points: zod_1.z.array(exports.VideoFormatComparisonPointSchema).max(exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS),
+});
+exports.VideoFormatComparisonSchema = exports.VideoFormatComparisonDocumentSchema.extend({
+    formatId: format_brief_js_1.VideoFormatIdSchema,
+    revision: engine_js_1.VideoEngineRevisionSchema,
+    digest: format_brief_js_1.VideoFormatDigestSchema,
+    composedAt: TimestampSchema,
+});
+exports.VideoFormatDecisionSchema = zod_1.z.enum(['da-decidere', 'deciso-da-te', 'lo-dicono-le-misure']);
+exports.VideoFormatPointDecisionSchema = zod_1.z.strictObject({
+    pointId: exports.VideoFormatWorkIdSchema,
+    decision: exports.VideoFormatDecisionSchema,
+    note: zod_1.z.string().min(1).max(600).nullable(),
+});
+/** The engine rejects a missing comparison as confronto_mancante and a stale
+ * revision or digest as confronto_cambiato.
+ */
+exports.VideoFormatSelectionRequestSchema = zod_1.z.strictObject({
+    comparisonRevision: engine_js_1.VideoEngineRevisionSchema,
+    comparisonDigest: format_brief_js_1.VideoFormatDigestSchema,
+    workIds: zod_1.z.array(exports.VideoFormatWorkIdSchema).min(1).max(exports.VIDEO_FORMAT_MAX_SELECTED_WORKS),
+    userWorks: zod_1.z.array(exports.VideoFormatReportWorkSchema).max(exports.VIDEO_FORMAT_MAX_USER_WORKS),
+    decisions: zod_1.z.array(exports.VideoFormatPointDecisionSchema).max(exports.VIDEO_FORMAT_MAX_COMPARISON_POINTS),
+    confirmedBy: zod_1.z.string().min(1).max(256),
+});
+exports.VideoFormatSelectionSchema = zod_1.z.strictObject({
+    formatId: format_brief_js_1.VideoFormatIdSchema,
+    revision: engine_js_1.VideoEngineRevisionSchema,
+    mandateDigest: format_brief_js_1.VideoFormatDigestSchema,
+    ...exports.VideoFormatSelectionRequestSchema.shape,
+    confirmedAt: TimestampSchema,
+});
+/** Selection refusals are separate from the research refusals. */
+exports.VideoFormatSelectionRefusalSchema = zod_1.z.enum([
+    'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
+    'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+]);
+//# sourceMappingURL=format-ricerche.js.map

@@ -4214,4 +4214,1004 @@ export declare const officinaVideoLongVideoFileGetContract: {
     readonly responseMediaTypes: readonly ["video/mp4"];
     readonly responseStatus: 200;
 };
+/** cap-video -> engine: create a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatCreateContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        requestedBy: z.ZodString;
+        name: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        identity: z.ZodObject<{
+            agentId: z.ZodString;
+            ownerId: z.ZodString;
+            tenantId: z.ZodString;
+        }, z.core.$strict>;
+        name: z.ZodString;
+        brief: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            text: z.ZodString;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+        }, z.core.$strict>>;
+        mandate: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            briefRevision: z.ZodNumber;
+            template: z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
+            }, z.core.$strict>;
+            sections: z.ZodArray<z.ZodObject<{
+                title: z.ZodString;
+                body: z.ZodString;
+            }, z.core.$strict>>;
+            digest: z.ZodString;
+            composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        steps: z.ZodArray<z.ZodObject<{
+            step: z.ZodEnum<{
+                brief: "brief";
+                ricerche: "ricerche";
+                opere: "opere";
+                misure: "misure";
+                bibbia: "bibbia";
+            }>;
+            status: z.ZodEnum<{
+                "da-fare": "da-fare";
+                "in-corso": "in-corso";
+                "da-approvare": "da-approvare";
+                approvato: "approvato";
+                fallito: "fallito";
+            }>;
+        }, z.core.$strict>>;
+        counts: z.ZodObject<{
+            worksStudied: z.ZodNumber;
+            minutesMeasured: z.ZodNumber;
+            rulesWithMeasuredSource: z.ZodNumber;
+            rulesTotal: z.ZodNumber;
+        }, z.core.$strict>;
+        spentUsd: z.ZodNumber;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 201;
+};
+/** cap-video -> engine: list formats. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatListContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formats: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            identity: z.ZodObject<{
+                agentId: z.ZodString;
+                ownerId: z.ZodString;
+                tenantId: z.ZodString;
+            }, z.core.$strict>;
+            name: z.ZodString;
+            brief: z.ZodNullable<z.ZodObject<{
+                revision: z.ZodNumber;
+                text: z.ZodString;
+                writtenBy: z.ZodString;
+                writtenAt: z.ZodString;
+            }, z.core.$strict>>;
+            mandate: z.ZodNullable<z.ZodObject<{
+                revision: z.ZodNumber;
+                briefRevision: z.ZodNumber;
+                template: z.ZodObject<{
+                    id: z.ZodString;
+                    version: z.ZodNumber;
+                }, z.core.$strict>;
+                sections: z.ZodArray<z.ZodObject<{
+                    title: z.ZodString;
+                    body: z.ZodString;
+                }, z.core.$strict>>;
+                digest: z.ZodString;
+                composedAt: z.ZodString;
+            }, z.core.$strict>>;
+            steps: z.ZodArray<z.ZodObject<{
+                step: z.ZodEnum<{
+                    brief: "brief";
+                    ricerche: "ricerche";
+                    opere: "opere";
+                    misure: "misure";
+                    bibbia: "bibbia";
+                }>;
+                status: z.ZodEnum<{
+                    "da-fare": "da-fare";
+                    "in-corso": "in-corso";
+                    "da-approvare": "da-approvare";
+                    approvato: "approvato";
+                    fallito: "fallito";
+                }>;
+            }, z.core.$strict>>;
+            counts: z.ZodObject<{
+                worksStudied: z.ZodNumber;
+                minutesMeasured: z.ZodNumber;
+                rulesWithMeasuredSource: z.ZodNumber;
+                rulesTotal: z.ZodNumber;
+            }, z.core.$strict>;
+            spentUsd: z.ZodNumber;
+            createdAt: z.ZodString;
+            updatedAt: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: read one format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        identity: z.ZodObject<{
+            agentId: z.ZodString;
+            ownerId: z.ZodString;
+            tenantId: z.ZodString;
+        }, z.core.$strict>;
+        name: z.ZodString;
+        brief: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            text: z.ZodString;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+        }, z.core.$strict>>;
+        mandate: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            briefRevision: z.ZodNumber;
+            template: z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
+            }, z.core.$strict>;
+            sections: z.ZodArray<z.ZodObject<{
+                title: z.ZodString;
+                body: z.ZodString;
+            }, z.core.$strict>>;
+            digest: z.ZodString;
+            composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        steps: z.ZodArray<z.ZodObject<{
+            step: z.ZodEnum<{
+                brief: "brief";
+                ricerche: "ricerche";
+                opere: "opere";
+                misure: "misure";
+                bibbia: "bibbia";
+            }>;
+            status: z.ZodEnum<{
+                "da-fare": "da-fare";
+                "in-corso": "in-corso";
+                "da-approvare": "da-approvare";
+                approvato: "approvato";
+                fallito: "fallito";
+            }>;
+        }, z.core.$strict>>;
+        counts: z.ZodObject<{
+            worksStudied: z.ZodNumber;
+            minutesMeasured: z.ZodNumber;
+            rulesWithMeasuredSource: z.ZodNumber;
+            rulesTotal: z.ZodNumber;
+        }, z.core.$strict>;
+        spentUsd: z.ZodNumber;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: save the brief and compose its mandate. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatBriefPutContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "PUT";
+    readonly path: "/api/format/:formatId/brief";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        text: z.ZodString;
+        baseRevision: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        identity: z.ZodObject<{
+            agentId: z.ZodString;
+            ownerId: z.ZodString;
+            tenantId: z.ZodString;
+        }, z.core.$strict>;
+        name: z.ZodString;
+        brief: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            text: z.ZodString;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+        }, z.core.$strict>>;
+        mandate: z.ZodNullable<z.ZodObject<{
+            revision: z.ZodNumber;
+            briefRevision: z.ZodNumber;
+            template: z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
+            }, z.core.$strict>;
+            sections: z.ZodArray<z.ZodObject<{
+                title: z.ZodString;
+                body: z.ZodString;
+            }, z.core.$strict>>;
+            digest: z.ZodString;
+            composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        steps: z.ZodArray<z.ZodObject<{
+            step: z.ZodEnum<{
+                brief: "brief";
+                ricerche: "ricerche";
+                opere: "opere";
+                misure: "misure";
+                bibbia: "bibbia";
+            }>;
+            status: z.ZodEnum<{
+                "da-fare": "da-fare";
+                "in-corso": "in-corso";
+                "da-approvare": "da-approvare";
+                approvato: "approvato";
+                fallito: "fallito";
+            }>;
+        }, z.core.$strict>>;
+        counts: z.ZodObject<{
+            worksStudied: z.ZodNumber;
+            minutesMeasured: z.ZodNumber;
+            rulesWithMeasuredSource: z.ZodNumber;
+            rulesTotal: z.ZodNumber;
+        }, z.core.$strict>;
+        spentUsd: z.ZodNumber;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format research Quote. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatResearchQuoteContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/:formatId/ricerche/preventivo";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+        researchers: z.ZodObject<{
+            astra: z.ZodObject<{
+                estimatedUsd: z.ZodNullable<z.ZodNumber>;
+                capUsd: z.ZodNumber;
+            }, z.core.$strict>;
+            fable: z.ZodObject<{
+                estimatedUsd: z.ZodNullable<z.ZodNumber>;
+                capUsd: z.ZodNumber;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        estimatedUsd: z.ZodNullable<z.ZodNumber>;
+        capUsd: z.ZodNumber;
+        tariffDate: z.ZodString;
+        tariffFresh: z.ZodBoolean;
+        expiresAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format research Start. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatResearchStartContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/:formatId/ricerche";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        quoteId: z.ZodString;
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+        approvedUsd: z.ZodNumber;
+        approvedBy: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+        approval: z.ZodObject<{
+            quoteId: z.ZodString;
+            approvedUsd: z.ZodNumber;
+            approvedBy: z.ZodString;
+            approvedAt: z.ZodString;
+        }, z.core.$strict>;
+        reports: z.ZodObject<{
+            astra: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"astra">;
+                route: z.ZodLiteral<"cap-ricerca">;
+            }, z.core.$strict>;
+            fable: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"fable">;
+                route: z.ZodLiteral<"regia">;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        startedAt: z.ZodString;
+        finishedAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>;
+    readonly responseStatus: 202;
+};
+/** cap-video -> engine: format research Get. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatResearchGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId/ricerche";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+        approval: z.ZodObject<{
+            quoteId: z.ZodString;
+            approvedUsd: z.ZodNumber;
+            approvedBy: z.ZodString;
+            approvedAt: z.ZodString;
+        }, z.core.$strict>;
+        reports: z.ZodObject<{
+            astra: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"astra">;
+                route: z.ZodLiteral<"cap-ricerca">;
+            }, z.core.$strict>;
+            fable: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"fable">;
+                route: z.ZodLiteral<"regia">;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        startedAt: z.ZodString;
+        finishedAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format research ReportPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatResearchReportPutContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "PUT";
+    readonly path: "/api/format/:formatId/ricerche/:researcher/rapporto";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        researcher: z.ZodEnum<{
+            astra: "astra";
+            fable: "fable";
+        }>;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        mandateDigest: z.ZodString;
+        markdown: z.ZodString;
+        works: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+        }, z.core.$strict>>;
+        sourcesRead: z.ZodNumber;
+        spentUsd: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        mandateRevision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+        approval: z.ZodObject<{
+            quoteId: z.ZodString;
+            approvedUsd: z.ZodNumber;
+            approvedBy: z.ZodString;
+            approvedAt: z.ZodString;
+        }, z.core.$strict>;
+        reports: z.ZodObject<{
+            astra: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"astra">;
+                route: z.ZodLiteral<"cap-ricerca">;
+            }, z.core.$strict>;
+            fable: z.ZodObject<{
+                mandateRevision: z.ZodNumber;
+                mandateDigest: z.ZodString;
+                state: z.ZodEnum<{
+                    failed: "failed";
+                    completed: "completed";
+                    queued: "queued";
+                    running: "running";
+                    budget_exhausted: "budget_exhausted";
+                }>;
+                researchId: z.ZodNullable<z.ZodString>;
+                summary: z.ZodNullable<z.ZodString>;
+                worksProposed: z.ZodNumber;
+                sourcesRead: z.ZodNumber;
+                spentUsd: z.ZodNullable<z.ZodNumber>;
+                hasReport: z.ZodBoolean;
+                startedAt: z.ZodString;
+                finishedAt: z.ZodNullable<z.ZodString>;
+                researcher: z.ZodLiteral<"fable">;
+                route: z.ZodLiteral<"regia">;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        startedAt: z.ZodString;
+        finishedAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format research ReportGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatResearchReportGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId/ricerche/:researcher/rapporto";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        researcher: z.ZodEnum<{
+            astra: "astra";
+            fable: "fable";
+        }>;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        mandateDigest: z.ZodString;
+        markdown: z.ZodString;
+        works: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+        }, z.core.$strict>>;
+        sourcesRead: z.ZodNumber;
+        spentUsd: z.ZodNullable<z.ZodNumber>;
+        researcher: z.ZodEnum<{
+            astra: "astra";
+            fable: "fable";
+        }>;
+        digest: z.ZodString;
+        recordedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format ComparisonPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatComparisonPutContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "PUT";
+    readonly path: "/api/format/:formatId/confronto";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        mandateDigest: z.ZodString;
+        reportDigests: z.ZodObject<{
+            astra: z.ZodString;
+            fable: z.ZodString;
+        }, z.core.$strict>;
+        works: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+            proposedBy: z.ZodArray<z.ZodEnum<{
+                astra: "astra";
+                fable: "fable";
+            }>>;
+            addedByUser: z.ZodBoolean;
+        }, z.core.$strict>>;
+        points: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            section: z.ZodEnum<{
+                concordano: "concordano";
+                "solo-uno": "solo-uno";
+                divergono: "divergono";
+                "da-verificare": "da-verificare";
+            }>;
+            topic: z.ZodString;
+            question: z.ZodString;
+            positions: z.ZodObject<{
+                astra: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+                fable: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>;
+            workIds: z.ZodArray<z.ZodString>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        mandateDigest: z.ZodString;
+        reportDigests: z.ZodObject<{
+            astra: z.ZodString;
+            fable: z.ZodString;
+        }, z.core.$strict>;
+        works: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+            proposedBy: z.ZodArray<z.ZodEnum<{
+                astra: "astra";
+                fable: "fable";
+            }>>;
+            addedByUser: z.ZodBoolean;
+        }, z.core.$strict>>;
+        points: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            section: z.ZodEnum<{
+                concordano: "concordano";
+                "solo-uno": "solo-uno";
+                divergono: "divergono";
+                "da-verificare": "da-verificare";
+            }>;
+            topic: z.ZodString;
+            question: z.ZodString;
+            positions: z.ZodObject<{
+                astra: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+                fable: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>;
+            workIds: z.ZodArray<z.ZodString>;
+        }, z.core.$strict>>;
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        digest: z.ZodString;
+        composedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format ComparisonGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatComparisonGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId/confronto";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        mandateDigest: z.ZodString;
+        reportDigests: z.ZodObject<{
+            astra: z.ZodString;
+            fable: z.ZodString;
+        }, z.core.$strict>;
+        works: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+            proposedBy: z.ZodArray<z.ZodEnum<{
+                astra: "astra";
+                fable: "fable";
+            }>>;
+            addedByUser: z.ZodBoolean;
+        }, z.core.$strict>>;
+        points: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            section: z.ZodEnum<{
+                concordano: "concordano";
+                "solo-uno": "solo-uno";
+                divergono: "divergono";
+                "da-verificare": "da-verificare";
+            }>;
+            topic: z.ZodString;
+            question: z.ZodString;
+            positions: z.ZodObject<{
+                astra: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+                fable: z.ZodNullable<z.ZodObject<{
+                    says: z.ZodString;
+                    why: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>;
+            workIds: z.ZodArray<z.ZodString>;
+        }, z.core.$strict>>;
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        digest: z.ZodString;
+        composedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format SelectionPut. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatSelectionPutContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "PUT";
+    readonly path: "/api/format/:formatId/scelta";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        comparisonRevision: z.ZodNumber;
+        comparisonDigest: z.ZodString;
+        workIds: z.ZodArray<z.ZodString>;
+        userWorks: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+        }, z.core.$strict>>;
+        decisions: z.ZodArray<z.ZodObject<{
+            pointId: z.ZodString;
+            decision: z.ZodEnum<{
+                "da-decidere": "da-decidere";
+                "deciso-da-te": "deciso-da-te";
+                "lo-dicono-le-misure": "lo-dicono-le-misure";
+            }>;
+            note: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>>;
+        confirmedBy: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        confirmedAt: z.ZodString;
+        comparisonRevision: z.ZodNumber;
+        comparisonDigest: z.ZodString;
+        workIds: z.ZodArray<z.ZodString>;
+        userWorks: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+        }, z.core.$strict>>;
+        decisions: z.ZodArray<z.ZodObject<{
+            pointId: z.ZodString;
+            decision: z.ZodEnum<{
+                "da-decidere": "da-decidere";
+                "deciso-da-te": "deciso-da-te";
+                "lo-dicono-le-misure": "lo-dicono-le-misure";
+            }>;
+            note: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>>;
+        confirmedBy: z.ZodString;
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format SelectionGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatSelectionGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId/scelta";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        confirmedAt: z.ZodString;
+        comparisonRevision: z.ZodNumber;
+        comparisonDigest: z.ZodString;
+        workIds: z.ZodArray<z.ZodString>;
+        userWorks: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            title: z.ZodString;
+            whereToWatch: z.ZodString;
+            why: z.ZodString;
+            access: z.ZodEnum<{
+                pubblica: "pubblica";
+                protetta: "protetta";
+            }>;
+            url: z.ZodNullable<z.ZodURL>;
+        }, z.core.$strict>>;
+        decisions: z.ZodArray<z.ZodObject<{
+            pointId: z.ZodString;
+            decision: z.ZodEnum<{
+                "da-decidere": "da-decidere";
+                "deciso-da-te": "deciso-da-te";
+                "lo-dicono-le-misure": "lo-dicono-le-misure";
+            }>;
+            note: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>>;
+        confirmedBy: z.ZodString;
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        mandateDigest: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
 //# sourceMappingURL=officina-video.d.ts.map
