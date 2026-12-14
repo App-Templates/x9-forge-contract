@@ -191,6 +191,24 @@ export {
   type VideoRegiaError,
 } from './regia.js';
 export {
+  VIDEO_REGIA_RICERCA_FILE,
+  VIDEO_REGIA_RICERCA_WORKS_FILE,
+  VIDEO_REGIA_RICERCA_MANDATE_MAX_CHARS,
+  VIDEO_REGIA_RICERCA_MAX_WORKS,
+  VIDEO_REGIA_RICERCA_MAX_SOURCES,
+  VIDEO_REGIA_RICERCA_REPORT_MAX_CHARS,
+  VideoRegiaRicercaRequestSchema,
+  VideoRegiaRicercaWorkSchema,
+  VideoRegiaRicercaSourceSchema,
+  VideoRegiaRicercaWorksDocumentSchema,
+  VideoRegiaRicercaResultSchema,
+  type VideoRegiaRicercaRequest,
+  type VideoRegiaRicercaWork,
+  type VideoRegiaRicercaSource,
+  type VideoRegiaRicercaWorksDocument,
+  type VideoRegiaRicercaResult,
+} from './regia-ricerca.js';
+export {
   VIDEO_PROJECT_MANIFEST_VERSION,
   VideoProjectManifestFileSchema,
   VideoProjectManifestSceneSchema,
