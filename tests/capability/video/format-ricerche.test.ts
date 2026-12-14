@@ -254,6 +254,7 @@ describe('video format research', () => {
       'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
       'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
       'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
+      'ricerca_non_avviata', 'esito_gia_registrato',
     ]);
     expect(VideoFormatResearchRefusalSchema.safeParse('errore').success).toBe(false);
   });

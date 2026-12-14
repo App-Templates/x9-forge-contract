@@ -162,6 +162,7 @@ describe('video format comparison and selection', () => {
     expect(VideoFormatSelectionRefusalSchema.options).toEqual([
       'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
       'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+      'scelta_mancante',
     ]);
   });
 });

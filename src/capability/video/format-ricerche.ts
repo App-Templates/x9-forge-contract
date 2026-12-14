@@ -82,6 +82,18 @@ export const VideoFormatResearchApprovalSchema = z.strictObject({
 });
 export type VideoFormatResearchApproval = z.infer<typeof VideoFormatResearchApprovalSchema>;
 
+export const VideoFormatResearchFailureReasonSchema = z.enum([
+  'tetto_esaurito', 'ricerca_fallita', 'tempo_scaduto', 'via_non_disponibile', 'rapporto_non_valido',
+]);
+export type VideoFormatResearchFailureReason = z.infer<typeof VideoFormatResearchFailureReasonSchema>;
+
+export const VideoFormatResearchFailureSchema = z.strictObject({
+  reason: VideoFormatResearchFailureReasonSchema,
+  detail: z.string().min(1).max(300),
+  failedAt: TimestampSchema,
+});
+export type VideoFormatResearchFailure = z.infer<typeof VideoFormatResearchFailureSchema>;
+
 export const VideoFormatResearchReportStateSchema = z.strictObject({
   researcher: VideoFormatResearcherSchema,
   route: VideoFormatResearchRouteSchema,
@@ -96,6 +108,8 @@ export const VideoFormatResearchReportStateSchema = z.strictObject({
   hasReport: z.boolean(),
   startedAt: TimestampSchema,
   finishedAt: TimestampSchema.nullable(),
+  /** The engine sets state to failed or budget_exhausted together with failure. */
+  failure: VideoFormatResearchFailureSchema.nullable().optional(),
 });
 export type VideoFormatResearchReportState = z.infer<typeof VideoFormatResearchReportStateSchema>;
 
@@ -144,6 +158,7 @@ export const VideoFormatResearchRefusalSchema = z.enum([
   'preventivo_scaduto', 'preventivo_diverso', 'spesa_non_approvata', 'tetto_superato',
   'tariffa_scaduta', 'ricerca_gia_avviata', 'ricercatore_non_pronto',
   'rapporto_mancante', 'rapporto_doppio', 'motore_non_disponibile',
+  'ricerca_non_avviata', 'esito_gia_registrato',
 ]);
 export type VideoFormatResearchRefusal = z.infer<typeof VideoFormatResearchRefusalSchema>;
 
@@ -240,5 +255,22 @@ export type VideoFormatSelection = z.infer<typeof VideoFormatSelectionSchema>;
 export const VideoFormatSelectionRefusalSchema = z.enum([
   'format_sconosciuto', 'rapporto_mancante', 'confronto_mancante', 'confronto_cambiato',
   'opera_sconosciuta', 'troppe_opere', 'motore_non_disponibile',
+  'scelta_mancante',
 ]);
 export type VideoFormatSelectionRefusal = z.infer<typeof VideoFormatSelectionRefusalSchema>;
+
+/** The engine rejects a route that differs from VIDEO_FORMAT_RESEARCHER_ROUTES[researcher]. */
+export const VideoFormatResearchLaunchDocumentSchema = z.strictObject({
+  mandateDigest: VideoFormatDigestSchema,
+  route: VideoFormatResearchRouteSchema,
+  researchId: ResearchIdSchema,
+});
+export type VideoFormatResearchLaunchDocument = z.infer<typeof VideoFormatResearchLaunchDocumentSchema>;
+
+export const VideoFormatResearchFailureDocumentSchema = z.strictObject({
+  mandateDigest: VideoFormatDigestSchema,
+  reason: VideoFormatResearchFailureReasonSchema,
+  detail: z.string().min(1).max(300),
+  spentUsd: z.number().min(0).finite().nullable(),
+});
+export type VideoFormatResearchFailureDocument = z.infer<typeof VideoFormatResearchFailureDocumentSchema>;
