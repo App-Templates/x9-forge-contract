@@ -1408,9 +1408,13 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
     },
   },
   videoEngineFormatResearchQuoteRequest: {
-    schema: V.VideoFormatResearchQuoteRequestSchema, minimum: 1, accepted: ['mandate'],
+    schema: V.VideoFormatResearchQuoteRequestSchema, minimum: 1, accepted: ['mandate', 'mandate with Astra tariff'],
     cases: {
       mandate: formatResearchMandate,
+      'mandate with Astra tariff': { ...formatResearchMandate, astraTariff: { tariffDate: '2026-12-14', confirmed: false, minimumUsd: 0.4 } },
+      'tariff without date': { ...formatResearchMandate, astraTariff: { confirmed: false, minimumUsd: 0.4 } },
+      'tariff with zero minimum': { ...formatResearchMandate, astraTariff: { tariffDate: '2026-12-14', confirmed: false, minimumUsd: 0 } },
+      'tariff with extra field': { ...formatResearchMandate, astraTariff: { tariffDate: '2026-12-14', confirmed: false, minimumUsd: 0.4, extra: true } },
       'missing digest': { mandateRevision: 1 },
       'zero revision': { ...formatResearchMandate, mandateRevision: 0 },
     },

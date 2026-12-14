@@ -112,4 +112,5 @@ export * from "./paperclip-protocollo-turno.js";
 export * from "./officina-video.js";
 export * from "./parallel-personaggi.js";
 export * from "./internal-dev-regia.js";
+export * from "./internal-dev-regia-ricerca.js";
 //# sourceMappingURL=index.d.ts.map

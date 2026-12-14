@@ -4552,6 +4552,11 @@ export declare const officinaVideoFormatResearchQuoteContract: {
     readonly requestSchema: z.ZodObject<{
         mandateRevision: z.ZodNumber;
         mandateDigest: z.ZodString;
+        astraTariff: z.ZodOptional<z.ZodObject<{
+            tariffDate: z.ZodString;
+            confirmed: z.ZodBoolean;
+            minimumUsd: z.ZodNumber;
+        }, z.core.$strict>>;
     }, z.core.$strict>;
     readonly responseSchema: z.ZodObject<{
         id: z.ZodString;

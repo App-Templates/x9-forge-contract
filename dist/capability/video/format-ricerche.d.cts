@@ -50,9 +50,22 @@ export declare const VideoFormatResearcherQuoteSchema: z.ZodObject<{
     capUsd: z.ZodNumber;
 }, z.core.$strict>;
 export type VideoFormatResearcherQuote = z.infer<typeof VideoFormatResearcherQuoteSchema>;
+/** The price remains unconfirmed until Stefano approves it. */
+export declare const VIDEO_FORMAT_ASTRA_MODEL: "gpt-6-astra";
+export declare const VideoFormatAstraTariffSchema: z.ZodObject<{
+    tariffDate: z.ZodString;
+    confirmed: z.ZodBoolean;
+    minimumUsd: z.ZodNumber;
+}, z.core.$strict>;
+export type VideoFormatAstraTariff = z.infer<typeof VideoFormatAstraTariffSchema>;
 export declare const VideoFormatResearchQuoteRequestSchema: z.ZodObject<{
     mandateRevision: z.ZodNumber;
     mandateDigest: z.ZodString;
+    astraTariff: z.ZodOptional<z.ZodObject<{
+        tariffDate: z.ZodString;
+        confirmed: z.ZodBoolean;
+        minimumUsd: z.ZodNumber;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 export type VideoFormatResearchQuoteRequest = z.infer<typeof VideoFormatResearchQuoteRequestSchema>;
 export declare const VideoFormatResearchQuoteSchema: z.ZodObject<{

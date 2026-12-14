@@ -2,6 +2,16 @@
 
 ## Non rilasciato
 
+## v1.337.0 — Officina video: ricerche automatiche del format, additivo
+
+- Nuovo contratto `capability/ricerca/mandato`: ricerca su mandato di cap-ricerca, solo per i servizi e fuori dall'elenco degli strumenti dei modelli; mandato fino a 16000 caratteri, modello, chiave d'idempotenza, preventivo e rapporto intero con le opere. Il file è autosufficiente, importa solo `zod` ed è destinato al porto identico sulle linee `night/sl-ponte-20261117-r3` e `night/ec-ponte-conferme-20261109`.
+- Aggiunte a `capability/video/format-ricerche`: `VIDEO_FORMAT_ASTRA_MODEL` (`gpt-6-astra`) e `astraTariff` facoltativa nel preventivo; la richiesta di oggi senza tariffa resta valida.
+- Nuovo contratto `capability/video/regia-ricerca` per l'incarico «ricerca» e due strade interne: `POST /internal/dev/regia/ricerca` e `POST /internal/dev/regia/ricerca/:regiaId/result`. La regia di un video non cambia.
+- Consumer: cap-ricerca, cap-dev, motore dell'Officina e cap-video; ordine di rilascio: prima cap-ricerca e cap-dev, poi il motore, poi cap-video.
+- `dist/` rigenerata con `pnpm build`, anche catalogo portabile e modulo Python in `dist/python`; prove di parità dei file autosufficienti e corpus del preventivo con e senza tariffa Astra.
+
+Versione scelta confrontando `package.json` e `CHANGELOG.md` degli 810 riferimenti Git locali, remoti tracciati e tag (1620 documenti): 1.336.0 è l'ultima versione del ponte presa; 1.337.0 è la minore successiva libera.
+
 ## v1.336.0 — Officina video: Analisi dei format, opere misurate, opera protetta e letture, additivo
 
 - Nuovi contratti `capability/video/format-opera`: opera con provenienza, sette tracce e misure; preventivo, tetto per opera e avvio della misura; ascolto; pacchetto dell'opera protetta con soli sottotitoli, fotogrammi e provenienza, senza video o audio.
