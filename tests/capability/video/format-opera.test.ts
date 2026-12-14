@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest';
+import {
+  VIDEO_FORMAT_IMAGE_MEDIA_TYPES,
+  VIDEO_FORMAT_MAX_MEASURED_WORKS,
+  VIDEO_FORMAT_MAX_SPEAKERS,
+  VIDEO_FORMAT_MAX_SPEAKER_PAIRS,
+  VIDEO_FORMAT_TRACK_MAX_EVENTS,
+  VIDEO_FORMAT_WORK_MAX_SECONDS,
+  VIDEO_MODEL_REF_MEDIA_TYPES,
+  VideoFormatEventKindSchema,
+  VideoFormatMeasureStatusSchema,
+  VideoFormatSpanSchema,
+  VideoFormatTrackKindSchema,
+  VideoFormatTrackSourceSchema,
+  VideoFormatWorkKindSchema,
+  VideoFormatWorkListSchema,
+  VideoFormatWorkRefusalSchema,
+  VideoFormatWorkSchema,
+  type VideoFormatMeasuredTrack,
+  type VideoFormatProtectedWork,
+  type VideoFormatPublicWork,
+  type VideoFormatWorkList,
+  type VideoFormatWorkSummary,
+} from '../../../src/capability/video/index.js';
+
+const at = '2026-12-12T10:00:00Z';
+const track: VideoFormatMeasuredTrack = {
+  status: 'misurata', source: 'audio', events: [], images: [], bandHz: null, minPauseS: null,
+};
+const event = { startS: 0, endS: 10, kind: 'piano' as const, speakerId: null, frame: 'piano-01.jpg' };
+const image = { name: 'spettro.png', fromS: 0, toS: 360, widthPx: 4000, heightPx: 400 };
+const speaker = {
+  id: 'voce-1', label: 'Voce 1', name: 'René', nameSource: 'sottotitoli' as const,
+  speakingSeconds: 148, sharePct: 41,
+};
+const pair = { a: 'voce-1', b: 'voce-2', exchanges: 9, sharePct: 60 };
+
+const publicWork: VideoFormatPublicWork = {
+  identity: { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1' },
+  formatId: 'a'.repeat(32),
+  workId: 'boris-clip',
+  kind: 'opera',
+  title: 'Boris, clip',
+  durationSeconds: 360,
+  status: 'misurata',
+  measuredWith: { id: 'misura-opera', version: 1 },
+  measuredAt: at,
+  revision: 1,
+  access: 'pubblica',
+  source: {
+    method: 'scarico-pubblico', origin: 'canale ufficiale', url: 'https://example.com/clip',
+    takenAt: at, takenBy: 'stefano',
+  },
+  tracks: {
+    fotogrammi: {
+      ...track, source: 'fotogrammi',
+      events: Array.from({ length: 36 }, (_, i) => ({ ...event, startS: i * 10, endS: (i + 1) * 10 })),
+    },
+    formaOnda: track,
+    spettro: { ...track, images: [image], bandHz: { minHz: 80, maxHz: 8000 } },
+    pause: { ...track, minPauseS: 0.3 },
+    chiParla: track,
+    battuteRisate: { ...track, source: 'sottotitoli' },
+    musica: track,
+  },
+  measures: {
+    measuredSeconds: 360, shotCount: 36, meanShotSeconds: 3.1, wordsPerMinute: 171,
+    pauseCount: 34, longestPauseSeconds: 2.4, meanPauseBeforeLineSeconds: 0.9,
+    laughsPerMinute: 4.2, secondsBetweenJokes: 14, coldOpenSeconds: null, musicSharePct: 7,
+    speakers: [speaker, { ...speaker, id: 'voce-2', name: null, nameSource: null },
+      { ...speaker, id: 'voce-3', name: null, nameSource: null }],
+    pairs: [pair],
+  },
+};
+
+const protectedWork: VideoFormatProtectedWork = {
+  ...publicWork,
+  workId: 'serie-protetta',
+  access: 'protetta',
+  source: {
+    method: 'pacchetto-browser', origin: 'piattaforma', takenAt: at, takenBy: 'stefano',
+    packageDigest: 'a1'.repeat(32),
+  },
+  tracks: {
+    ...publicWork.tracks,
+    formaOnda: { status: 'assente-opera-protetta' },
+    spettro: { status: 'assente-opera-protetta' },
+    musica: { status: 'assente-opera-protetta' },
+  },
+  measures: { ...publicWork.measures!, meanPauseBeforeLineSeconds: null, musicSharePct: null },
+};
+
+const ourEpisode: VideoFormatPublicWork = {
+  ...publicWork,
+  workId: 'la-carbonara',
+  kind: 'nostra-puntata',
+  title: 'La carbonara',
+  source: { ...publicWork.source, method: 'nostro-montato', url: null },
+};
+
+const summary = (work: VideoFormatPublicWork | VideoFormatProtectedWork): VideoFormatWorkSummary => ({
+  workId: work.workId, kind: work.kind, title: work.title, access: work.access,
+  origin: work.source.origin, durationSeconds: work.durationSeconds, measuredSeconds: 360,
+  status: work.status, tracksMeasured: work.access === 'protetta' ? 4 : 7,
+});
+const list: VideoFormatWorkList = {
+  formatId: publicWork.formatId,
+  works: [publicWork, protectedWork, ourEpisode].map(summary),
+};
+
+type Path = (string | number)[];
+/** Copies a valid value and replaces (or adds) the single field at path. */
+function change(value: unknown, path: Path, next: unknown): unknown {
+  const copy = structuredClone(value) as Record<string | number, unknown>;
+  let node = copy;
+  for (const key of path.slice(0, -1)) node = node[key] as Record<string | number, unknown>;
+  node[path[path.length - 1]!] = next;
+  return copy;
+}
+const accepts = (value: unknown) => VideoFormatWorkSchema.safeParse(value).success;
+
+// Mutazioni (le esegue il cancello, non committarle):
+// - VideoFormatMeasuredTrackSchema al posto della traccia assente in formaOnda della protetta:
+//   rosso «forma d'onda misurata»;
+// - tolto .max(VIDEO_FORMAT_WORK_MAX_SECONDS) da DurationSchema: rosso «durata 10801».
+describe('opera misurata', () => {
+  it('accetta opera pubblica, opera protetta, nostra puntata ed elenco', () => {
+    for (const work of [publicWork, protectedWork, ourEpisode]) {
+      expect(VideoFormatWorkSchema.parse(work)).toEqual(work);
+    }
+    expect(VideoFormatWorkListSchema.parse(list)).toEqual(list);
+    expect(accepts({ ...publicWork, measures: null, measuredWith: null, measuredAt: null })).toBe(true);
+  });
+
+  it.each<[string, Path, unknown]>([
+    ['forma d\'onda misurata', ['tracks', 'formaOnda'], track],
+    ['spettro da misurare', ['tracks', 'spettro'], { ...track, status: 'da-misurare' }],
+    ['musica misurata', ['tracks', 'musica'], track],
+    ['quota di musica', ['measures', 'musicSharePct'], 7],
+    ['pausa prima della battuta', ['measures', 'meanPauseBeforeLineSeconds'], 0.9],
+    ['campo audio', ['audio'], 'a.wav'],
+    ['campo video', ['video'], 'v.mp4'],
+    ['campo url', ['url'], 'https://example.com'],
+    ['url nella fonte', ['source', 'url'], 'https://example.com'],
+    ['audio nella fonte', ['source', 'audio'], 'a.wav'],
+    ['video nella fonte', ['source', 'video'], 'v.mp4'],
+    ['senza impronta del pacchetto', ['source', 'packageDigest'], undefined],
+    ['scarico pubblico', ['source', 'method'], 'scarico-pubblico'],
+  ])('rifiuta l\'opera protetta con %s', (_name, path, next) => {
+    expect(accepts(change(protectedWork, path, next))).toBe(false);
+  });
+
+  it.each<[string, Path, unknown]>([
+    ['traccia assente', ['tracks', 'formaOnda'], { status: 'assente-opera-protetta' }],
+    ['accesso sconosciuto', ['access'], 'altro'],
+    ['durata 0', ['durationSeconds'], 0],
+    ['durata 10801', ['durationSeconds'], 10801],
+    ['inizio negativo', ['tracks', 'fotogrammi', 'events', 0, 'startS'], -1],
+    ['voce con lettera', ['tracks', 'fotogrammi', 'events', 0, 'speakerId'], 'voce-a'],
+    ['quota 101', ['measures', 'speakers', 0, 'sharePct'], 101],
+    ['21 voci', ['measures', 'speakers'], Array(21).fill(speaker)],
+    ['51 coppie', ['measures', 'pairs'], Array(51).fill(pair)],
+    ['5001 eventi', ['tracks', 'fotogrammi', 'events'], Array(5001).fill(event)],
+    ['201 immagini', ['tracks', 'spettro', 'images'], Array(201).fill(image)],
+    ['immagine fuori cartella', ['tracks', 'spettro', 'images', 0, 'name'], '../x.png'],
+    ['attrezzo maiuscolo', ['measuredWith', 'id'], 'Attrezzo'],
+    ['identità senza agente', ['identity', 'agentId'], undefined],
+  ])('rifiuta l\'opera pubblica con %s', (_name, path, next) => {
+    expect(accepts(change(publicWork, path, next))).toBe(false);
+  });
+
+  it.each<[string, Path]>([
+    ['opera', []],
+    ['identità', ['identity']],
+    ['attrezzo', ['measuredWith']],
+    ['fonte', ['source']],
+    ['tracce', ['tracks']],
+    ['traccia', ['tracks', 'spettro']],
+    ['banda', ['tracks', 'spettro', 'bandHz']],
+    ['immagine', ['tracks', 'spettro', 'images', 0]],
+    ['evento', ['tracks', 'fotogrammi', 'events', 0]],
+    ['misure', ['measures']],
+    ['voce', ['measures', 'speakers', 0]],
+    ['coppia', ['measures', 'pairs', 0]],
+  ])('rifiuta un campo in più in: %s', (_name, path) => {
+    for (const work of [publicWork, protectedWork]) {
+      // the protected work has no spectrum: its extra field goes in the absent track
+      const target = work.access === 'protetta' && path[1] === 'spettro' ? path.slice(0, 2) : path;
+      expect(accepts(change(work, [...target, 'extra'], true))).toBe(false);
+    }
+  });
+
+  it('limita l\'elenco e rifiuta campi in più', () => {
+    const works = (n: number) => ({ ...list, works: Array(n).fill(summary(publicWork)) });
+    expect(VideoFormatWorkListSchema.safeParse(works(13)).success).toBe(true);
+    expect(VideoFormatWorkListSchema.safeParse(works(14)).success).toBe(false);
+    for (const path of [['extra'], ['works', 0, 'extra']]) {
+      expect(VideoFormatWorkListSchema.safeParse(change(list, path, true)).success).toBe(false);
+    }
+    expect(VideoFormatSpanSchema.safeParse({ startS: 0, endS: 1 }).success).toBe(true);
+    expect(VideoFormatSpanSchema.safeParse({ startS: 0, endS: 1, extra: true }).success).toBe(false);
+  });
+
+  it('fissa costanti ed elenchi', () => {
+    expect([
+      VIDEO_FORMAT_WORK_MAX_SECONDS, VIDEO_FORMAT_TRACK_MAX_EVENTS, VIDEO_FORMAT_MAX_SPEAKERS,
+      VIDEO_FORMAT_MAX_SPEAKER_PAIRS, VIDEO_FORMAT_MAX_MEASURED_WORKS,
+    ]).toEqual([10800, 5000, 20, 50, 13]);
+    expect(VIDEO_FORMAT_IMAGE_MEDIA_TYPES).toBe(VIDEO_MODEL_REF_MEDIA_TYPES);
+    expect(VideoFormatTrackKindSchema.options).toEqual([
+      'fotogrammi', 'forma-onda', 'spettro', 'pause', 'chi-parla', 'battute-risate', 'musica',
+    ]);
+    expect(VideoFormatTrackSourceSchema.options).toEqual(['audio', 'fotogrammi', 'trascrizione', 'sottotitoli']);
+    expect(VideoFormatEventKindSchema.options).toEqual(['piano', 'pausa', 'parlato', 'battuta', 'risata', 'musica']);
+    expect(VideoFormatWorkKindSchema.options).toEqual(['opera', 'nostra-puntata']);
+    expect(VideoFormatMeasureStatusSchema.options).toEqual(['da-misurare', 'in-corso', 'misurata', 'fallita']);
+    expect(VideoFormatWorkRefusalSchema.options).toEqual([
+      'format_sconosciuto', 'opera_sconosciuta', 'opera_non_scelta', 'misura_mancante',
+      'immagine_sconosciuta', 'motore_non_disponibile',
+    ]);
+  });
+});
