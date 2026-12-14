@@ -235,9 +235,32 @@ export const VideoFormatWorkSummarySchema = z.strictObject({
 });
 export type VideoFormatWorkSummary = z.infer<typeof VideoFormatWorkSummarySchema>;
 
+export const VideoFormatWorkDownloadFailureSchema = z.enum([
+  'url_non_valida', 'host_non_risolto', 'rete_interna', 'tempo_scaduto',
+  'troppi_redirect', 'errore_http', 'non_e_un_video', 'sito_non_ammesso',
+  'pagina_non_scaricabile', 'video_troppo_grande', 'video_troppo_lungo',
+  'scarico_fallito', 'limiti_non_validi', 'niente_audio', 'errore_interno',
+]);
+export type VideoFormatWorkDownloadFailure = z.infer<typeof VideoFormatWorkDownloadFailureSchema>;
+
+export const VideoFormatWorkPreparationSchema = z.discriminatedUnion('state', [
+  z.strictObject({
+    workId: VideoFormatWorkIdSchema,
+    state: z.literal('in-corso'),
+  }),
+  z.strictObject({
+    workId: VideoFormatWorkIdSchema,
+    state: z.literal('fallita'),
+    failure: VideoFormatWorkDownloadFailureSchema,
+  }),
+]);
+export type VideoFormatWorkPreparation = z.infer<typeof VideoFormatWorkPreparationSchema>;
+
 export const VideoFormatWorkListSchema = z.strictObject({
   formatId: VideoFormatIdSchema,
   works: z.array(VideoFormatWorkSummarySchema).max(VIDEO_FORMAT_MAX_MEASURED_WORKS),
+  /** Selected public works not downloaded yet; absent from engines before this field */
+  preparations: z.array(VideoFormatWorkPreparationSchema).max(VIDEO_FORMAT_MAX_SELECTED_WORKS).optional(),
 });
 export type VideoFormatWorkList = z.infer<typeof VideoFormatWorkListSchema>;
 

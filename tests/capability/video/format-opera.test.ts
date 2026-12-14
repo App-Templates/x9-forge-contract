@@ -8,18 +8,24 @@ import {
   VIDEO_FORMAT_WORK_MAX_SECONDS,
   VIDEO_MODEL_REF_MEDIA_TYPES,
   VideoFormatEventKindSchema,
+  VideoFormatEngineRequestErrorSchema,
   VideoFormatMeasureStatusSchema,
+  VideoFormatRefusalSchema,
+  VideoFormatResearchRefusalSchema,
   VideoFormatSpanSchema,
   VideoFormatTrackKindSchema,
   VideoFormatTrackSourceSchema,
   VideoFormatWorkKindSchema,
+  VideoFormatWorkDownloadFailureSchema,
   VideoFormatWorkListSchema,
+  VideoFormatWorkPreparationSchema,
   VideoFormatWorkRefusalSchema,
   VideoFormatWorkSchema,
   type VideoFormatMeasuredTrack,
   type VideoFormatProtectedWork,
   type VideoFormatPublicWork,
   type VideoFormatWorkList,
+  type VideoFormatWorkPreparation,
   type VideoFormatWorkSummary,
 } from '../../../src/capability/video/index.js';
 
@@ -118,6 +124,57 @@ function change(value: unknown, path: Path, next: unknown): unknown {
   return copy;
 }
 const accepts = (value: unknown) => VideoFormatWorkSchema.safeParse(value).success;
+
+// SUMMARY: gate mutation, not run here: removing preparations.optional() must
+// fail "accepts the current production list without preparations"; restore it afterwards.
+describe('stato dello scarico', () => {
+  const pending: VideoFormatWorkPreparation = { workId: 'opera-in-corso', state: 'in-corso' };
+  const failed: VideoFormatWorkPreparation = {
+    workId: 'opera-fallita', state: 'fallita', failure: 'sito_non_ammesso',
+  };
+
+  it('accepts the current production list without preparations', () => {
+    expect(VideoFormatWorkListSchema.parse(list)).toEqual(list);
+  });
+
+  it('accepts ongoing and failed downloads together', () => {
+    const value: VideoFormatWorkList = { ...list, preparations: [pending, failed] };
+    expect(VideoFormatWorkListSchema.parse(value)).toEqual(value);
+    expect(VideoFormatWorkPreparationSchema.parse(pending)).toEqual(pending);
+    expect(VideoFormatWorkPreparationSchema.parse(failed)).toEqual(failed);
+  });
+
+  it.each([
+    ['failure without a reason', { workId: 'opera-fallita', state: 'fallita' }],
+    ['ongoing download with a failure', { ...pending, failure: 'sito_non_ammesso' }],
+    ['ready download', { ...pending, state: 'pronta' }],
+    ['unknown failure', { ...failed, failure: 'sconosciuta' }],
+    ['extra field in ongoing download', { ...pending, extra: true }],
+    ['extra field in failed download', { ...failed, extra: true }],
+  ])('rejects %s', (_name, preparation) => {
+    expect(VideoFormatWorkListSchema.safeParse({ ...list, preparations: [preparation] }).success).toBe(false);
+  });
+
+  it('accepts twelve preparations and rejects thirteen', () => {
+    const preparations = Array.from({ length: 13 }, (_, i) => ({ ...pending, workId: `opera-${i}` }));
+    expect(VideoFormatWorkListSchema.safeParse({ ...list, preparations: preparations.slice(0, 12) }).success).toBe(true);
+    expect(VideoFormatWorkListSchema.safeParse({ ...list, preparations }).success).toBe(false);
+  });
+
+  it('fixes download and generic engine codes in order', () => {
+    expect(VideoFormatWorkDownloadFailureSchema.options).toEqual([
+      'url_non_valida', 'host_non_risolto', 'rete_interna', 'tempo_scaduto',
+      'troppi_redirect', 'errore_http', 'non_e_un_video', 'sito_non_ammesso',
+      'pagina_non_scaricabile', 'video_troppo_grande', 'video_troppo_lungo',
+      'scarico_fallito', 'limiti_non_validi', 'niente_audio', 'errore_interno',
+    ]);
+    expect(VideoFormatEngineRequestErrorSchema.options).toEqual(['identita_non_valida', 'richiesta_non_valida']);
+    for (const code of VideoFormatEngineRequestErrorSchema.options) {
+      expect(VideoFormatResearchRefusalSchema.options).not.toContain(code);
+      expect(VideoFormatRefusalSchema.options).not.toContain(code);
+    }
+  });
+});
 
 // Mutazioni (le esegue il cancello, non committarle):
 // - VideoFormatMeasuredTrackSchema al posto della traccia assente in formaOnda della protetta:
