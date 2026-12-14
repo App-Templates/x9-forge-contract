@@ -47,9 +47,19 @@ export const VideoFormatResearcherQuoteSchema = z.strictObject({
 });
 export type VideoFormatResearcherQuote = z.infer<typeof VideoFormatResearcherQuoteSchema>;
 
+/** The price remains unconfirmed until Stefano approves it. */
+export const VIDEO_FORMAT_ASTRA_MODEL = 'gpt-6-astra' as const;
+export const VideoFormatAstraTariffSchema = z.strictObject({
+  tariffDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  confirmed: z.boolean(),
+  minimumUsd: z.number().positive().finite(),
+});
+export type VideoFormatAstraTariff = z.infer<typeof VideoFormatAstraTariffSchema>;
+
 export const VideoFormatResearchQuoteRequestSchema = z.strictObject({
   mandateRevision: VideoEngineRevisionSchema,
   mandateDigest: VideoFormatDigestSchema,
+  astraTariff: VideoFormatAstraTariffSchema.optional(),
 });
 export type VideoFormatResearchQuoteRequest = z.infer<typeof VideoFormatResearchQuoteRequestSchema>;
 

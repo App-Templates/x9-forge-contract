@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VideoEngineIdSchema, VideoEngineRevisionSchema } from '../../../src/capability/video/engine.js';
 import { ResearchStateSchema } from '../../../src/capability/ricerca/research.js';
+import { VIDEO_FORMAT_ASTRA_MODEL, VideoFormatAstraTariffSchema } from '../../../src/capability/video/format-ricerche.js';
 import {
   VIDEO_FORMAT_MAX_PROPOSED_WORKS,
   VIDEO_FORMAT_REPORT_MAX_CHARS,
@@ -266,5 +267,39 @@ describe('video format research', () => {
       'ricerca_non_avviata', 'esito_gia_registrato', 'ricerca_a_mano',
     ]);
     expect(VideoFormatResearchRefusalSchema.safeParse('errore').success).toBe(false);
+  });
+});
+
+describe('astraTariff', () => {
+  const tariff = { tariffDate: '2026-12-14', confirmed: false, minimumUsd: 0.4 };
+
+  it('exports the Astra model', () => {
+    expect(VIDEO_FORMAT_ASTRA_MODEL).toBe('gpt-6-astra');
+  });
+
+  it('accepts the existing quote request without a tariff', () => {
+    expect(VideoFormatResearchQuoteRequestSchema.parse(mandate)).toEqual(mandate);
+  });
+
+  it('accepts a quote request with an unconfirmed Astra tariff', () => {
+    expect(VideoFormatAstraTariffSchema.parse(tariff)).toEqual(tariff);
+    const request = { ...mandate, astraTariff: tariff };
+    expect(VideoFormatResearchQuoteRequestSchema.parse(request)).toEqual(request);
+  });
+
+  it.each([
+    { confirmed: false, minimumUsd: 0.4 },
+    { ...tariff, tariffDate: '14/12/2026' },
+    { ...tariff, minimumUsd: 0 },
+    { ...tariff, minimumUsd: Infinity },
+    { ...tariff, confirmed: 'si' },
+    { ...tariff, unexpected: true },
+  ])('rejects invalid Astra tariff %#', (astraTariff) => {
+    expect(VideoFormatAstraTariffSchema.safeParse(astraTariff).success).toBe(false);
+    expect(VideoFormatResearchQuoteRequestSchema.safeParse({ ...mandate, astraTariff }).success).toBe(false);
+  });
+
+  it('rejects approvedUsd in the quote request', () => {
+    expect(VideoFormatResearchQuoteRequestSchema.safeParse({ ...mandate, approvedUsd: 3 }).success).toBe(false);
   });
 });
