@@ -1,3 +1,4 @@
+import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from '../../capability/video/lungo-fotogrammi.js';
 import { VideoLongProductionSettingsSchema, VideoLongProductionSchema, VideoLongRunQuoteRequestSchema, VideoLongRunQuoteSchema, VideoLongRunRequestSchema, VideoLongChapterRunSchema, VideoLongChapterFramesSchema, VideoLongChapterFramesApproveRequestSchema, VideoLongJoinRequestSchema, VideoLongFinalVideoSchema, VideoLongFrameImageSchema } from '../../capability/video/lungo-produzione.js';
@@ -772,5 +773,51 @@ export const officinaVideoLongVideoFileGetContract = {
   paramsSchema: z.object({ projectId: VideoLongProjectIdSchema }).strict(),
   querySchema: VideoLongScopeQuerySchema,
   responseMediaTypes: ['video/mp4'] as const,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: create a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatCreateContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatCreateRequestSchema,
+  responseSchema: VideoFormatSchema,
+  responseStatus: 201,
+} as const;
+
+/** cap-video -> engine: list formats. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatListContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatListSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: read one format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: save the brief and compose its mandate. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatBriefPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/brief',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatBriefDocumentSchema,
+  responseSchema: VideoFormatSchema,
   responseStatus: 200,
 } as const;

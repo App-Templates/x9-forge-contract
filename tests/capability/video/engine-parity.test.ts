@@ -200,6 +200,25 @@ const finalVideo = {
 };
 const production = { projectId: ID, settings: null, chapters: [], finalVideo: null, updatedAt: '2026-11-25T10:20:00Z' };
 
+// SUMMARY 8809: four additive format entries. Mutations are delegated to the gate:
+// remove videoEngineFormatList below: 'covers every videoEngine catalog entry' must fail;
+// restore the entry afterwards. Neither mutation nor acceptance was run by this worker.
+const formatBeforeBrief: V.VideoFormat = {
+  id: ID, identity: scope, name: 'La sitcom di Nico', brief: null, mandate: null,
+  steps: V.VideoFormatStepSchema.options.map(step => ({ step, status: 'da-fare' })),
+  counts: { worksStudied: 0, minutesMeasured: 0, rulesWithMeasuredSource: 0, rulesTotal: 0 },
+  spentUsd: 0, createdAt: '2026-12-14T10:00:00Z', updatedAt: '2026-12-14T10:00:00Z',
+};
+const formatWithMandate: V.VideoFormat = {
+  ...formatBeforeBrief,
+  brief: { revision: 2, text: 'Una sitcom con Nico.', writtenBy: 'editor-3', writtenAt: '2026-12-14T10:10:00Z' },
+  mandate: {
+    revision: 1, briefRevision: 2, template: { id: 'sitcom', version: 1 },
+    sections: [{ title: 'Ricerca', body: 'Studiare i tempi comici.' }],
+    digest: sha('a'), composedAt: '2026-12-14T10:10:00Z',
+  },
+};
+
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1189,6 +1208,41 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'zero seconds': { ...finalVideo, seconds: 0 },
       'video path': { ...finalVideo, path: '../finale.mp4' },
       'extra field': { ...finalVideo, extra: true },
+    },
+  },
+  videoEngineFormatCreateRequest: {
+    schema: V.VideoFormatCreateRequestSchema, minimum: 1, accepted: ['creation'],
+    cases: {
+      'creation': { requestedBy: 'editor-3', name: 'La sitcom di Nico' },
+      'empty name': { requestedBy: 'editor-3', name: '' },
+      'extra field': { requestedBy: 'editor-3', name: 'La sitcom di Nico', extra: true },
+    },
+  },
+  videoEngineFormat: {
+    schema: V.VideoFormatSchema, minimum: 1, accepted: ['before brief', 'with mandate'],
+    cases: {
+      'before brief': formatBeforeBrief,
+      'with mandate': formatWithMandate,
+      'four steps': { ...formatBeforeBrief, steps: formatBeforeBrief.steps.slice(0, 4) },
+      'extra field': { ...formatWithMandate, extra: true },
+    },
+  },
+  videoEngineFormatList: {
+    schema: V.VideoFormatListSchema, minimum: 1, accepted: ['empty list', 'one format'],
+    cases: {
+      'empty list': { formats: [] },
+      'one format': { formats: [formatWithMandate] },
+      '51 formats': { formats: Array.from({ length: 51 }, () => formatBeforeBrief) },
+      'extra field': { formats: [], extra: true },
+    },
+  },
+  videoEngineFormatBriefDocument: {
+    schema: V.VideoFormatBriefDocumentSchema, minimum: 1, accepted: ['first brief', 'revised brief'],
+    cases: {
+      'first brief': { text: 'Una sitcom con Nico.', baseRevision: null },
+      'revised brief': { text: 'Una sitcom con Nico.', baseRevision: 2 },
+      '6001 characters': { text: 'a'.repeat(6001), baseRevision: null },
+      'zero revision': { text: 'Una sitcom con Nico.', baseRevision: 0 },
     },
   },
 };
