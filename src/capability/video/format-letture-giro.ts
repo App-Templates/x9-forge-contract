@@ -147,6 +147,8 @@ export type VideoFormatReadingLaunchDocument = z.infer<typeof VideoFormatReading
 export const VideoFormatReadingFailureDocumentSchema = z.strictObject({
   reason: VideoFormatResearchFailureReasonSchema,
   detail: z.string().min(1).max(300),
+  /** What the reader spent before failing; null when the service does not say, absent when nothing was started. */
+  spentUsd: z.number().min(0).finite().nullable().optional(),
 });
 export type VideoFormatReadingFailureDocument = z.infer<typeof VideoFormatReadingFailureDocumentSchema>;
 

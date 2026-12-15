@@ -99,6 +99,8 @@ describe('format reading run contracts', () => {
     ['launch document', VideoFormatReadingLaunchDocumentSchema, { researchId: 'research-1', model: VIDEO_FORMAT_READER_MODELS.astra }],
     ['200000 character delivery', VideoFormatReadingDeliveryDocumentSchema, delivery],
     ['timeout failure', VideoFormatReadingFailureDocumentSchema, failure],
+    ['failure that cost money', VideoFormatReadingFailureDocumentSchema, { ...failure, reason: 'ricerca_fallita', spentUsd: 1.8 }],
+    ['failure with an unknown cost', VideoFormatReadingFailureDocumentSchema, { ...failure, spentUsd: null }],
     ['16000 character mandate', VideoFormatReadingPartSchema, { ...part, mandate: 'a'.repeat(16000) }],
     ['last part index', VideoFormatReadingPartIndexSchema, 8],
     ['queued box', VideoFormatReadingBoxSchema, {
@@ -134,6 +136,8 @@ describe('format reading run contracts', () => {
     ['empty launch model', VideoFormatReadingLaunchDocumentSchema, { researchId: 'research-1', model: '' }],
     ['empty failure detail', VideoFormatReadingFailureDocumentSchema, { ...failure, detail: '' }],
     ['unknown failure reason', VideoFormatReadingFailureDocumentSchema, { ...failure, reason: 'unknown' }],
+    ['negative failure cost', VideoFormatReadingFailureDocumentSchema, { ...failure, spentUsd: -0.01 }],
+    ['failure cost as text', VideoFormatReadingFailureDocumentSchema, { ...failure, spentUsd: '1.8' }],
   ])('rejects %s', (_name, schema, value) => {
     expect(schema.safeParse(value).success).toBe(false);
   });
