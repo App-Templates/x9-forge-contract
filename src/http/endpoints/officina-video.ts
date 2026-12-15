@@ -3,6 +3,9 @@ import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoForm
 import { VideoFormatReadingMandatesSchema, VideoFormatReadingQuoteRequestSchema, VideoFormatReadingQuoteSchema, VideoFormatReadingStartRequestSchema, VideoFormatReadingRunSchema, VideoFormatReadingLaunchDocumentSchema, VideoFormatReadingFailureDocumentSchema, VideoFormatReadingDeliveryDocumentSchema } from '../../capability/video/format-letture-giro.js';
 import { VideoFormatManualResearchStartRequestSchema, VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema, VideoFormatWorkIdSchema } from '../../capability/video/format-ricerche.js';
 import { VideoFormatWorkListSchema, VideoFormatWorkSchema, VideoFormatMeasureQuoteRequestSchema, VideoFormatMeasureQuoteSchema, VideoFormatMeasureStartRequestSchema, VideoFormatMeasureRunSchema, VideoFormatImageNameSchema, VIDEO_FORMAT_IMAGE_MEDIA_TYPES, VideoFormatListenQuerySchema, VIDEO_FORMAT_LISTEN_MEDIA_TYPES, VideoFormatProtectedPackageDocumentSchema, VideoFormatProtectedPackageSchema, VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES, VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES, VIDEO_FORMAT_UPLOAD_MEDIA_TYPES, VIDEO_FORMAT_UPLOAD_MAX_BYTES, VideoFormatWorkUploadQuerySchema, VideoFormatPackageFromCaptureRequestSchema, VideoFormatPackageFromCaptureResultSchema } from '../../capability/video/format-opera.js';
+import { VideoAnalysisCatalogSchema, VideoAnalysisProfileRequestSchema, VideoAnalysisProfileChoiceSchema } from '../../capability/video/analisi.js';
+import { VideoMeasuredVideoCreateRequestSchema, VideoMeasuredVideoSchema, VideoMeasuredVideoListSchema } from '../../capability/video/format-video.js';
+import { VideoTariffEntryListSchema, VideoTariffConfirmRequestSchema } from '../../capability/video/listino.js';
 import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from '../../capability/video/lungo-fotogrammi.js';
@@ -778,6 +781,86 @@ export const officinaVideoLongVideoFileGetContract = {
   paramsSchema: z.object({ projectId: VideoLongProjectIdSchema }).strict(),
   querySchema: VideoLongScopeQuerySchema,
   responseMediaTypes: ['video/mp4'] as const,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: read the analyses and the models built on them. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoAnalysisCatalogGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/analisi',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoAnalysisCatalogSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: choose the analysis model of a format or of a measured video. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoAnalysisProfilePutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/profilo',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoAnalysisProfileRequestSchema,
+  responseSchema: VideoAnalysisProfileChoiceSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: create a video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoMeasuredVideoCreateContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/video',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoMeasuredVideoCreateRequestSchema,
+  responseSchema: VideoMeasuredVideoSchema,
+  responseStatus: 201,
+} as const;
+
+/** cap-video -> engine: list the videos measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoMeasuredVideoListContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/video',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoMeasuredVideoListSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: read one video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoMeasuredVideoGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/video/:formatId',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoMeasuredVideoSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: read the price list with its prices. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoTariffListContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/listino',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoTariffEntryListSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: confirm or renew a price of the price list. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoTariffConfirmContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/listino',
+  paramsSchema: z.object({}).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoTariffConfirmRequestSchema,
+  responseSchema: VideoTariffEntryListSchema,
   responseStatus: 200,
 } as const;
 

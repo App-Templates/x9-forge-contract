@@ -422,6 +422,24 @@ const givenReadingsDocument: V.VideoFormatGivenReadingsDocument = {
 };
 const workUploadQuery = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1', title: 'Our pilot' };
 
+const analysisCatalog = {
+  analyses: [{ id: 'ritmo-immagine', name: 'Ritmo', summary: 'Il ritmo delle immagini.', appliesTo: 'tutti', source: 'immagine', paid: false, ready: true, tracks: [], measures: [], compared: [] }],
+  profiles: [{ id: 'completo', version: 1, name: 'Completo', summary: 'Tutte le analisi.', analyses: ['ritmo-immagine'] }],
+};
+const measuredVideo = {
+  id: ID, identity: { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1' }, title: 'Un video', workId: 'video',
+  selectionRevision: 1, source: { kind: 'file' }, profile: { id: 'completo', version: 1 }, state: 'attesa-file',
+  failure: null, durationSeconds: null, spentUsd: 0, createdAt: '2026-12-15T10:00:00Z', updatedAt: '2026-12-15T10:00:00Z',
+};
+const tariffList = {
+  inScadenza: 0, scadute: 0, errore: null,
+  voci: [{
+    voce: 'elevenlabs.trascrizione', etichetta: 'Trascrizione', passi: ['trascrizione'], controllatoIl: '2026-12-01', scadeIl: '2027-03-01',
+    giorniRimasti: 76, stato: 'fresca', fonte: 'https://elevenlabs.io/pricing', bloccaLaSpesa: false,
+    unita: 'ora di audio', valuta: 'USD', prezzi: [{ chiave: 'ora', valore: '0.40' }],
+  }],
+};
+
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
     schema: VideoEngineProjectSchema,
@@ -1459,6 +1477,80 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'revised brief': { text: 'Una sitcom con Nico.', baseRevision: 2 },
       '6001 characters': { text: 'a'.repeat(6001), baseRevision: null },
       'zero revision': { text: 'Una sitcom con Nico.', baseRevision: 0 },
+    },
+  },
+  videoEngineAnalysisCatalog: {
+    schema: V.VideoAnalysisCatalogSchema, minimum: 1, accepted: ['one analysis, one model'],
+    cases: {
+      'one analysis, one model': analysisCatalog,
+      'unknown analysis': { ...analysisCatalog, profiles: [{ ...analysisCatalog.profiles[0], analyses: ['inventata'] }] },
+      'model without analyses': { ...analysisCatalog, profiles: [{ ...analysisCatalog.profiles[0], analyses: [] }] },
+      'no models': { ...analysisCatalog, profiles: [] },
+    },
+  },
+  videoEngineAnalysisProfileRequest: {
+    schema: V.VideoAnalysisProfileRequestSchema, minimum: 1, accepted: ['version 1'],
+    cases: {
+      'version 1': { profile: { id: 'completo', version: 1 } },
+      'version 0': { profile: { id: 'completo', version: 0 } },
+      'uppercase id': { profile: { id: 'Completo', version: 1 } },
+      'extra field': { profile: { id: 'completo', version: 1 }, extra: true },
+    },
+  },
+  videoEngineAnalysisProfileChoice: {
+    schema: V.VideoAnalysisProfileChoiceSchema, minimum: 1, accepted: ['chosen'],
+    cases: {
+      chosen: { formatId: ID, profile: { id: 'completo', version: 2 } },
+      'bad format id': { formatId: '../x', profile: { id: 'completo', version: 2 } },
+      'version 0': { formatId: ID, profile: { id: 'completo', version: 0 } },
+      'missing profile': { formatId: ID },
+    },
+  },
+  videoEngineMeasuredVideoCreateRequest: {
+    schema: V.VideoMeasuredVideoCreateRequestSchema, minimum: 1, accepted: ['link', 'file with model'],
+    cases: {
+      link: { requestedBy: 'owner-1', title: 'Un video', source: { kind: 'link', url: 'https://www.youtube.com/watch?v=abc' } },
+      'file with model': { requestedBy: 'owner-1', title: 'Un video', source: { kind: 'file' }, profile: { id: 'completo', version: 1 } },
+      'link without address': { requestedBy: 'owner-1', title: 'Un video', source: { kind: 'link' } },
+      'ftp link': { requestedBy: 'owner-1', title: 'Un video', source: { kind: 'link', url: 'ftp://example.com/v.mp4' } },
+      'empty title': { requestedBy: 'owner-1', title: '', source: { kind: 'file' } },
+    },
+  },
+  videoEngineMeasuredVideo: {
+    schema: V.VideoMeasuredVideoSchema, minimum: 1, accepted: ['waiting for the file'],
+    cases: {
+      'waiting for the file': measuredVideo,
+      'other work id': { ...measuredVideo, workId: 'altro' },
+      'no identity': without(measuredVideo, 'identity'),
+      'negative spend': { ...measuredVideo, spentUsd: -1 },
+    },
+  },
+  videoEngineMeasuredVideoList: {
+    schema: V.VideoMeasuredVideoListSchema, minimum: 1, accepted: ['empty', 'one video'],
+    cases: {
+      empty: { videos: [] },
+      'one video': { videos: [measuredVideo] },
+      '51 videos': { videos: Array.from({ length: 51 }, () => measuredVideo) },
+      'extra field': { videos: [], extra: true },
+    },
+  },
+  videoEngineTariffEntryList: {
+    schema: V.VideoTariffEntryListSchema, minimum: 1, accepted: ['one entry'],
+    cases: {
+      'one entry': tariffList,
+      'entry without prices': { ...tariffList, voci: [{ ...tariffList.voci[0], prezzi: [] }] },
+      'http source': { ...tariffList, voci: [{ ...tariffList.voci[0], fonte: 'http://example.com' }] },
+      'negative price text': { ...tariffList, voci: [{ ...tariffList.voci[0], prezzi: [{ chiave: 'minuto', valore: '-1' }] }] },
+    },
+  },
+  videoEngineTariffConfirmRequest: {
+    schema: V.VideoTariffConfirmRequestSchema, minimum: 1, accepted: ['renewal', 'new prices'],
+    cases: {
+      renewal: { voce: 'elevenlabs.trascrizione', fonte: 'https://elevenlabs.io/pricing', da: 'owner-1' },
+      'new prices': { voce: 'elevenlabs.trascrizione', fonte: 'https://elevenlabs.io/pricing', da: 'owner-1', il: '2026-12-15', prezzi: [{ chiave: 'ora', valore: '0.40' }], cambioForte: true },
+      'missing who': { voce: 'elevenlabs.trascrizione', fonte: 'https://elevenlabs.io/pricing' },
+      'price -1': { voce: 'elevenlabs.trascrizione', fonte: 'https://elevenlabs.io/pricing', da: 'owner-1', prezzi: [{ chiave: 'ora', valore: '-1' }] },
+      'http source': { voce: 'elevenlabs.trascrizione', fonte: 'http://elevenlabs.io/pricing', da: 'owner-1' },
     },
   },
   videoEngineFormatResearchQuoteRequest: {
