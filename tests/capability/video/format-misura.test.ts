@@ -1,6 +1,8 @@
 // SUMMARY mutazioni (le esegue il cancello, da non committare):
 // 1. togliendo `approvedBy` da VideoFormatMeasureStartRequestSchema il caso «avvio senza approvedBy» è rosso;
 // 2. mettendo `.min(0)` al posto di `.positive()` su `capUsd` il caso «capUsd 0» è rosso.
+// SUMMARY 7870: acceptance, types and mutations are delegated to the gate; not run by this worker.
+// Mutation: require alreadyPaid in VideoFormatMeasurePartQuoteSchema -> "accepts a current quote without alreadyPaid" fails.
 import { describe, expect, it } from 'vitest';
 import {
   VIDEO_FORMAT_LISTEN_MEDIA_TYPES,
@@ -10,6 +12,7 @@ import {
   VideoFormatMeasureQuoteRequestSchema,
   VideoFormatMeasureQuoteSchema,
   VideoFormatMeasureRefusalSchema,
+  VideoFormatMeasureSetupRefusalSchema,
   VideoFormatMeasureRunSchema,
   VideoFormatMeasureStartRequestSchema,
   VideoFormatResearchApprovalSchema,
@@ -57,6 +60,33 @@ const without = (value: object, key: string): object =>
   Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
 
 describe('video format measure contract', () => {
+  it.each([true, false])('accepts a quote with boolean alreadyPaid %s', (alreadyPaid) => {
+    const quote = {
+      ...publicQuote,
+      parts: { ...publicQuote.parts, parlato: { estimatedUsd: 0, paid: true, alreadyPaid } },
+      estimatedUsd: 0,
+    };
+    expect(VideoFormatMeasureQuoteSchema.parse(quote)).toEqual(quote);
+  });
+
+  it('accepts a current quote without alreadyPaid', () => {
+    expect(VideoFormatMeasureQuoteSchema.parse(publicQuote)).toEqual(publicQuote);
+  });
+
+  it('rejects a quote with alreadyPaid si', () => {
+    const quote = {
+      ...publicQuote,
+      parts: { ...publicQuote.parts, parlato: { estimatedUsd: 0, paid: true, alreadyPaid: 'si' } },
+      estimatedUsd: 0,
+    };
+    expect(VideoFormatMeasureQuoteSchema.safeParse(quote).success).toBe(false);
+  });
+
+  it('keeps setup refusals separate from existing measure refusals', () => {
+    expect(VideoFormatMeasureSetupRefusalSchema.options).toEqual(['tetto_mancante']);
+    expect(VideoFormatMeasureRefusalSchema.options).not.toContain('tetto_mancante');
+  });
+
   it('accepts the quote of a public work, of a protected work and with an unknown tariff', () => {
     expect(VideoFormatMeasureQuoteSchema.parse(publicQuote)).toEqual(publicQuote);
     const protectedQuote = { ...publicQuote, parts: { ...publicQuote.parts, audio: null } };

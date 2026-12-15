@@ -360,6 +360,8 @@ export type VideoFormatMeasurePart = z.infer<typeof VideoFormatMeasurePartSchema
 export const VideoFormatMeasurePartQuoteSchema = z.strictObject({
   estimatedUsd: AmountSchema.nullable(),
   paid: z.boolean(),
+  /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+  alreadyPaid: z.boolean().optional(),
 });
 export type VideoFormatMeasurePartQuote = z.infer<typeof VideoFormatMeasurePartQuoteSchema>;
 
@@ -435,3 +437,7 @@ export const VideoFormatMeasureRefusalSchema = z.enum([
   'motore_non_disponibile',
 ]);
 export type VideoFormatMeasureRefusal = z.infer<typeof VideoFormatMeasureRefusalSchema>;
+
+/** The engine is missing a non-secret setting of the measure; a separate enum so that consumers that map every measure refusal keep compiling. */
+export const VideoFormatMeasureSetupRefusalSchema = z.enum(['tetto_mancante']);
+export type VideoFormatMeasureSetupRefusal = z.infer<typeof VideoFormatMeasureSetupRefusalSchema>;

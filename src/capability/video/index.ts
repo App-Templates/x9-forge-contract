@@ -627,6 +627,7 @@ export {
   VideoFormatMeasureRunSchema,
   VideoFormatListenQuerySchema,
   VideoFormatMeasureRefusalSchema,
+  VideoFormatMeasureSetupRefusalSchema,
   type VideoFormatSecond,
   type VideoFormatSpan,
   type VideoFormatWorkKind,
@@ -673,6 +674,7 @@ export {
   type VideoFormatMeasureRun,
   type VideoFormatListenQuery,
   type VideoFormatMeasureRefusal,
+  type VideoFormatMeasureSetupRefusal,
 } from './format-opera.js';
 
 export {

@@ -7,6 +7,7 @@ import {
   ResearchMandateSchema,
   ResearchMandateKeySchema,
   ResearchMandateModelSchema,
+  ResearchMandateModeSchema,
   ResearchMandateQuoteInputSchema,
   ResearchMandateQuoteOutputSchema,
   ResearchMandateStartInputSchema,
@@ -24,6 +25,8 @@ import {
 // Mutation 1: change the mandate limit from 16000 to 16001 -> "rejects a mandate of 16001 characters" fails.
 // Mutation 2: change the model .min(1) to .min(0) -> "rejects an empty model" fails.
 // The task lists public access among rejections, but explicitly allows it in the schema: reject 'privata' instead.
+// SUMMARY 7870: acceptance, types and mutations are delegated to the gate; not run by this worker.
+// Mutation: require mode in ResearchMandateStartInputSchema -> "accepts current quote and start requests without mode" fails.
 const start: ResearchMandateStartInput = {
   mandate: 'Compare ensemble sitcoms and explain the recurring locations and comic rhythm.',
   mandateKey: 'format:abc:123', model: 'gpt-6-astra', maxUsd: 3,
@@ -46,6 +49,31 @@ const report: ResearchMandateReportOutput = {
 };
 
 describe('service research mandates', () => {
+  it('exports the research and reading modes', () => {
+    expect(ResearchMandateModeSchema.options).toEqual(['ricerca', 'lettura']);
+  });
+
+  it.each(['ricerca', 'lettura'] as const)('accepts mode %s in quote and start requests', (mode) => {
+    const quoteInput = { model: start.model, mode };
+    const startInput = { ...start, mode };
+    expect(ResearchMandateQuoteInputSchema.parse(quoteInput)).toEqual(quoteInput);
+    expect(ResearchMandateStartInputSchema.parse(startInput)).toEqual(startInput);
+  });
+
+  it('accepts current quote and start requests without mode', () => {
+    expect(ResearchMandateQuoteInputSchema.parse({ model: start.model })).toEqual({ model: start.model });
+    expect(ResearchMandateStartInputSchema.parse(start)).toEqual(start);
+  });
+
+  it('rejects web mode in quote and start requests', () => {
+    expect(ResearchMandateQuoteInputSchema.safeParse({ model: start.model, mode: 'web' }).success).toBe(false);
+    expect(ResearchMandateStartInputSchema.safeParse({ ...start, mode: 'web' }).success).toBe(false);
+  });
+
+  it('rejects mode in report requests', () => {
+    expect(ResearchMandateReportInputSchema.safeParse({ researchId: report.researchId, mode: 'lettura' }).success).toBe(false);
+  });
+
   it('exports the service tools, limits and complete ordered refusal list', () => {
     expect(RICERCA_MANDATE_TOOLS).toEqual({
       quote: 'research_mandate_quote', start: 'research_mandate_start', report: 'research_mandate_report',

@@ -21,6 +21,10 @@ export type ResearchMandateKey = z.infer<typeof ResearchMandateKeySchema>;
 export const ResearchMandateModelSchema = z.string().trim().min(1).max(100);
 export type ResearchMandateModel = z.infer<typeof ResearchMandateModelSchema>;
 
+/** lettura: the mandate carries the text to read; no web tool, no page opening, no works transcription; the answer is the markdown. Absent = ricerca (today). */
+export const ResearchMandateModeSchema = z.enum(['ricerca', 'lettura']);
+export type ResearchMandateMode = z.infer<typeof ResearchMandateModeSchema>;
+
 /** copia di research.ts: ResearchIdSchema. */
 export const ResearchMandateIdSchema = z.string().min(1).max(100);
 export type ResearchMandateId = z.infer<typeof ResearchMandateIdSchema>;
@@ -49,6 +53,7 @@ export type ResearchMandateCost = z.infer<typeof ResearchMandateCostSchema>;
 
 export const ResearchMandateQuoteInputSchema = z.strictObject({
   model: ResearchMandateModelSchema,
+  mode: ResearchMandateModeSchema.optional(),
 });
 export type ResearchMandateQuoteInput = z.infer<typeof ResearchMandateQuoteInputSchema>;
 export const ResearchMandateQuoteOutputSchema = z.strictObject({
@@ -67,6 +72,7 @@ export const ResearchMandateStartInputSchema = z.strictObject({
   mandateKey: ResearchMandateKeySchema,
   model: ResearchMandateModelSchema,
   maxUsd: z.number().positive().finite(),
+  mode: ResearchMandateModeSchema.optional(),
 });
 export type ResearchMandateStartInput = z.infer<typeof ResearchMandateStartInputSchema>;
 export const ResearchMandateStartOutputSchema = z.strictObject({
