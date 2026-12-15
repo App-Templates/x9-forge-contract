@@ -43,10 +43,23 @@ export declare const VideoFormatStepStateSchema: z.ZodObject<{
     }>;
 }, z.core.$strict>;
 export type VideoFormatStepState = z.infer<typeof VideoFormatStepStateSchema>;
+/**
+ * Which analysis model a format or a measured video follows: it turns on a part of the one set of analyses
+ * (analisi.ts). The models are data of the engine: a published version never changes.
+ */
+export declare const VideoAnalysisProfileRefSchema: z.ZodObject<{
+    id: z.ZodString;
+    version: z.ZodNumber;
+}, z.core.$strict>;
+export type VideoAnalysisProfileRef = z.infer<typeof VideoAnalysisProfileRefSchema>;
 /** A format is created before its first brief is written. */
 export declare const VideoFormatCreateRequestSchema: z.ZodObject<{
     requestedBy: z.ZodString;
     name: z.ZodString;
+    profile: z.ZodOptional<z.ZodObject<{
+        id: z.ZodString;
+        version: z.ZodNumber;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 export type VideoFormatCreateRequest = z.infer<typeof VideoFormatCreateRequestSchema>;
 /** Null names the first brief; the engine rejects stale revisions as revisione_cambiata. */
@@ -126,6 +139,11 @@ export declare const VideoFormatSchema: z.ZodObject<{
         digest: z.ZodString;
         composedAt: z.ZodString;
     }, z.core.$strict>>;
+    /** Absent: every analysis, as for the formats made before the models. */
+    profile: z.ZodOptional<z.ZodObject<{
+        id: z.ZodString;
+        version: z.ZodNumber;
+    }, z.core.$strict>>;
     steps: z.ZodArray<z.ZodObject<{
         step: z.ZodEnum<{
             brief: "brief";
@@ -181,6 +199,11 @@ export declare const VideoFormatListSchema: z.ZodObject<{
             }, z.core.$strict>>;
             digest: z.ZodString;
             composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        /** Absent: every analysis, as for the formats made before the models. */
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
         }, z.core.$strict>>;
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{

@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VIDEO_FORMAT_UPLOAD_MAX_BYTES = exports.VIDEO_FORMAT_UPLOAD_MEDIA_TYPES = exports.VIDEO_FORMAT_OUR_WORK_ID = exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkPreparationSchema = exports.VideoFormatWorkDownloadFailureSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
-exports.VideoFormatMeasureSetupRefusalSchema = exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VIDEO_FORMAT_CAPTURE_PROCEDURE = exports.VideoFormatCaptureRefusalSchema = exports.VideoFormatPackageFromCaptureResultSchema = exports.VideoFormatPackageFromCaptureRequestSchema = exports.VideoFormatCaptureFrameTimesSchema = exports.VideoFormatCaptureFrameSchema = exports.VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = exports.VideoFormatWorkUploadRefusalSchema = exports.VideoFormatWorkUploadQuerySchema = void 0;
+exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkPreparationSchema = exports.VideoFormatWorkDownloadFailureSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatRoomSchema = exports.VideoFormatSpeechPausesSchema = exports.VideoFormatSpeechPauseKindSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
+exports.VideoFormatMeasureSetupRefusalSchema = exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VIDEO_FORMAT_CAPTURE_PROCEDURE = exports.VideoFormatCaptureRefusalSchema = exports.VideoFormatPackageFromCaptureResultSchema = exports.VideoFormatPackageFromCaptureRequestSchema = exports.VideoFormatCaptureFrameTimesSchema = exports.VideoFormatCaptureFrameSchema = exports.VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = exports.VideoFormatWorkUploadRefusalSchema = exports.VideoFormatWorkUploadQuerySchema = exports.VIDEO_FORMAT_UPLOAD_MAX_BYTES = exports.VIDEO_FORMAT_UPLOAD_MEDIA_TYPES = exports.VIDEO_FORMAT_OUR_WORK_ID = void 0;
 const zod_1 = require("zod");
 const capability_call_identity_js_1 = require("../capability-call-identity.cjs");
 const engine_js_1 = require("./engine.cjs");
@@ -125,6 +125,37 @@ exports.VideoFormatSpeakerPairSchema = zod_1.z.strictObject({
     exchanges: CountSchema,
     sharePct: PercentSchema,
 });
+exports.VideoFormatSpeechPauseKindSchema = zod_1.z.enum(['muta', 'con-la-sala']);
+/** Pauses of a voice that goes on talking; a change of voice is not one of them. */
+exports.VideoFormatSpeechPausesSchema = zod_1.z.strictObject({
+    minPauseS: zod_1.z.number().positive().finite(),
+    silentCount: CountSchema,
+    medianSilentSeconds: AmountSchema.nullable(),
+    longestSilentSeconds: AmountSchema.nullable(),
+    withRoomCount: CountSchema,
+    medianWithRoomSeconds: AmountSchema.nullable(),
+    /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+    beforeLaughCount: CountSchema,
+    medianBeforeLaughSeconds: AmountSchema.nullable(),
+    moments: zod_1.z.array(zod_1.z.strictObject({
+        startS: exports.VideoFormatSecondSchema,
+        endS: exports.VideoFormatSecondSchema,
+        kind: exports.VideoFormatSpeechPauseKindSchema,
+    })).max(exports.VIDEO_FORMAT_TRACK_MAX_EVENTS),
+});
+/** How the room answers; medianRestartSeconds counts from the start of the laugh. */
+exports.VideoFormatRoomSchema = zod_1.z.strictObject({
+    laughCount: CountSchema,
+    laughSeconds: AmountSchema,
+    laughSharePct: PercentSchema,
+    medianLaughSeconds: AmountSchema.nullable(),
+    longestLaughSeconds: AmountSchema.nullable(),
+    applauseCount: CountSchema,
+    applauseSeconds: AmountSchema,
+    restartCount: CountSchema,
+    medianRestartSeconds: AmountSchema.nullable(),
+    restartsBeforeEnd: CountSchema,
+});
 /** Null means not measured, or "not there" for the cold open. */
 exports.VideoFormatWorkMeasuresSchema = zod_1.z.strictObject({
     measuredSeconds: AmountSchema,
@@ -140,11 +171,16 @@ exports.VideoFormatWorkMeasuresSchema = zod_1.z.strictObject({
     musicSharePct: PercentSchema.nullable(),
     speakers: zod_1.z.array(exports.VideoFormatSpeakerSchema).max(exports.VIDEO_FORMAT_MAX_SPEAKERS),
     pairs: zod_1.z.array(exports.VideoFormatSpeakerPairSchema).max(exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS),
+    /** Computed from the saved transcript when the work is read; absent or null: not computed, never zero. */
+    speechPauses: exports.VideoFormatSpeechPausesSchema.nullable().optional(),
+    room: exports.VideoFormatRoomSchema.nullable().optional(),
 });
 /** The measures that need the audio stay empty on a protected work. */
 exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema.extend({
     meanPauseBeforeLineSeconds: zod_1.z.null(),
     musicSharePct: zod_1.z.null(),
+    speechPauses: zod_1.z.null().optional(),
+    room: zod_1.z.null().optional(),
 });
 const workBase = {
     identity: capability_call_identity_js_1.CapabilityAgentScopeSchema,

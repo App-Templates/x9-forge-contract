@@ -1,13 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.officinaVideoLongChaptersPutContract = exports.officinaVideoLongDossierGetContract = exports.officinaVideoLongDossierPutContract = exports.officinaVideoLongResearchGetContract = exports.officinaVideoLongResearchStartContract = exports.officinaVideoLongCostGetContract = exports.officinaVideoLongDraftApproveContract = exports.officinaVideoLongDraftGetContract = exports.officinaVideoLongDraftPutContract = exports.officinaVideoLongGetContract = exports.officinaVideoLongListContract = exports.officinaVideoLongCreateContract = exports.officinaVideoUserPresetSaveContract = exports.officinaVideoUserPresetGetContract = exports.officinaVideoUserPresetListContract = exports.officinaVideoPresetFromVideoJobGetContract = exports.officinaVideoPresetFromVideoStartContract = exports.officinaVideoModelFrameApproveContract = exports.officinaVideoModelFrameContract = exports.officinaVideoModelStateContract = exports.officinaVideoModelRegiaApplyContract = exports.officinaVideoOutfitProductionCreateContract = exports.officinaVideoModelProductionCreateContract = exports.officinaVideoEnvironmentApproveContract = exports.officinaVideoEnvironmentAngleGetContract = exports.officinaVideoEnvironmentAngleAddContract = exports.officinaVideoEnvironmentVersionCreateContract = exports.officinaVideoEnvironmentGetContract = exports.officinaVideoEnvironmentListContract = exports.officinaVideoEnvironmentCreateContract = exports.officinaVideoModelApproveContract = exports.officinaVideoModelRefGetContract = exports.officinaVideoModelRefAddContract = exports.officinaVideoModelVersionCreateContract = exports.officinaVideoModelOutfitStyleContract = exports.officinaVideoModelGetContract = exports.officinaVideoModelListContract = exports.officinaVideoModelCreateContract = exports.officinaVideoFootageListContract = exports.officinaVideoFootageJobGetContract = exports.officinaVideoFootageAddContract = exports.officinaVideoMediaContract = exports.officinaVideoStoryEstimateContract = exports.officinaVideoStoryContract = exports.officinaVideoRunContract = exports.officinaVideoApproveContract = exports.officinaVideoPlanContract = exports.officinaVideoProjectGetContract = exports.officinaVideoHealthContract = exports.officinaVideoJobContract = void 0;
-exports.officinaVideoFormatReadingLaunchPutContract = exports.officinaVideoFormatReadingRunGetContract = exports.officinaVideoFormatReadingStartContract = exports.officinaVideoFormatReadingQuoteContract = exports.officinaVideoFormatReadingMandatesGetContract = exports.officinaVideoFormatWorksComparisonGetContract = exports.officinaVideoFormatReadingsGetContract = exports.officinaVideoFormatReadingsPutContract = exports.officinaVideoFormatPackageGetContract = exports.officinaVideoFormatPackageFramePutContract = exports.officinaVideoFormatPackagePutContract = exports.officinaVideoFormatWorkListenContract = exports.officinaVideoFormatWorkImageGetContract = exports.officinaVideoFormatMeasureGetContract = exports.officinaVideoFormatMeasureStartContract = exports.officinaVideoFormatMeasureQuoteContract = exports.officinaVideoFormatWorkDownloadRetryContract = exports.officinaVideoFormatWorkGetContract = exports.officinaVideoFormatWorkListContract = exports.officinaVideoFormatSelectionGetContract = exports.officinaVideoFormatSelectionPutContract = exports.officinaVideoFormatComparisonGetContract = exports.officinaVideoFormatComparisonPutContract = exports.officinaVideoFormatResearchReportGetContract = exports.officinaVideoFormatResearchFailurePutContract = exports.officinaVideoFormatResearchLaunchPutContract = exports.officinaVideoFormatResearchReportPutContract = exports.officinaVideoFormatResearchGetContract = exports.officinaVideoFormatResearchManualStartContract = exports.officinaVideoFormatResearchStartContract = exports.officinaVideoFormatResearchQuoteContract = exports.officinaVideoFormatBriefPutContract = exports.officinaVideoFormatGetContract = exports.officinaVideoFormatListContract = exports.officinaVideoFormatCreateContract = exports.officinaVideoLongVideoFileGetContract = exports.officinaVideoLongVideoGetContract = exports.officinaVideoLongJoinContract = exports.officinaVideoLongChapterFrameImageGetContract = exports.officinaVideoLongChapterFramesApproveContract = exports.officinaVideoLongChapterFramesGetContract = exports.officinaVideoLongRunStartContract = exports.officinaVideoLongRunQuoteContract = exports.officinaVideoLongProductionGetContract = exports.officinaVideoLongProductionSettingsPutContract = exports.officinaVideoLongFramesApproveContract = exports.officinaVideoLongFramesGetContract = exports.officinaVideoLongFramesPutContract = exports.officinaVideoLongChaptersApproveContract = exports.officinaVideoLongChaptersGetContract = void 0;
-exports.officinaVideoFormatRuleDecideContract = exports.officinaVideoFormatSaidRuleAddContract = exports.officinaVideoFormatBibleGetContract = exports.officinaVideoFormatPackageFromCaptureContract = exports.officinaVideoFormatWorkUploadPutContract = exports.officinaVideoFormatReadingDeliveryPutContract = exports.officinaVideoFormatReadingFailurePutContract = void 0;
+exports.officinaVideoFormatReadingsPutContract = exports.officinaVideoFormatPackageGetContract = exports.officinaVideoFormatPackageFramePutContract = exports.officinaVideoFormatPackagePutContract = exports.officinaVideoFormatWorkListenContract = exports.officinaVideoFormatWorkImageGetContract = exports.officinaVideoFormatMeasureGetContract = exports.officinaVideoFormatMeasureStartContract = exports.officinaVideoFormatMeasureQuoteContract = exports.officinaVideoFormatWorkDownloadRetryContract = exports.officinaVideoFormatWorkGetContract = exports.officinaVideoFormatWorkListContract = exports.officinaVideoFormatSelectionGetContract = exports.officinaVideoFormatSelectionPutContract = exports.officinaVideoFormatComparisonGetContract = exports.officinaVideoFormatComparisonPutContract = exports.officinaVideoFormatResearchReportGetContract = exports.officinaVideoFormatResearchFailurePutContract = exports.officinaVideoFormatResearchLaunchPutContract = exports.officinaVideoFormatResearchReportPutContract = exports.officinaVideoFormatResearchGetContract = exports.officinaVideoFormatResearchManualStartContract = exports.officinaVideoFormatResearchStartContract = exports.officinaVideoFormatResearchQuoteContract = exports.officinaVideoFormatBriefPutContract = exports.officinaVideoFormatGetContract = exports.officinaVideoFormatListContract = exports.officinaVideoFormatCreateContract = exports.officinaVideoTariffConfirmContract = exports.officinaVideoTariffListContract = exports.officinaVideoMeasuredVideoGetContract = exports.officinaVideoMeasuredVideoListContract = exports.officinaVideoMeasuredVideoCreateContract = exports.officinaVideoAnalysisProfilePutContract = exports.officinaVideoAnalysisCatalogGetContract = exports.officinaVideoLongVideoFileGetContract = exports.officinaVideoLongVideoGetContract = exports.officinaVideoLongJoinContract = exports.officinaVideoLongChapterFrameImageGetContract = exports.officinaVideoLongChapterFramesApproveContract = exports.officinaVideoLongChapterFramesGetContract = exports.officinaVideoLongRunStartContract = exports.officinaVideoLongRunQuoteContract = exports.officinaVideoLongProductionGetContract = exports.officinaVideoLongProductionSettingsPutContract = exports.officinaVideoLongFramesApproveContract = exports.officinaVideoLongFramesGetContract = exports.officinaVideoLongFramesPutContract = exports.officinaVideoLongChaptersApproveContract = exports.officinaVideoLongChaptersGetContract = void 0;
+exports.officinaVideoFormatRuleDecideContract = exports.officinaVideoFormatSaidRuleAddContract = exports.officinaVideoFormatBibleGetContract = exports.officinaVideoFormatPackageFromCaptureContract = exports.officinaVideoFormatWorkUploadPutContract = exports.officinaVideoFormatReadingDeliveryPutContract = exports.officinaVideoFormatReadingFailurePutContract = exports.officinaVideoFormatReadingLaunchPutContract = exports.officinaVideoFormatReadingRunGetContract = exports.officinaVideoFormatReadingStartContract = exports.officinaVideoFormatReadingQuoteContract = exports.officinaVideoFormatReadingMandatesGetContract = exports.officinaVideoFormatWorksComparisonGetContract = exports.officinaVideoFormatReadingsGetContract = void 0;
 const format_regole_js_1 = require("../../capability/video/format-regole.cjs");
 const format_letture_js_1 = require("../../capability/video/format-letture.cjs");
 const format_letture_giro_js_1 = require("../../capability/video/format-letture-giro.cjs");
 const format_ricerche_js_1 = require("../../capability/video/format-ricerche.cjs");
 const format_opera_js_1 = require("../../capability/video/format-opera.cjs");
+const analisi_js_1 = require("../../capability/video/analisi.cjs");
+const format_video_js_1 = require("../../capability/video/format-video.cjs");
+const listino_js_1 = require("../../capability/video/listino.cjs");
 const format_brief_js_1 = require("../../capability/video/format-brief.cjs");
 const zod_1 = require("zod");
 const lungo_fotogrammi_js_1 = require("../../capability/video/lungo-fotogrammi.cjs");
@@ -716,6 +719,79 @@ exports.officinaVideoLongVideoFileGetContract = {
     paramsSchema: zod_1.z.object({ projectId: lungo_js_1.VideoLongProjectIdSchema }).strict(),
     querySchema: lungo_js_1.VideoLongScopeQuerySchema,
     responseMediaTypes: ['video/mp4'],
+    responseStatus: 200,
+};
+/** cap-video -> engine: read the analyses and the models built on them. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoAnalysisCatalogGetContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/analisi',
+    paramsSchema: zod_1.z.object({}).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    responseSchema: analisi_js_1.VideoAnalysisCatalogSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: choose the analysis model of a format or of a measured video. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoAnalysisProfilePutContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'PUT',
+    path: '/api/format/:formatId/profilo',
+    paramsSchema: zod_1.z.object({ formatId: format_brief_js_1.VideoFormatIdSchema }).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    requestSchema: analisi_js_1.VideoAnalysisProfileRequestSchema,
+    responseSchema: analisi_js_1.VideoAnalysisProfileChoiceSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: create a video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoMeasuredVideoCreateContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'POST',
+    path: '/api/format/video',
+    paramsSchema: zod_1.z.object({}).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    requestSchema: format_video_js_1.VideoMeasuredVideoCreateRequestSchema,
+    responseSchema: format_video_js_1.VideoMeasuredVideoSchema,
+    responseStatus: 201,
+};
+/** cap-video -> engine: list the videos measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoMeasuredVideoListContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/video',
+    paramsSchema: zod_1.z.object({}).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    responseSchema: format_video_js_1.VideoMeasuredVideoListSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: read one video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoMeasuredVideoGetContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/video/:formatId',
+    paramsSchema: zod_1.z.object({ formatId: format_brief_js_1.VideoFormatIdSchema }).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    responseSchema: format_video_js_1.VideoMeasuredVideoSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: read the price list with its prices. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoTariffListContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'GET',
+    path: '/api/format/listino',
+    paramsSchema: zod_1.z.object({}).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    responseSchema: listino_js_1.VideoTariffEntryListSchema,
+    responseStatus: 200,
+};
+/** cap-video -> engine: confirm or renew a price of the price list. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+exports.officinaVideoTariffConfirmContract = {
+    errorSchema: engine_js_1.VideoEngineErrorSchema,
+    method: 'POST',
+    path: '/api/format/listino',
+    paramsSchema: zod_1.z.object({}).strict(),
+    querySchema: format_brief_js_1.VideoFormatScopeQuerySchema,
+    requestSchema: listino_js_1.VideoTariffConfirmRequestSchema,
+    responseSchema: listino_js_1.VideoTariffEntryListSchema,
     responseStatus: 200,
 };
 /** cap-video -> engine: create a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */

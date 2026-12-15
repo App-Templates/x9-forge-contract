@@ -1,3 +1,7 @@
+import { VideoAnalysisCatalogSchema, VideoAnalysisProfileRequestSchema, VideoAnalysisProfileChoiceSchema } from "./video/analisi.js";
+import { VideoMeasuredVideoCreateRequestSchema, VideoMeasuredVideoSchema, VideoMeasuredVideoListSchema } from "./video/format-video.js";
+import { VideoTariffEntryListSchema, VideoTariffConfirmRequestSchema } from "./video/listino.js";
+import { officinaVideoAnalysisCatalogGetContract, officinaVideoAnalysisProfilePutContract, officinaVideoMeasuredVideoCreateContract, officinaVideoMeasuredVideoListContract, officinaVideoMeasuredVideoGetContract, officinaVideoTariffListContract, officinaVideoTariffConfirmContract } from "../http/endpoints/officina-video.js";
 import { VideoFormatBibleSchema, VideoFormatSaidRuleRequestSchema, VideoFormatRuleDecisionRequestSchema } from "./video/format-regole.js";
 import { officinaVideoFormatBibleGetContract, officinaVideoFormatSaidRuleAddContract, officinaVideoFormatRuleDecideContract } from "../http/endpoints/officina-video.js";
 import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoFormatWorksComparisonSchema } from "./video/format-letture.js";
@@ -214,6 +218,14 @@ export function getPortableCapabilityContracts() {
     add('videoEngineOutfitProductionQuery', VideoOutfitProductionQuerySchema, [], 0);
     add('videoEngineOutfitProductionCreated', VideoOutfitProductionCreatedSchema, [], 0);
     add('videoEngineLongQuery', VideoLongScopeQuerySchema, [], 0);
+    add('videoEngineAnalysisCatalog', VideoAnalysisCatalogSchema, [], 0);
+    add('videoEngineAnalysisProfileRequest', VideoAnalysisProfileRequestSchema, [], 0);
+    add('videoEngineAnalysisProfileChoice', VideoAnalysisProfileChoiceSchema, [], 0);
+    add('videoEngineMeasuredVideoCreateRequest', VideoMeasuredVideoCreateRequestSchema, [], 0);
+    add('videoEngineMeasuredVideo', VideoMeasuredVideoSchema, [], 0);
+    add('videoEngineMeasuredVideoList', VideoMeasuredVideoListSchema, [], 0);
+    add('videoEngineTariffEntryList', VideoTariffEntryListSchema, [], 0);
+    add('videoEngineTariffConfirmRequest', VideoTariffConfirmRequestSchema, [], 0);
     add('videoEngineFormatCreateRequest', VideoFormatCreateRequestSchema, [], 0);
     add('videoEngineFormat', VideoFormatSchema, [], 0);
     add('videoEngineFormatList', VideoFormatListSchema, [], 0);
@@ -409,6 +421,13 @@ export function getPortableCapabilityContracts() {
             videoEngineFormatBibleGet: { ...transport(officinaVideoFormatBibleGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatBible', errorContract: 'videoEngineError' },
             videoEngineFormatSaidRuleAdd: { ...transport(officinaVideoFormatSaidRuleAddContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatSaidRuleRequest', responseContract: 'videoEngineFormatBible', errorContract: 'videoEngineError' },
             videoEngineFormatRuleDecide: { ...transport(officinaVideoFormatRuleDecideContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatRuleDecisionRequest', responseContract: 'videoEngineFormatBible', errorContract: 'videoEngineError' },
+            videoEngineAnalysisCatalogGet: { ...transport(officinaVideoAnalysisCatalogGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineAnalysisCatalog', errorContract: 'videoEngineError' },
+            videoEngineAnalysisProfilePut: { ...transport(officinaVideoAnalysisProfilePutContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineAnalysisProfileRequest', responseContract: 'videoEngineAnalysisProfileChoice', errorContract: 'videoEngineError' },
+            videoEngineMeasuredVideoCreate: { ...transport(officinaVideoMeasuredVideoCreateContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineMeasuredVideoCreateRequest', responseContract: 'videoEngineMeasuredVideo', errorContract: 'videoEngineError' },
+            videoEngineMeasuredVideoList: { ...transport(officinaVideoMeasuredVideoListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineMeasuredVideoList', errorContract: 'videoEngineError' },
+            videoEngineMeasuredVideoGet: { ...transport(officinaVideoMeasuredVideoGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineMeasuredVideo', errorContract: 'videoEngineError' },
+            videoEngineTariffList: { ...transport(officinaVideoTariffListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineTariffEntryList', errorContract: 'videoEngineError' },
+            videoEngineTariffConfirm: { ...transport(officinaVideoTariffConfirmContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineTariffConfirmRequest', responseContract: 'videoEngineTariffEntryList', errorContract: 'videoEngineError' },
             videoEngineFormatCreate: { ...transport(officinaVideoFormatCreateContract), queryContract: 'videoEngineLongQuery', requestContract: 'videoEngineFormatCreateRequest', responseContract: 'videoEngineFormat', errorContract: 'videoEngineError' },
             videoEngineFormatList: { ...transport(officinaVideoFormatListContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormatList', errorContract: 'videoEngineError' },
             videoEngineFormatGet: { ...transport(officinaVideoFormatGetContract), queryContract: 'videoEngineLongQuery', responseContract: 'videoEngineFormat', errorContract: 'videoEngineError' },

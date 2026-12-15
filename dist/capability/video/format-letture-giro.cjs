@@ -110,6 +110,8 @@ exports.VideoFormatReadingLaunchDocumentSchema = zod_1.z.strictObject({
 exports.VideoFormatReadingFailureDocumentSchema = zod_1.z.strictObject({
     reason: format_ricerche_js_1.VideoFormatResearchFailureReasonSchema,
     detail: zod_1.z.string().min(1).max(300),
+    /** What the reader spent before failing; null when the service does not say, absent when nothing was started. */
+    spentUsd: zod_1.z.number().min(0).finite().nullable().optional(),
 });
 /** The engine finds and checks the readings block itself. */
 exports.VideoFormatReadingDeliveryDocumentSchema = zod_1.z.strictObject({

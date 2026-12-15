@@ -2907,8 +2907,8 @@ export declare const officinaVideoLongCostGetContract: {
                 }>;
                 costUsd: z.ZodNumber;
                 basis: z.ZodEnum<{
-                    misurato: "misurato";
                     stimato: "stimato";
+                    misurato: "misurato";
                     "non-misurato": "non-misurato";
                 }>;
                 chapterIndex: z.ZodOptional<z.ZodNumber>;
@@ -2938,8 +2938,8 @@ export declare const officinaVideoLongCostGetContract: {
             }>;
             costUsd: z.ZodNumber;
             basis: z.ZodEnum<{
-                misurato: "misurato";
                 stimato: "stimato";
+                misurato: "misurato";
                 "non-misurato": "non-misurato";
             }>;
         }, z.core.$strict>>>;
@@ -2950,8 +2950,8 @@ export declare const officinaVideoLongCostGetContract: {
             usdPerMinute: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strict>>>;
         usdPerMinuteBasis: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
-            misurato: "misurato";
             stimato: "stimato";
+            misurato: "misurato";
             "non-misurato": "non-misurato";
         }>>>;
         unmeasuredEntries: z.ZodOptional<z.ZodNumber>;
@@ -4234,6 +4234,504 @@ export declare const officinaVideoLongVideoFileGetContract: {
     readonly responseMediaTypes: readonly ["video/mp4"];
     readonly responseStatus: 200;
 };
+/** cap-video -> engine: read the analyses and the models built on them. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoAnalysisCatalogGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/analisi";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        analyses: z.ZodArray<z.ZodObject<{
+            id: z.ZodEnum<{
+                voce: "voce";
+                "chi-parla": "chi-parla";
+                musica: "musica";
+                "apertura-a-freddo": "apertura-a-freddo";
+                "parole-al-minuto": "parole-al-minuto";
+                "spazio-protagonista": "spazio-protagonista";
+                "ritmo-immagine": "ritmo-immagine";
+                suono: "suono";
+                silenzi: "silenzi";
+                "pause-del-parlato": "pause-del-parlato";
+                "risposta-della-sala": "risposta-della-sala";
+                "battute-e-risate": "battute-e-risate";
+                "attesa-fra-le-voci": "attesa-fra-le-voci";
+                coppie: "coppie";
+                racconto: "racconto";
+                "volto-in-scena": "volto-in-scena";
+                "racconto-comico": "racconto-comico";
+            }>;
+            name: z.ZodString;
+            summary: z.ZodString;
+            appliesTo: z.ZodEnum<{
+                persona: "persona";
+                parlato: "parlato";
+                tutti: "tutti";
+                dialogo: "dialogo";
+                sala: "sala";
+                comico: "comico";
+            }>;
+            source: z.ZodEnum<{
+                audio: "audio";
+                parlato: "parlato";
+                immagine: "immagine";
+                letture: "letture";
+                volto: "volto";
+            }>;
+            paid: z.ZodBoolean;
+            ready: z.ZodBoolean;
+            tracks: z.ZodArray<z.ZodEnum<{
+                fotogrammi: "fotogrammi";
+                "forma-onda": "forma-onda";
+                spettro: "spettro";
+                pause: "pause";
+                "chi-parla": "chi-parla";
+                "battute-risate": "battute-risate";
+                musica: "musica";
+            }>>;
+            measures: z.ZodArray<z.ZodEnum<{
+                room: "room";
+                measuredSeconds: "measuredSeconds";
+                shotCount: "shotCount";
+                meanShotSeconds: "meanShotSeconds";
+                wordsPerMinute: "wordsPerMinute";
+                pauseCount: "pauseCount";
+                longestPauseSeconds: "longestPauseSeconds";
+                meanPauseBeforeLineSeconds: "meanPauseBeforeLineSeconds";
+                laughsPerMinute: "laughsPerMinute";
+                secondsBetweenJokes: "secondsBetweenJokes";
+                coldOpenSeconds: "coldOpenSeconds";
+                musicSharePct: "musicSharePct";
+                speakers: "speakers";
+                pairs: "pairs";
+                speechPauses: "speechPauses";
+            }>>;
+            compared: z.ZodArray<z.ZodEnum<{
+                "apertura-a-freddo": "apertura-a-freddo";
+                "durata-media-piani": "durata-media-piani";
+                "parole-al-minuto": "parole-al-minuto";
+                "pausa-prima-battuta": "pausa-prima-battuta";
+                "battuta-ogni": "battuta-ogni";
+                "spazio-protagonista": "spazio-protagonista";
+                "musica-sul-totale": "musica-sul-totale";
+            }>>;
+        }, z.core.$strict>>;
+        profiles: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+            name: z.ZodString;
+            summary: z.ZodString;
+            analyses: z.ZodArray<z.ZodEnum<{
+                voce: "voce";
+                "chi-parla": "chi-parla";
+                musica: "musica";
+                "apertura-a-freddo": "apertura-a-freddo";
+                "parole-al-minuto": "parole-al-minuto";
+                "spazio-protagonista": "spazio-protagonista";
+                "ritmo-immagine": "ritmo-immagine";
+                suono: "suono";
+                silenzi: "silenzi";
+                "pause-del-parlato": "pause-del-parlato";
+                "risposta-della-sala": "risposta-della-sala";
+                "battute-e-risate": "battute-e-risate";
+                "attesa-fra-le-voci": "attesa-fra-le-voci";
+                coppie: "coppie";
+                racconto: "racconto";
+                "volto-in-scena": "volto-in-scena";
+                "racconto-comico": "racconto-comico";
+            }>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: choose the analysis model of a format or of a measured video. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoAnalysisProfilePutContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "PUT";
+    readonly path: "/api/format/:formatId/profilo";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        profile: z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        profile: z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: create a video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoMeasuredVideoCreateContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/video";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        requestedBy: z.ZodString;
+        title: z.ZodString;
+        source: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"link">;
+            url: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"file">;
+        }, z.core.$strict>], "kind">;
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        identity: z.ZodObject<{
+            agentId: z.ZodString;
+            ownerId: z.ZodString;
+            tenantId: z.ZodString;
+        }, z.core.$strict>;
+        title: z.ZodString;
+        workId: z.ZodLiteral<"video">;
+        selectionRevision: z.ZodNumber;
+        source: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"link">;
+            url: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"file">;
+        }, z.core.$strict>], "kind">;
+        profile: z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>;
+        state: z.ZodEnum<{
+            "in-corso": "in-corso";
+            "da-misurare": "da-misurare";
+            misurata: "misurata";
+            fallita: "fallita";
+            "attesa-file": "attesa-file";
+            "in-scarico": "in-scarico";
+            "scarico-fallito": "scarico-fallito";
+        }>;
+        failure: z.ZodNullable<z.ZodEnum<{
+            tempo_scaduto: "tempo_scaduto";
+            url_non_valida: "url_non_valida";
+            host_non_risolto: "host_non_risolto";
+            rete_interna: "rete_interna";
+            troppi_redirect: "troppi_redirect";
+            errore_http: "errore_http";
+            non_e_un_video: "non_e_un_video";
+            sito_non_ammesso: "sito_non_ammesso";
+            pagina_non_scaricabile: "pagina_non_scaricabile";
+            video_troppo_grande: "video_troppo_grande";
+            video_troppo_lungo: "video_troppo_lungo";
+            scarico_fallito: "scarico_fallito";
+            limiti_non_validi: "limiti_non_validi";
+            niente_audio: "niente_audio";
+            errore_interno: "errore_interno";
+        }>>;
+        durationSeconds: z.ZodNullable<z.ZodNumber>;
+        spentUsd: z.ZodNumber;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 201;
+};
+/** cap-video -> engine: list the videos measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoMeasuredVideoListContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/video";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        videos: z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            identity: z.ZodObject<{
+                agentId: z.ZodString;
+                ownerId: z.ZodString;
+                tenantId: z.ZodString;
+            }, z.core.$strict>;
+            title: z.ZodString;
+            workId: z.ZodLiteral<"video">;
+            selectionRevision: z.ZodNumber;
+            source: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                kind: z.ZodLiteral<"link">;
+                url: z.ZodString;
+            }, z.core.$strict>, z.ZodObject<{
+                kind: z.ZodLiteral<"file">;
+            }, z.core.$strict>], "kind">;
+            profile: z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
+            }, z.core.$strict>;
+            state: z.ZodEnum<{
+                "in-corso": "in-corso";
+                "da-misurare": "da-misurare";
+                misurata: "misurata";
+                fallita: "fallita";
+                "attesa-file": "attesa-file";
+                "in-scarico": "in-scarico";
+                "scarico-fallito": "scarico-fallito";
+            }>;
+            failure: z.ZodNullable<z.ZodEnum<{
+                tempo_scaduto: "tempo_scaduto";
+                url_non_valida: "url_non_valida";
+                host_non_risolto: "host_non_risolto";
+                rete_interna: "rete_interna";
+                troppi_redirect: "troppi_redirect";
+                errore_http: "errore_http";
+                non_e_un_video: "non_e_un_video";
+                sito_non_ammesso: "sito_non_ammesso";
+                pagina_non_scaricabile: "pagina_non_scaricabile";
+                video_troppo_grande: "video_troppo_grande";
+                video_troppo_lungo: "video_troppo_lungo";
+                scarico_fallito: "scarico_fallito";
+                limiti_non_validi: "limiti_non_validi";
+                niente_audio: "niente_audio";
+                errore_interno: "errore_interno";
+            }>>;
+            durationSeconds: z.ZodNullable<z.ZodNumber>;
+            spentUsd: z.ZodNumber;
+            createdAt: z.ZodString;
+            updatedAt: z.ZodString;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: read one video measured without a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoMeasuredVideoGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/video/:formatId";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        id: z.ZodString;
+        identity: z.ZodObject<{
+            agentId: z.ZodString;
+            ownerId: z.ZodString;
+            tenantId: z.ZodString;
+        }, z.core.$strict>;
+        title: z.ZodString;
+        workId: z.ZodLiteral<"video">;
+        selectionRevision: z.ZodNumber;
+        source: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"link">;
+            url: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            kind: z.ZodLiteral<"file">;
+        }, z.core.$strict>], "kind">;
+        profile: z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>;
+        state: z.ZodEnum<{
+            "in-corso": "in-corso";
+            "da-misurare": "da-misurare";
+            misurata: "misurata";
+            fallita: "fallita";
+            "attesa-file": "attesa-file";
+            "in-scarico": "in-scarico";
+            "scarico-fallito": "scarico-fallito";
+        }>;
+        failure: z.ZodNullable<z.ZodEnum<{
+            tempo_scaduto: "tempo_scaduto";
+            url_non_valida: "url_non_valida";
+            host_non_risolto: "host_non_risolto";
+            rete_interna: "rete_interna";
+            troppi_redirect: "troppi_redirect";
+            errore_http: "errore_http";
+            non_e_un_video: "non_e_un_video";
+            sito_non_ammesso: "sito_non_ammesso";
+            pagina_non_scaricabile: "pagina_non_scaricabile";
+            video_troppo_grande: "video_troppo_grande";
+            video_troppo_lungo: "video_troppo_lungo";
+            scarico_fallito: "scarico_fallito";
+            limiti_non_validi: "limiti_non_validi";
+            niente_audio: "niente_audio";
+            errore_interno: "errore_interno";
+        }>>;
+        durationSeconds: z.ZodNullable<z.ZodNumber>;
+        spentUsd: z.ZodNumber;
+        createdAt: z.ZodString;
+        updatedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: read the price list with its prices. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoTariffListContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/listino";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        inScadenza: z.ZodNumber;
+        scadute: z.ZodNumber;
+        errore: z.ZodNullable<z.ZodString>;
+        voci: z.ZodArray<z.ZodObject<{
+            voce: z.ZodString;
+            etichetta: z.ZodString;
+            passi: z.ZodArray<z.ZodString>;
+            controllatoIl: z.ZodString;
+            scadeIl: z.ZodString;
+            giorniRimasti: z.ZodNumber;
+            stato: z.ZodEnum<{
+                fresca: "fresca";
+                in_scadenza: "in_scadenza";
+                scaduta: "scaduta";
+            }>;
+            fonte: z.ZodString;
+            bloccaLaSpesa: z.ZodBoolean;
+            unita: z.ZodString;
+            valuta: z.ZodString;
+            prezzi: z.ZodArray<z.ZodObject<{
+                chiave: z.ZodString;
+                valore: z.ZodString;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: confirm or renew a price of the price list. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoTariffConfirmContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/listino";
+    readonly paramsSchema: z.ZodObject<{}, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        voce: z.ZodString;
+        fonte: z.ZodString;
+        da: z.ZodString;
+        il: z.ZodOptional<z.ZodString>;
+        prezzi: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            chiave: z.ZodString;
+            valore: z.ZodString;
+        }, z.core.$strict>>>;
+        cambioForte: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        inScadenza: z.ZodNumber;
+        scadute: z.ZodNumber;
+        errore: z.ZodNullable<z.ZodString>;
+        voci: z.ZodArray<z.ZodObject<{
+            voce: z.ZodString;
+            etichetta: z.ZodString;
+            passi: z.ZodArray<z.ZodString>;
+            controllatoIl: z.ZodString;
+            scadeIl: z.ZodString;
+            giorniRimasti: z.ZodNumber;
+            stato: z.ZodEnum<{
+                fresca: "fresca";
+                in_scadenza: "in_scadenza";
+                scaduta: "scaduta";
+            }>;
+            fonte: z.ZodString;
+            bloccaLaSpesa: z.ZodBoolean;
+            unita: z.ZodString;
+            valuta: z.ZodString;
+            prezzi: z.ZodArray<z.ZodObject<{
+                chiave: z.ZodString;
+                valore: z.ZodString;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
 /** cap-video -> engine: create a format. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
 export declare const officinaVideoFormatCreateContract: {
     readonly errorSchema: z.ZodObject<{
@@ -4256,6 +4754,10 @@ export declare const officinaVideoFormatCreateContract: {
     readonly requestSchema: z.ZodObject<{
         requestedBy: z.ZodString;
         name: z.ZodString;
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
+        }, z.core.$strict>>;
     }, z.core.$strict>;
     readonly responseSchema: z.ZodObject<{
         id: z.ZodString;
@@ -4284,6 +4786,10 @@ export declare const officinaVideoFormatCreateContract: {
             }, z.core.$strict>>;
             digest: z.ZodString;
             composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
         }, z.core.$strict>>;
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
@@ -4360,6 +4866,10 @@ export declare const officinaVideoFormatListContract: {
                 }, z.core.$strict>>;
                 digest: z.ZodString;
                 composedAt: z.ZodString;
+            }, z.core.$strict>>;
+            profile: z.ZodOptional<z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
             }, z.core.$strict>>;
             steps: z.ZodArray<z.ZodObject<{
                 step: z.ZodEnum<{
@@ -4438,6 +4948,10 @@ export declare const officinaVideoFormatGetContract: {
             }, z.core.$strict>>;
             digest: z.ZodString;
             composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
         }, z.core.$strict>>;
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
@@ -4519,6 +5033,10 @@ export declare const officinaVideoFormatBriefPutContract: {
             }, z.core.$strict>>;
             digest: z.ZodString;
             composedAt: z.ZodString;
+        }, z.core.$strict>>;
+        profile: z.ZodOptional<z.ZodObject<{
+            id: z.ZodString;
+            version: z.ZodNumber;
         }, z.core.$strict>>;
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
@@ -6505,6 +7023,36 @@ export declare const officinaVideoFormatWorkGetContract: {
                 exchanges: z.ZodNumber;
                 sharePct: z.ZodNumber;
             }, z.core.$strict>>;
+            speechPauses: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                minPauseS: z.ZodNumber;
+                silentCount: z.ZodNumber;
+                medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+                longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+                withRoomCount: z.ZodNumber;
+                medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+                beforeLaughCount: z.ZodNumber;
+                medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                moments: z.ZodArray<z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                    kind: z.ZodEnum<{
+                        muta: "muta";
+                        "con-la-sala": "con-la-sala";
+                    }>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>;
+            room: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                laughCount: z.ZodNumber;
+                laughSeconds: z.ZodNumber;
+                laughSharePct: z.ZodNumber;
+                medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                applauseCount: z.ZodNumber;
+                applauseSeconds: z.ZodNumber;
+                restartCount: z.ZodNumber;
+                medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+                restartsBeforeEnd: z.ZodNumber;
+            }, z.core.$strict>>>;
         }, z.core.$strict>>;
         identity: z.ZodObject<{
             agentId: z.ZodString;
@@ -6736,6 +7284,8 @@ export declare const officinaVideoFormatWorkGetContract: {
             }, z.core.$strict>>;
             meanPauseBeforeLineSeconds: z.ZodNull;
             musicSharePct: z.ZodNull;
+            speechPauses: z.ZodOptional<z.ZodNull>;
+            room: z.ZodOptional<z.ZodNull>;
         }, z.core.$strict>>;
         identity: z.ZodObject<{
             agentId: z.ZodString;
@@ -8033,6 +8583,7 @@ export declare const officinaVideoFormatReadingFailurePutContract: {
             rapporto_non_valido: "rapporto_non_valido";
         }>;
         detail: z.ZodString;
+        spentUsd: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     }, z.core.$strict>;
     readonly responseSchema: z.ZodObject<{
         formatId: z.ZodString;
@@ -8518,6 +9069,36 @@ export declare const officinaVideoFormatWorkUploadPutContract: {
                 exchanges: z.ZodNumber;
                 sharePct: z.ZodNumber;
             }, z.core.$strict>>;
+            speechPauses: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                minPauseS: z.ZodNumber;
+                silentCount: z.ZodNumber;
+                medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+                longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+                withRoomCount: z.ZodNumber;
+                medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+                beforeLaughCount: z.ZodNumber;
+                medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                moments: z.ZodArray<z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                    kind: z.ZodEnum<{
+                        muta: "muta";
+                        "con-la-sala": "con-la-sala";
+                    }>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>;
+            room: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                laughCount: z.ZodNumber;
+                laughSeconds: z.ZodNumber;
+                laughSharePct: z.ZodNumber;
+                medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+                applauseCount: z.ZodNumber;
+                applauseSeconds: z.ZodNumber;
+                restartCount: z.ZodNumber;
+                medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+                restartsBeforeEnd: z.ZodNumber;
+            }, z.core.$strict>>>;
         }, z.core.$strict>>;
         identity: z.ZodObject<{
             agentId: z.ZodString;
@@ -8749,6 +9330,8 @@ export declare const officinaVideoFormatWorkUploadPutContract: {
             }, z.core.$strict>>;
             meanPauseBeforeLineSeconds: z.ZodNull;
             musicSharePct: z.ZodNull;
+            speechPauses: z.ZodOptional<z.ZodNull>;
+            room: z.ZodOptional<z.ZodNull>;
         }, z.core.$strict>>;
         identity: z.ZodObject<{
             agentId: z.ZodString;

@@ -621,6 +621,46 @@ export declare const VideoFormatSpeakerPairSchema: z.ZodObject<{
     sharePct: z.ZodNumber;
 }, z.core.$strict>;
 export type VideoFormatSpeakerPair = z.infer<typeof VideoFormatSpeakerPairSchema>;
+export declare const VideoFormatSpeechPauseKindSchema: z.ZodEnum<{
+    muta: "muta";
+    "con-la-sala": "con-la-sala";
+}>;
+export type VideoFormatSpeechPauseKind = z.infer<typeof VideoFormatSpeechPauseKindSchema>;
+/** Pauses of a voice that goes on talking; a change of voice is not one of them. */
+export declare const VideoFormatSpeechPausesSchema: z.ZodObject<{
+    minPauseS: z.ZodNumber;
+    silentCount: z.ZodNumber;
+    medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+    longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+    withRoomCount: z.ZodNumber;
+    medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+    /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+    beforeLaughCount: z.ZodNumber;
+    medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+    moments: z.ZodArray<z.ZodObject<{
+        startS: z.ZodNumber;
+        endS: z.ZodNumber;
+        kind: z.ZodEnum<{
+            muta: "muta";
+            "con-la-sala": "con-la-sala";
+        }>;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+export type VideoFormatSpeechPauses = z.infer<typeof VideoFormatSpeechPausesSchema>;
+/** How the room answers; medianRestartSeconds counts from the start of the laugh. */
+export declare const VideoFormatRoomSchema: z.ZodObject<{
+    laughCount: z.ZodNumber;
+    laughSeconds: z.ZodNumber;
+    laughSharePct: z.ZodNumber;
+    medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+    longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+    applauseCount: z.ZodNumber;
+    applauseSeconds: z.ZodNumber;
+    restartCount: z.ZodNumber;
+    medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+    restartsBeforeEnd: z.ZodNumber;
+}, z.core.$strict>;
+export type VideoFormatRoom = z.infer<typeof VideoFormatRoomSchema>;
 /** Null means not measured, or "not there" for the cold open. */
 export declare const VideoFormatWorkMeasuresSchema: z.ZodObject<{
     measuredSeconds: z.ZodNumber;
@@ -651,6 +691,38 @@ export declare const VideoFormatWorkMeasuresSchema: z.ZodObject<{
         exchanges: z.ZodNumber;
         sharePct: z.ZodNumber;
     }, z.core.$strict>>;
+    /** Computed from the saved transcript when the work is read; absent or null: not computed, never zero. */
+    speechPauses: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        minPauseS: z.ZodNumber;
+        silentCount: z.ZodNumber;
+        medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+        longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+        withRoomCount: z.ZodNumber;
+        medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+        /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+        beforeLaughCount: z.ZodNumber;
+        medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+        moments: z.ZodArray<z.ZodObject<{
+            startS: z.ZodNumber;
+            endS: z.ZodNumber;
+            kind: z.ZodEnum<{
+                muta: "muta";
+                "con-la-sala": "con-la-sala";
+            }>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>>>;
+    room: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        laughCount: z.ZodNumber;
+        laughSeconds: z.ZodNumber;
+        laughSharePct: z.ZodNumber;
+        medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+        longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+        applauseCount: z.ZodNumber;
+        applauseSeconds: z.ZodNumber;
+        restartCount: z.ZodNumber;
+        medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+        restartsBeforeEnd: z.ZodNumber;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 export type VideoFormatWorkMeasures = z.infer<typeof VideoFormatWorkMeasuresSchema>;
 /** The measures that need the audio stay empty on a protected work. */
@@ -683,6 +755,8 @@ export declare const VideoFormatProtectedMeasuresSchema: z.ZodObject<{
     }, z.core.$strict>>;
     meanPauseBeforeLineSeconds: z.ZodNull;
     musicSharePct: z.ZodNull;
+    speechPauses: z.ZodOptional<z.ZodNull>;
+    room: z.ZodOptional<z.ZodNull>;
 }, z.core.$strict>;
 export type VideoFormatProtectedMeasures = z.infer<typeof VideoFormatProtectedMeasuresSchema>;
 export declare const VideoFormatPublicWorkSchema: z.ZodObject<{
@@ -1002,6 +1076,38 @@ export declare const VideoFormatPublicWorkSchema: z.ZodObject<{
             exchanges: z.ZodNumber;
             sharePct: z.ZodNumber;
         }, z.core.$strict>>;
+        /** Computed from the saved transcript when the work is read; absent or null: not computed, never zero. */
+        speechPauses: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            minPauseS: z.ZodNumber;
+            silentCount: z.ZodNumber;
+            medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+            longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+            withRoomCount: z.ZodNumber;
+            medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+            /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+            beforeLaughCount: z.ZodNumber;
+            medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            moments: z.ZodArray<z.ZodObject<{
+                startS: z.ZodNumber;
+                endS: z.ZodNumber;
+                kind: z.ZodEnum<{
+                    muta: "muta";
+                    "con-la-sala": "con-la-sala";
+                }>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>>;
+        room: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            laughCount: z.ZodNumber;
+            laughSeconds: z.ZodNumber;
+            laughSharePct: z.ZodNumber;
+            medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            applauseCount: z.ZodNumber;
+            applauseSeconds: z.ZodNumber;
+            restartCount: z.ZodNumber;
+            medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+            restartsBeforeEnd: z.ZodNumber;
+        }, z.core.$strict>>>;
     }, z.core.$strict>>;
     identity: z.ZodObject<{
         agentId: z.ZodString;
@@ -1235,6 +1341,8 @@ export declare const VideoFormatProtectedWorkSchema: z.ZodObject<{
         }, z.core.$strict>>;
         meanPauseBeforeLineSeconds: z.ZodNull;
         musicSharePct: z.ZodNull;
+        speechPauses: z.ZodOptional<z.ZodNull>;
+        room: z.ZodOptional<z.ZodNull>;
     }, z.core.$strict>>;
     identity: z.ZodObject<{
         agentId: z.ZodString;
@@ -1580,6 +1688,38 @@ export declare const VideoFormatWorkSchema: z.ZodDiscriminatedUnion<[z.ZodObject
             exchanges: z.ZodNumber;
             sharePct: z.ZodNumber;
         }, z.core.$strict>>;
+        /** Computed from the saved transcript when the work is read; absent or null: not computed, never zero. */
+        speechPauses: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            minPauseS: z.ZodNumber;
+            silentCount: z.ZodNumber;
+            medianSilentSeconds: z.ZodNullable<z.ZodNumber>;
+            longestSilentSeconds: z.ZodNullable<z.ZodNumber>;
+            withRoomCount: z.ZodNumber;
+            medianWithRoomSeconds: z.ZodNullable<z.ZodNumber>;
+            /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+            beforeLaughCount: z.ZodNumber;
+            medianBeforeLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            moments: z.ZodArray<z.ZodObject<{
+                startS: z.ZodNumber;
+                endS: z.ZodNumber;
+                kind: z.ZodEnum<{
+                    muta: "muta";
+                    "con-la-sala": "con-la-sala";
+                }>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>>>;
+        room: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            laughCount: z.ZodNumber;
+            laughSeconds: z.ZodNumber;
+            laughSharePct: z.ZodNumber;
+            medianLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            longestLaughSeconds: z.ZodNullable<z.ZodNumber>;
+            applauseCount: z.ZodNumber;
+            applauseSeconds: z.ZodNumber;
+            restartCount: z.ZodNumber;
+            medianRestartSeconds: z.ZodNullable<z.ZodNumber>;
+            restartsBeforeEnd: z.ZodNumber;
+        }, z.core.$strict>>>;
     }, z.core.$strict>>;
     identity: z.ZodObject<{
         agentId: z.ZodString;
@@ -1811,6 +1951,8 @@ export declare const VideoFormatWorkSchema: z.ZodDiscriminatedUnion<[z.ZodObject
         }, z.core.$strict>>;
         meanPauseBeforeLineSeconds: z.ZodNull;
         musicSharePct: z.ZodNull;
+        speechPauses: z.ZodOptional<z.ZodNull>;
+        room: z.ZodOptional<z.ZodNull>;
     }, z.core.$strict>>;
     identity: z.ZodObject<{
         agentId: z.ZodString;

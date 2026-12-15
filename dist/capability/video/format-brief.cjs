@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VideoFormatRefusalSchema = exports.VideoFormatListSchema = exports.VideoFormatSchema = exports.VideoFormatCountsSchema = exports.VideoFormatMandateSchema = exports.VideoFormatMandateTemplateSchema = exports.VideoFormatMandateSectionSchema = exports.VideoFormatBriefSchema = exports.VideoFormatBriefDocumentSchema = exports.VideoFormatCreateRequestSchema = exports.VideoFormatStepStateSchema = exports.VideoFormatStepSchema = exports.VideoFormatDigestSchema = exports.VideoFormatScopeQuerySchema = exports.VideoFormatIdSchema = exports.VIDEO_FORMAT_MANDATE_SECTION_MAX_CHARS = exports.VIDEO_FORMAT_MANDATE_MAX_SECTIONS = exports.VIDEO_FORMAT_BRIEF_MAX_CHARS = exports.VIDEO_FORMAT_MAX_FORMATS = void 0;
+exports.VideoFormatRefusalSchema = exports.VideoFormatListSchema = exports.VideoFormatSchema = exports.VideoFormatCountsSchema = exports.VideoFormatMandateSchema = exports.VideoFormatMandateTemplateSchema = exports.VideoFormatMandateSectionSchema = exports.VideoFormatBriefSchema = exports.VideoFormatBriefDocumentSchema = exports.VideoFormatCreateRequestSchema = exports.VideoAnalysisProfileRefSchema = exports.VideoFormatStepStateSchema = exports.VideoFormatStepSchema = exports.VideoFormatDigestSchema = exports.VideoFormatScopeQuerySchema = exports.VideoFormatIdSchema = exports.VIDEO_FORMAT_MANDATE_SECTION_MAX_CHARS = exports.VIDEO_FORMAT_MANDATE_MAX_SECTIONS = exports.VIDEO_FORMAT_BRIEF_MAX_CHARS = exports.VIDEO_FORMAT_MAX_FORMATS = void 0;
 const zod_1 = require("zod");
 const capability_call_identity_js_1 = require("../capability-call-identity.cjs");
 const engine_js_1 = require("./engine.cjs");
@@ -23,10 +23,19 @@ exports.VideoFormatStepStateSchema = zod_1.z.strictObject({
     step: exports.VideoFormatStepSchema,
     status: lungo_js_1.VideoLongStepStatusSchema,
 });
+/**
+ * Which analysis model a format or a measured video follows: it turns on a part of the one set of analyses
+ * (analisi.ts). The models are data of the engine: a published version never changes.
+ */
+exports.VideoAnalysisProfileRefSchema = zod_1.z.strictObject({
+    id: zod_1.z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+    version: zod_1.z.number().int().min(1),
+});
 /** A format is created before its first brief is written. */
 exports.VideoFormatCreateRequestSchema = zod_1.z.strictObject({
     requestedBy: zod_1.z.string().min(1).max(256),
     name: zod_1.z.string().min(1).max(120),
+    profile: exports.VideoAnalysisProfileRefSchema.optional(),
 });
 /** Null names the first brief; the engine rejects stale revisions as revisione_cambiata. */
 exports.VideoFormatBriefDocumentSchema = zod_1.z.strictObject({
@@ -71,6 +80,8 @@ exports.VideoFormatSchema = zod_1.z.strictObject({
     name: zod_1.z.string().min(1).max(120),
     brief: exports.VideoFormatBriefSchema.nullable(),
     mandate: exports.VideoFormatMandateSchema.nullable(),
+    /** Absent: every analysis, as for the formats made before the models. */
+    profile: exports.VideoAnalysisProfileRefSchema.optional(),
     steps: zod_1.z.array(exports.VideoFormatStepStateSchema).min(5).max(5),
     counts: exports.VideoFormatCountsSchema,
     spentUsd: zod_1.z.number().min(0).finite(),

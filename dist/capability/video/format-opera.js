@@ -121,6 +121,37 @@ export const VideoFormatSpeakerPairSchema = z.strictObject({
     exchanges: CountSchema,
     sharePct: PercentSchema,
 });
+export const VideoFormatSpeechPauseKindSchema = z.enum(['muta', 'con-la-sala']);
+/** Pauses of a voice that goes on talking; a change of voice is not one of them. */
+export const VideoFormatSpeechPausesSchema = z.strictObject({
+    minPauseS: z.number().positive().finite(),
+    silentCount: CountSchema,
+    medianSilentSeconds: AmountSchema.nullable(),
+    longestSilentSeconds: AmountSchema.nullable(),
+    withRoomCount: CountSchema,
+    medianWithRoomSeconds: AmountSchema.nullable(),
+    /** Laughs that follow a silence closely, and how long that silence is: the pause before the joke. */
+    beforeLaughCount: CountSchema,
+    medianBeforeLaughSeconds: AmountSchema.nullable(),
+    moments: z.array(z.strictObject({
+        startS: VideoFormatSecondSchema,
+        endS: VideoFormatSecondSchema,
+        kind: VideoFormatSpeechPauseKindSchema,
+    })).max(VIDEO_FORMAT_TRACK_MAX_EVENTS),
+});
+/** How the room answers; medianRestartSeconds counts from the start of the laugh. */
+export const VideoFormatRoomSchema = z.strictObject({
+    laughCount: CountSchema,
+    laughSeconds: AmountSchema,
+    laughSharePct: PercentSchema,
+    medianLaughSeconds: AmountSchema.nullable(),
+    longestLaughSeconds: AmountSchema.nullable(),
+    applauseCount: CountSchema,
+    applauseSeconds: AmountSchema,
+    restartCount: CountSchema,
+    medianRestartSeconds: AmountSchema.nullable(),
+    restartsBeforeEnd: CountSchema,
+});
 /** Null means not measured, or "not there" for the cold open. */
 export const VideoFormatWorkMeasuresSchema = z.strictObject({
     measuredSeconds: AmountSchema,
@@ -136,11 +167,16 @@ export const VideoFormatWorkMeasuresSchema = z.strictObject({
     musicSharePct: PercentSchema.nullable(),
     speakers: z.array(VideoFormatSpeakerSchema).max(VIDEO_FORMAT_MAX_SPEAKERS),
     pairs: z.array(VideoFormatSpeakerPairSchema).max(VIDEO_FORMAT_MAX_SPEAKER_PAIRS),
+    /** Computed from the saved transcript when the work is read; absent or null: not computed, never zero. */
+    speechPauses: VideoFormatSpeechPausesSchema.nullable().optional(),
+    room: VideoFormatRoomSchema.nullable().optional(),
 });
 /** The measures that need the audio stay empty on a protected work. */
 export const VideoFormatProtectedMeasuresSchema = VideoFormatWorkMeasuresSchema.extend({
     meanPauseBeforeLineSeconds: z.null(),
     musicSharePct: z.null(),
+    speechPauses: z.null().optional(),
+    room: z.null().optional(),
 });
 const workBase = {
     identity: CapabilityAgentScopeSchema,

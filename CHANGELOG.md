@@ -2,6 +2,32 @@
 
 ## Non rilasciato
 
+## v1.342.0 — Officina video: misura di qualsiasi video, modelli di analisi, pause e sala, rinnovo di un prezzo; additivo
+
+- `src/capability/video/format-brief.ts`: `VideoAnalysisProfileRefSchema` e `profile` facoltativo per scegliere il modello di analisi.
+- `src/capability/video/format-opera.ts`: `speechPauses` e `room` facoltativi per le pause e la sala di chi parla.
+- `src/capability/video/analisi.ts`: schemi e tipi `VideoAnalysis*` per il catalogo delle analisi e la scelta del modello.
+- `src/capability/video/format-video.ts`: schemi e tipi `VideoMeasuredVideo*` per misurare qualsiasi video, da un link o da un file, anche senza un format.
+- `src/capability/video/listino.ts`: schemi e tipi `VideoTariff*`, incluso `VideoTariffConfirmRequestSchema`, per consultare il listino e confermare o rinnovare un prezzo.
+- `src/http/endpoints/officina-video.ts`: sette strade interne con identità intera nella query: `GET /api/format/analisi`, `PUT /api/format/:formatId/profilo`, `POST /api/format/video`, `GET /api/format/video`, `GET /api/format/video/:formatId`, `GET /api/format/listino` e `POST /api/format/listino`.
+- `src/capability/portable-contracts.ts`: i sette trasporti corrispondenti `videoEngineAnalysisCatalogGet`, `videoEngineAnalysisProfilePut`, `videoEngineMeasuredVideoCreate`, `videoEngineMeasuredVideoList`, `videoEngineMeasuredVideoGet`, `videoEngineTariffList` e `videoEngineTariffConfirm`.
+- `src/capability/video/format-letture-giro.ts` (7975, lotto 29): `spentUsd` facoltativo in `VideoFormatReadingFailureDocumentSchema`, quanto ha speso una lettura prima di fallire; valore non negativo e finito, `null` se il servizio non lo comunica, assente se non è partita alcuna lettura.
+- Nessuno schema di oggi si stringe: i contratti sono additivi.
+- Consumer: motore dell'Officina e cap-video; ordine di rilascio: **prima cap-video, poi il motore**, perché lo studio di oggi rifiuta i campi che non conosce.
+- `dist/` rigenerata con `pnpm build`, anche catalogo portabile e modulo Python in `dist/python`.
+
+Versione scelta confrontando `package.json` di 722 riferimenti Git su 722, locali, remoti tracciati e tag: 1.341.0 è l'ultima versione presa; 1.342.0 è la minore successiva libera. Un solo scatto per tutto il lotto e per la 7975 (lotto 29).
+
+<!-- SUMMARY (7934)
+Version: 1.342.0; base commit: 206ba413d8e87c228a30210e9dc74ff4662d1872.
+Release commit: to be created by the runner; the worker did not commit.
+Build: pnpm build through qrun passed (exit 0); no new logic or mutations.
+Acceptance, parity, check:pack and lane typecheck: left to the gate, not run by the worker.
+SHA-256 dist/python/x9_forge_contracts_capabilities.py: 68a87c9afeff2b5b3906308e57ca0138b362c54d7fe3547ae7175dce7aba1c88.
+Choice: summary kept in the authorized CHANGELOG; 12/12 unrelated generated declarations restored to HEAD.
+Next: 7935 must use version 1.342.0 and the release commit assigned by the runner; release cap-video before the engine.
+-->
+
 ## v1.341.0 — modulo Python: impronta del catalogo una volta per catalogo; nessun contratto cambia
 
 - Il modulo Python controlla l'impronta del catalogo una volta per catalogo: al caricamento e se il catalogo è sostituito. Parole chiave e regole sconosciute si rifiutano ancora a ogni convalida.

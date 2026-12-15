@@ -288,6 +288,8 @@ export declare const VideoFormatReadingFailureDocumentSchema: z.ZodObject<{
         rapporto_non_valido: "rapporto_non_valido";
     }>;
     detail: z.ZodString;
+    /** What the reader spent before failing; null when the service does not say, absent when nothing was started. */
+    spentUsd: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
 }, z.core.$strict>;
 export type VideoFormatReadingFailureDocument = z.infer<typeof VideoFormatReadingFailureDocumentSchema>;
 /** The engine finds and checks the readings block itself. */

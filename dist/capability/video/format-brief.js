@@ -20,10 +20,19 @@ export const VideoFormatStepStateSchema = z.strictObject({
     step: VideoFormatStepSchema,
     status: VideoLongStepStatusSchema,
 });
+/**
+ * Which analysis model a format or a measured video follows: it turns on a part of the one set of analyses
+ * (analisi.ts). The models are data of the engine: a published version never changes.
+ */
+export const VideoAnalysisProfileRefSchema = z.strictObject({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+    version: z.number().int().min(1),
+});
 /** A format is created before its first brief is written. */
 export const VideoFormatCreateRequestSchema = z.strictObject({
     requestedBy: z.string().min(1).max(256),
     name: z.string().min(1).max(120),
+    profile: VideoAnalysisProfileRefSchema.optional(),
 });
 /** Null names the first brief; the engine rejects stale revisions as revisione_cambiata. */
 export const VideoFormatBriefDocumentSchema = z.strictObject({
@@ -68,6 +77,8 @@ export const VideoFormatSchema = z.strictObject({
     name: z.string().min(1).max(120),
     brief: VideoFormatBriefSchema.nullable(),
     mandate: VideoFormatMandateSchema.nullable(),
+    /** Absent: every analysis, as for the formats made before the models. */
+    profile: VideoAnalysisProfileRefSchema.optional(),
     steps: z.array(VideoFormatStepStateSchema).min(5).max(5),
     counts: VideoFormatCountsSchema,
     spentUsd: z.number().min(0).finite(),
