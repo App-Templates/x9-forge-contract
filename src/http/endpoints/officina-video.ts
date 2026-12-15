@@ -1,7 +1,8 @@
 import { VideoFormatBibleSchema, VideoFormatSaidRuleRequestSchema, VideoFormatRuleDecisionRequestSchema, VideoFormatRuleIdSchema } from '../../capability/video/format-regole.js';
 import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoFormatWorksComparisonSchema } from '../../capability/video/format-letture.js';
+import { VideoFormatReadingMandatesSchema, VideoFormatReadingQuoteRequestSchema, VideoFormatReadingQuoteSchema, VideoFormatReadingStartRequestSchema, VideoFormatReadingRunSchema, VideoFormatReadingLaunchDocumentSchema, VideoFormatReadingFailureDocumentSchema, VideoFormatReadingDeliveryDocumentSchema } from '../../capability/video/format-letture-giro.js';
 import { VideoFormatManualResearchStartRequestSchema, VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema, VideoFormatWorkIdSchema } from '../../capability/video/format-ricerche.js';
-import { VideoFormatWorkListSchema, VideoFormatWorkSchema, VideoFormatMeasureQuoteRequestSchema, VideoFormatMeasureQuoteSchema, VideoFormatMeasureStartRequestSchema, VideoFormatMeasureRunSchema, VideoFormatImageNameSchema, VIDEO_FORMAT_IMAGE_MEDIA_TYPES, VideoFormatListenQuerySchema, VIDEO_FORMAT_LISTEN_MEDIA_TYPES, VideoFormatProtectedPackageDocumentSchema, VideoFormatProtectedPackageSchema, VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES, VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES } from '../../capability/video/format-opera.js';
+import { VideoFormatWorkListSchema, VideoFormatWorkSchema, VideoFormatMeasureQuoteRequestSchema, VideoFormatMeasureQuoteSchema, VideoFormatMeasureStartRequestSchema, VideoFormatMeasureRunSchema, VideoFormatImageNameSchema, VIDEO_FORMAT_IMAGE_MEDIA_TYPES, VideoFormatListenQuerySchema, VIDEO_FORMAT_LISTEN_MEDIA_TYPES, VideoFormatProtectedPackageDocumentSchema, VideoFormatProtectedPackageSchema, VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES, VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES, VIDEO_FORMAT_UPLOAD_MEDIA_TYPES, VIDEO_FORMAT_UPLOAD_MAX_BYTES, VideoFormatWorkUploadQuerySchema, VideoFormatPackageFromCaptureRequestSchema, VideoFormatPackageFromCaptureResultSchema } from '../../capability/video/format-opera.js';
 import { VideoFormatScopeQuerySchema, VideoFormatIdSchema, VideoFormatCreateRequestSchema, VideoFormatSchema, VideoFormatListSchema, VideoFormatBriefDocumentSchema } from '../../capability/video/format-brief.js';
 import { z } from 'zod';
 import { VideoLongFramesDocumentSchema, VideoLongFramesSchema, VideoLongFramesApproveRequestSchema } from '../../capability/video/lungo-fotogrammi.js';
@@ -1130,6 +1131,123 @@ export const officinaVideoFormatWorksComparisonGetContract = {
   querySchema: VideoFormatScopeQuerySchema,
   responseSchema: VideoFormatWorksComparisonSchema,
   responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: the mandates of the readings of a measured work (same for both readers). Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingMandatesGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId/opere/:workId/letture/mandati',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatReadingMandatesSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format reading round Quote. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingQuoteContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/opere/:workId/letture/preventivo',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatReadingQuoteRequestSchema,
+  responseSchema: VideoFormatReadingQuoteSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format reading round Start. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingStartContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/opere/:workId/letture/giro',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatReadingStartRequestSchema,
+  responseSchema: VideoFormatReadingRunSchema,
+  responseStatus: 202,
+} as const;
+
+/** cap-video -> engine: format reading round Get. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingRunGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId/opere/:workId/letture/giro',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatReadingRunSchema,
+  responseStatus: 200,
+} as const;
+
+/** The part of a reading round as a path segment: text, like every path parameter; the engine and the studio convert it. */
+const VideoFormatReadingPartParamSchema = z.string().regex(/^[1-8]$/);
+
+/** cap-video -> engine: record the launch of one box (reader and part) of a reading round. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingLaunchPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/opere/:workId/letture/giro/:reader/:part/lancio',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema, reader: VideoFormatResearcherSchema, part: VideoFormatReadingPartParamSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatReadingLaunchDocumentSchema,
+  responseSchema: VideoFormatReadingRunSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: record the failure of one box (reader and part) of a reading round. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingFailurePutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/opere/:workId/letture/giro/:reader/:part/fallimento',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema, reader: VideoFormatResearcherSchema, part: VideoFormatReadingPartParamSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatReadingFailureDocumentSchema,
+  responseSchema: VideoFormatReadingRunSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: deliver the answer of one box (reader and part) of a reading round; the engine finds and checks the readings block. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatReadingDeliveryPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/opere/:workId/letture/giro/:reader/:part/consegna',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema, reader: VideoFormatResearcherSchema, part: VideoFormatReadingPartParamSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatReadingDeliveryDocumentSchema,
+  responseSchema: VideoFormatReadingRunSchema,
+  responseStatus: 200,
+} as const;
+
+/**
+ * cap-video -> engine: upload the video file of our own episode (binary body; the title and the identity are in the query).
+ * The engine accepts `nostra-puntata`; any other work is refused with opera_non_ammessa unless the engine allows an uploaded public work.
+ * Internal, INTERNAL_SECRET_HEADER.
+ */
+export const officinaVideoFormatWorkUploadPutContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'PUT',
+  path: '/api/format/:formatId/opere/:workId/file',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: VideoFormatWorkUploadQuerySchema,
+  bodyMediaTypes: VIDEO_FORMAT_UPLOAD_MEDIA_TYPES,
+  maxBodyBytes: VIDEO_FORMAT_UPLOAD_MAX_BYTES,
+  responseSchema: VideoFormatWorkSchema,
+  responseStatus: 201,
+} as const;
+
+/**
+ * browser -> cap-video only: the studio builds the manifest from the session and sends it with PackagePut; the engine has no such route.
+ * Subtitles and frame facts in, the package and the names under which the browser uploads each frame out. No identity in the query: the studio takes it from the session.
+ */
+export const officinaVideoFormatPackageFromCaptureContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/opere/:workId/pacchetto/da-cattura',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, workId: VideoFormatWorkIdSchema }).strict(),
+  querySchema: z.object({}).strict(),
+  requestSchema: VideoFormatPackageFromCaptureRequestSchema,
+  responseSchema: VideoFormatPackageFromCaptureResultSchema,
+  responseStatus: 201,
 } as const;
 
 /** cap-video -> engine: format BibleGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */

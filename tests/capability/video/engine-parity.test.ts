@@ -380,6 +380,47 @@ const worksComparison: V.VideoFormatWorksComparison = {
       { workId: 'nostra-puntata', value: 140, missing: null, inBand: false },
     ] }], composedAt: '2026-12-14T10:10:00Z',
 };
+// SUMMARY 7873: removing videoEngineFormatReadingMandates (or any entry added below) from
+// the corpus must fail 'covers every'; restore it afterwards. Gate-owned mutation.
+const readingMandates: V.VideoFormatReadingMandates = {
+  formatId: ID, workId: 'opera-1', workRevision: 2, composedAt: '2026-12-15T09:00:00Z',
+  parts: [
+    { index: 1, fromS: 0, toS: 600, mandate: 'Read the first ten minutes.', mandateDigest: sha('a'), shortened: false },
+    { index: 2, fromS: 600, toS: 1200, mandate: 'Read the last ten minutes.', mandateDigest: sha('b'), shortened: true },
+  ],
+};
+const readingQuote: V.VideoFormatReadingQuote = {
+  id: ID, workId: 'opera-1', workRevision: 2, parts: 2,
+  readers: { astra: { estimatedUsd: 0.8, capUsd: 2 }, fable: { estimatedUsd: null, capUsd: 2 } },
+  estimatedUsd: null, capUsd: 4, tariffDate: '2026-12-14', tariffFresh: true, expiresAt: '2026-12-15T12:00:00Z',
+};
+const readingStart: V.VideoFormatReadingStartRequest = {
+  quoteId: ID, workRevision: 2, approvedUsd: 4, approvedBy: 'editor-3',
+};
+const readingBox: V.VideoFormatReadingBox = {
+  reader: 'astra', part: 1, state: 'consegnata', researchId: 'ric-1', model: 'gpt-6-astra', failure: null,
+  readingsGiven: 12, readingsDropped: 1, spentUsd: 0.7,
+  launchedAt: '2026-12-15T10:00:00Z', finishedAt: '2026-12-15T10:05:00Z',
+};
+const readingRun: V.VideoFormatReadingRun = {
+  formatId: ID, workId: 'opera-1', workRevision: 2,
+  approval: { quoteId: ID, approvedUsd: 4, approvedBy: 'editor-3', approvedAt: '2026-12-15T10:00:00Z' },
+  boxes: [
+    readingBox,
+    { ...readingBox, reader: 'fable', state: 'fallita', researchId: null, model: null,
+      failure: { reason: 'tempo_scaduto', detail: 'No answer in time.', failedAt: '2026-12-15T10:06:00Z' },
+      readingsGiven: null, readingsDropped: null, spentUsd: null, finishedAt: null },
+  ],
+  status: 'una-sola', attempts: 1, startedAt: '2026-12-15T10:00:00Z', finishedAt: null,
+};
+const givenReadingsDocument: V.VideoFormatGivenReadingsDocument = {
+  readings: [{
+    kind: 'blocco', label: 'Cold open', text: 'Nico loses the key.', span: { startS: 0, endS: 30 },
+    block: 'apertura-a-freddo', hook: 'apertura', speakerId: null, role: null,
+    evidence: { track: 'fotogrammi', span: { startS: 0, endS: 30 } },
+  }],
+};
+const workUploadQuery = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1', title: 'Our pilot' };
 
 const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; minimum?: number; accepted?: readonly string[] }> = {
   videoEngineProject: {
@@ -1665,6 +1706,95 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'missing ourWorkId': { ...worksComparison, ourWorkId: undefined },
     },
   },
+  videoEngineFormatReadingMandates: {
+    schema: V.VideoFormatReadingMandatesSchema, minimum: 1, accepted: ['two parts'],
+    cases: {
+      'two parts': readingMandates,
+      'no parts': { ...readingMandates, parts: [] },
+      'nine parts': { ...readingMandates, parts: Array.from({ length: 9 }, (_, i) => ({ ...readingMandates.parts[0], index: (i % 8) + 1 })) },
+      'part zero': { ...readingMandates, parts: [{ ...readingMandates.parts[0], index: 0 }] },
+      'missing mandateDigest': { ...readingMandates, parts: [{ ...readingMandates.parts[0], mandateDigest: undefined }] },
+    },
+  },
+  videoEngineFormatReadingQuoteRequest: {
+    schema: V.VideoFormatReadingQuoteRequestSchema, minimum: 1, accepted: ['revision', 'with Astra tariff'],
+    cases: {
+      revision: { workRevision: 2 },
+      'with Astra tariff': { workRevision: 2, astraTariff: { tariffDate: '2026-12-14', confirmed: false, minimumUsd: 0.4 } },
+      'zero revision': { workRevision: 0 },
+      'extra field': { workRevision: 2, extra: true },
+    },
+  },
+  videoEngineFormatReadingQuote: {
+    schema: V.VideoFormatReadingQuoteSchema, minimum: 1, accepted: ['one reader unpriced'],
+    cases: {
+      'one reader unpriced': readingQuote,
+      'zero cap': { ...readingQuote, capUsd: 0 },
+      'missing reader': { ...readingQuote, readers: { astra: readingQuote.readers.astra } },
+      'nine parts': { ...readingQuote, parts: 9 },
+    },
+  },
+  videoEngineFormatReadingStartRequest: {
+    schema: V.VideoFormatReadingStartRequestSchema, minimum: 1, accepted: ['approved start'],
+    cases: {
+      'approved start': readingStart,
+      'missing approvedBy': { ...readingStart, approvedBy: undefined },
+      'zero approval': { ...readingStart, approvedUsd: 0 },
+    },
+  },
+  videoEngineFormatReadingRun: {
+    schema: V.VideoFormatReadingRunSchema, minimum: 1, accepted: ['one reader failed'],
+    cases: {
+      'one reader failed': readingRun,
+      'one box only': { ...readingRun, boxes: [readingBox] },
+      'unknown box state': { ...readingRun, boxes: [{ ...readingBox, state: 'persa' }, readingRun.boxes[1]] },
+      'unknown run status': { ...readingRun, status: 'finita' },
+      'missing approval': { ...readingRun, approval: undefined },
+    },
+  },
+  videoEngineFormatReadingLaunchDocument: {
+    schema: V.VideoFormatReadingLaunchDocumentSchema, minimum: 1, accepted: ['launch'],
+    cases: {
+      launch: { researchId: 'ric-1', model: 'gpt-6-astra' },
+      'missing model': { researchId: 'ric-1' },
+      'empty researchId': { researchId: '', model: 'gpt-6-astra' },
+    },
+  },
+  videoEngineFormatReadingFailureDocument: {
+    schema: V.VideoFormatReadingFailureDocumentSchema, minimum: 1, accepted: ['timeout'],
+    cases: {
+      timeout: { reason: 'tempo_scaduto', detail: 'No answer in time.' },
+      'unknown reason': { reason: 'boh', detail: 'No answer in time.' },
+      'empty detail': { reason: 'tempo_scaduto', detail: '' },
+    },
+  },
+  videoEngineFormatReadingDeliveryDocument: {
+    schema: V.VideoFormatReadingDeliveryDocumentSchema, minimum: 1, accepted: ['delivery', 'delivery without cost'],
+    cases: {
+      delivery: { markdown: '# Readings', model: 'gpt-6-astra', spentUsd: 0.7 },
+      'delivery without cost': { markdown: '# Readings', model: 'claude-regia', spentUsd: null },
+      'empty markdown': { markdown: '', model: 'gpt-6-astra', spentUsd: 0.7 },
+      'negative cost': { markdown: '# Readings', model: 'gpt-6-astra', spentUsd: -1 },
+    },
+  },
+  videoEngineFormatGivenReadingsDocument: {
+    schema: V.VideoFormatGivenReadingsDocumentSchema, minimum: 1, accepted: ['one block', 'no readings'],
+    cases: {
+      'one block': givenReadingsDocument,
+      'no readings': { readings: [] },
+      'with outcome': { readings: [{ ...givenReadingsDocument.readings[0], outcome: 'confermata' }] },
+      'missing span': { readings: [{ ...givenReadingsDocument.readings[0], span: undefined }] },
+    },
+  },
+  videoEngineFormatWorkUploadQuery: {
+    schema: V.VideoFormatWorkUploadQuerySchema, minimum: 1, accepted: ['identity and title'],
+    cases: {
+      'identity and title': workUploadQuery,
+      'missing title': { ...workUploadQuery, title: undefined },
+      'missing tenantId': { ...workUploadQuery, tenantId: undefined },
+      'extra field': { ...workUploadQuery, extra: 1 },
+    },
+  },
   // SUMMARY 7801: removing videoEngineFormatBible from this corpus must fail
   // 'covers every videoEngine catalog entry'; restore afterwards. Gate-owned
   // mutation, not executed by this worker; acceptance and types stay with the gate.
@@ -1862,5 +1992,36 @@ describe('model production route wiring', () => {
     expect(officinaVideoModelRegiaApplyContract.requestSchema).toBe(VideoModelRegiaDocumentSchema);
     expect(officinaVideoModelFrameContract.requestSchema).toBe(VideoModelFrameRequestSchema);
     expect(officinaVideoModelFrameApproveContract.requestSchema).toBe(VideoModelFrameApproveRequestSchema);
+  });
+});
+
+// SUMMARY 7873: removing videoEngineFormatReadingDeliveryPut from the portable catalog
+// must fail the first case; restore afterwards. Gate-owned mutation.
+describe('reading round and upload transports in the portable catalog', () => {
+  const eight = [
+    'videoEngineFormatReadingMandatesGet', 'videoEngineFormatReadingQuote', 'videoEngineFormatReadingStart',
+    'videoEngineFormatReadingRunGet', 'videoEngineFormatReadingLaunchPut', 'videoEngineFormatReadingFailurePut',
+    'videoEngineFormatReadingDeliveryPut', 'videoEngineFormatWorkUploadPut',
+  ];
+
+  it('publishes the eight engine transports', () => {
+    const { transports } = getPortableCapabilityContracts();
+    for (const name of eight) expect(transports[name], name).toBeDefined();
+  });
+
+  it('does not publish the studio-only package from capture', () => {
+    const { contracts, transports } = getPortableCapabilityContracts();
+    expect(Object.keys(transports).filter(name => /PackageFromCapture/i.test(name))).toEqual([]);
+    expect(Object.keys(contracts).filter(name => /PackageFromCapture/i.test(name))).toEqual([]);
+    expect(Object.values(transports).map(t => t.path).filter(path => path.endsWith('/da-cattura'))).toEqual([]);
+  });
+
+  it('carries the upload limits and the identity-and-title query', () => {
+    const upload = getPortableCapabilityContracts().transports.videoEngineFormatWorkUploadPut;
+    expect(upload).toMatchObject({
+      method: 'PUT', path: '/api/format/:formatId/opere/:workId/file', queryContract: 'videoEngineFormatWorkUploadQuery',
+      responseContract: 'videoEngineFormatWork', bodyMediaTypes: ['video/mp4'], maxBodyBytes: V.VIDEO_FOOTAGE_MAX_BYTES,
+    });
+    expect(upload).not.toHaveProperty('requestContract');
   });
 });
