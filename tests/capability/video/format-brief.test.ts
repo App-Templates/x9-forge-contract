@@ -12,6 +12,7 @@ import {
   VideoFormatDigestSchema,
   VideoFormatStepSchema,
   VideoFormatStepStateSchema,
+  VideoAnalysisProfileRefSchema,
   VideoFormatCreateRequestSchema,
   VideoFormatBriefDocumentSchema,
   VideoFormatBriefSchema,
@@ -82,7 +83,27 @@ const format: VideoFormat = {
 // SUMMARY: mutation probes belong to the acceptance gate and have not been run here.
 // Removing mandate.nullable() must fail "accepts a format before the brief".
 // Changing steps.min(5) to min(4) must fail "rejects 4 steps".
+// SUMMARY 7930: acceptance, types and mutations are delegated to the gate, not run here.
+// M3: remove profile from creation; the chosen analysis model case must fail, then restore it.
 describe('video format brief and mandate', () => {
+  it('keeps the shape of the mandate template for the chosen analysis model, and never requires it', () => {
+    const profile = { id: 'stand-up', version: 1 };
+    for (const [value, expected] of [
+      [profile, true],
+      [{ id: 'Stand up', version: 1 }, false],
+      [{ id: 'stand-up', version: 0 }, false],
+      [{ id: 'stand-up' }, false],
+    ] as const) {
+      expect(VideoAnalysisProfileRefSchema.safeParse(value).success).toBe(expected);
+      expect(VideoFormatMandateTemplateSchema.safeParse(value).success).toBe(expected);
+    }
+    expect(VideoFormatCreateRequestSchema.parse(creation)).toEqual(creation);
+    expect(VideoFormatCreateRequestSchema.parse({ ...creation, profile })).toEqual({ ...creation, profile });
+    expect(VideoFormatCreateRequestSchema.safeParse({ ...creation, profile: 'stand-up' }).success).toBe(false);
+    expect(VideoFormatSchema.parse(beforeBrief)).toEqual(beforeBrief);
+    expect(VideoFormatSchema.parse({ ...format, profile })).toEqual({ ...format, profile });
+  });
+
   it('accepts a format before the brief', () => {
     expect(VideoFormatSchema.parse(beforeBrief)).toEqual(beforeBrief);
   });

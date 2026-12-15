@@ -28,6 +28,12 @@ import {
   VideoFormatWorkPreparationSchema,
   VideoFormatWorkRefusalSchema,
   VideoFormatWorkSchema,
+  VideoFormatSpeechPauseKindSchema,
+  VideoFormatSpeechPausesSchema,
+  VideoFormatRoomSchema,
+  type VideoFormatSpeechPauseKind,
+  type VideoFormatSpeechPauses,
+  type VideoFormatRoom,
   type VideoFormatMeasuredTrack,
   type VideoFormatProtectedWork,
   type VideoFormatPublicWork,
@@ -100,7 +106,10 @@ const protectedWork: VideoFormatProtectedWork = {
     spettro: { status: 'assente-opera-protetta' },
     musica: { status: 'assente-opera-protetta' },
   },
-  measures: { ...publicWork.measures!, meanPauseBeforeLineSeconds: null, musicSharePct: null },
+  measures: {
+    ...publicWork.measures!, meanPauseBeforeLineSeconds: null, musicSharePct: null,
+    speechPauses: null, room: null,
+  },
 };
 
 const ourEpisode: VideoFormatPublicWork = {
@@ -188,6 +197,44 @@ describe('stato dello scarico', () => {
 //   rosso «forma d'onda misurata»;
 // - tolto .max(VIDEO_FORMAT_WORK_MAX_SECONDS) da DurationSchema: rosso «durata 10801».
 describe('opera misurata', () => {
+  // SUMMARY 7930: acceptance, types and mutations are delegated to the gate, not run here.
+  // M1: remove the protected speechPauses override; this case must fail, then restore it.
+  // M2: require speechPauses on public measures; existing works must fail, then restore it.
+  it('carries speech pauses and the room only on a public work, and never requires them', () => {
+    const kind: VideoFormatSpeechPauseKind = 'muta';
+    const speechPauses: VideoFormatSpeechPauses = {
+      minPauseS: 0.3, silentCount: 2, medianSilentSeconds: 0.7, longestSilentSeconds: 1,
+      withRoomCount: 1, medianWithRoomSeconds: 2, beforeLaughCount: 1,
+      medianBeforeLaughSeconds: 0.5,
+      moments: [{ startS: 1, endS: 2, kind }, { startS: 3, endS: 5, kind: 'con-la-sala' }],
+    };
+    const room: VideoFormatRoom = {
+      laughCount: 2, laughSeconds: 4, laughSharePct: 10, medianLaughSeconds: 2,
+      longestLaughSeconds: 3, applauseCount: 1, applauseSeconds: 2, restartCount: 2,
+      medianRestartSeconds: 1.5, restartsBeforeEnd: 1,
+    };
+    expect(VideoFormatSpeechPauseKindSchema.options).toEqual(['muta', 'con-la-sala']);
+    expect(VideoFormatSpeechPausesSchema.parse(speechPauses)).toEqual(speechPauses);
+    expect(VideoFormatRoomSchema.parse(room)).toEqual(room);
+    const measured = { ...publicWork, measures: { ...publicWork.measures!, speechPauses, room } };
+    expect(VideoFormatWorkSchema.parse(measured)).toEqual(measured);
+    expect(accepts(publicWork)).toBe(true);
+    for (const work of [publicWork, protectedWork]) {
+      const empty = { ...work, measures: { ...work.measures!, speechPauses: null, room: null } };
+      expect(VideoFormatWorkSchema.parse(empty)).toEqual(empty);
+    }
+    // Keep an old protected work with neither new field valid as well.
+    const { speechPauses: _pauses, room: _room, ...oldMeasures } = protectedWork.measures!;
+    expect(accepts({ ...protectedWork, measures: oldMeasures })).toBe(true);
+    expect(accepts(change(protectedWork, ['measures', 'speechPauses'], speechPauses))).toBe(false);
+    expect(accepts(change(protectedWork, ['measures', 'room'], room))).toBe(false);
+    expect(accepts(change(measured, ['measures', 'speechPauses', 'moments'],
+      Array.from({ length: 5001 }, () => speechPauses.moments[0])))).toBe(false);
+    expect(accepts(change(measured, ['measures', 'speechPauses', 'moments', 0, 'kind'], 'imbarazzo'))).toBe(false);
+    expect(accepts(change(measured, ['measures', 'room', 'laughSharePct'], 101))).toBe(false);
+    expect(accepts(change(measured, ['measures', 'room', 'emotion'], 'happy'))).toBe(false);
+  });
+
   it('accetta opera pubblica, opera protetta, nostra puntata ed elenco', () => {
     for (const work of [publicWork, protectedWork, ourEpisode]) {
       expect(VideoFormatWorkSchema.parse(work)).toEqual(work);
