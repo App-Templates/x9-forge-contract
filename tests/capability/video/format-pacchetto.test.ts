@@ -9,6 +9,12 @@ import {
   VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES,
   VIDEO_FORMAT_PACKAGE_MAX_CUES,
   VIDEO_FORMAT_PACKAGE_MAX_FRAMES,
+  VIDEO_FORMAT_CAPTURE_PROCEDURE,
+  VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS,
+  VideoFormatCaptureRefusalSchema,
+  VideoFormatPackageFromCaptureRequestSchema,
+  VideoFormatPackageFromCaptureResultSchema,
+  VideoFormatPackageProcedureSchema,
   VideoFormatPackageRefusalSchema,
   VideoFormatProtectedPackageDocumentSchema,
   VideoFormatProtectedPackageSchema,
@@ -98,6 +104,52 @@ describe('protected work package', () => {
       'format_sconosciuto', 'opera_sconosciuta', 'opera_non_protetta', 'pacchetto_doppio',
       'pacchetto_incompleto', 'fotogramma_sconosciuto', 'fotogramma_diverso', 'fotogramma_nero',
       'motore_non_disponibile',
+    ]);
+  });
+});
+
+describe('package built from a capture', () => {
+  const capFrame = (n: number) => ({
+    fileName: `scena-${n}.jpg`, bytes: 1000, sha256: 'a'.repeat(64),
+    mediaType: 'image/jpeg' as const, widthPx: 640, heightPx: 360,
+  });
+  const request = {
+    service: 'Netflix', title: 'Boris', durationSeconds: 1380, language: 'it',
+    subtitles: { fileName: 'boris.vtt', text: 'WEBVTT\n\n00:01.000 --> 00:02.000\nCiao' },
+    frames: [capFrame(1), capFrame(2), capFrame(3)],
+    frameTimes: { from: 'nome' as const },
+  };
+  const ok = (v: unknown) => VideoFormatPackageFromCaptureRequestSchema.safeParse(v).success;
+
+  it('accepts a vtt with three frames, times from the name or by interval', () => {
+    expect(ok(request)).toBe(true);
+    expect(ok({ ...request, frameTimes: { from: 'intervallo', everyS: 2, startS: 0 } })).toBe(true);
+  });
+
+  it('rejects bad subtitles, extra keys, too many frames, bad interval, huge text', () => {
+    expect(ok({ ...request, subtitles: { ...request.subtitles, fileName: 'boris.txt' } })).toBe(false);
+    expect(ok({ ...request, capturedBy: 'stefano' })).toBe(false);
+    expect(ok({ ...request, frames: Array.from({ length: 601 }, (_, i) => capFrame(i)) })).toBe(false);
+    expect(ok({ ...request, frameTimes: { from: 'intervallo', everyS: 0, startS: 0 } })).toBe(false);
+    expect(ok({
+      ...request,
+      subtitles: { ...request.subtitles, text: 'a'.repeat(VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS + 1) },
+    })).toBe(false);
+  });
+
+  it('accepts the result with the names given by the studio', () => {
+    const result = {
+      package: saved,
+      frameNames: [{ fileName: 'scena-1.jpg', name: 'scena-0001.jpg' }],
+    };
+    expect(VideoFormatPackageFromCaptureResultSchema.safeParse(result).success).toBe(true);
+  });
+
+  it('has the written procedure accepted and the refusals listed', () => {
+    expect(VideoFormatPackageProcedureSchema.safeParse(VIDEO_FORMAT_CAPTURE_PROCEDURE).success).toBe(true);
+    expect(VideoFormatCaptureRefusalSchema.options).toEqual([
+      'sottotitoli_non_leggibili', 'sottotitoli_vuoti', 'tempo_del_fotogramma_mancante',
+      'fotogrammi_fuori_durata', 'fotogrammi_stesso_secondo', 'durata_troppo_corta',
     ]);
   });
 });

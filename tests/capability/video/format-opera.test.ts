@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  VIDEO_FOOTAGE_MAX_BYTES,
+  VIDEO_FORMAT_OUR_WORK_ID,
+  VIDEO_FORMAT_UPLOAD_MAX_BYTES,
+  VIDEO_FORMAT_UPLOAD_MEDIA_TYPES,
+  VideoFormatPublicSourceSchema,
+  VideoFormatWorkUploadQuerySchema,
+  VideoFormatWorkUploadRefusalSchema,
   VIDEO_FORMAT_IMAGE_MEDIA_TYPES,
   VIDEO_FORMAT_MAX_MEASURED_WORKS,
   VIDEO_FORMAT_MAX_SPEAKERS,
@@ -274,6 +281,38 @@ describe('opera misurata', () => {
     expect(VideoFormatWorkRefusalSchema.options).toEqual([
       'format_sconosciuto', 'opera_sconosciuta', 'opera_non_scelta', 'misura_mancante',
       'immagine_sconosciuta', 'motore_non_disponibile',
+    ]);
+  });
+});
+
+describe('our episode and the uploaded public work', () => {
+  const source = { method: 'file-caricato', origin: 'sito', url: null, takenAt: at, takenBy: 'stefano' };
+  const scope = { tenantId: 'tenant-1', ownerId: 'owner-1', agentId: 'agent-1' };
+
+  it('accepts the uploaded-file source and the sources of today, not other methods', () => {
+    expect(VideoFormatPublicSourceSchema.safeParse(source).success).toBe(true);
+    for (const method of ['scarico-pubblico', 'nostro-montato']) {
+      expect(VideoFormatPublicSourceSchema.safeParse({ ...source, method }).success).toBe(true);
+    }
+    expect(VideoFormatPublicSourceSchema.safeParse({ ...source, method: 'caricato' }).success).toBe(false);
+  });
+
+  it('requires a title in the upload query and rejects extra keys', () => {
+    expect(VideoFormatWorkUploadQuerySchema.safeParse({ ...scope, title: 'La carbonara' }).success).toBe(true);
+    expect(VideoFormatWorkUploadQuerySchema.safeParse(scope).success).toBe(false);
+    expect(VideoFormatWorkUploadQuerySchema.safeParse({ ...scope, title: 'x', extra: 1 }).success).toBe(false);
+  });
+
+  it('carries the one slot, the mp4 type and the footage ceiling', () => {
+    expect(VIDEO_FORMAT_OUR_WORK_ID).toBe('nostra-puntata');
+    expect([...VIDEO_FORMAT_UPLOAD_MEDIA_TYPES]).toEqual(['video/mp4']);
+    expect(VIDEO_FORMAT_UPLOAD_MAX_BYTES).toBe(VIDEO_FOOTAGE_MAX_BYTES);
+  });
+
+  it('lists the upload refusals one by one', () => {
+    expect(VideoFormatWorkUploadRefusalSchema.options).toEqual([
+      'format_sconosciuto', 'scelta_mancante', 'opera_non_ammessa', 'opera_gia_caricata',
+      'video_non_valido', 'video_troppo_lungo', 'niente_audio', 'motore_non_disponibile',
     ]);
   });
 });
