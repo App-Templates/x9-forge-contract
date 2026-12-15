@@ -40,10 +40,10 @@ export declare const VideoLongProductionSettingsSchema: z.ZodObject<{
 export type VideoLongProductionSettings = z.infer<typeof VideoLongProductionSettingsSchema>;
 /** Declaration order is the chapter production chain. */
 export declare const VideoLongRunStageSchema: z.ZodEnum<{
-    fotogrammi: "fotogrammi";
-    clip: "clip";
     voce: "voce";
+    fotogrammi: "fotogrammi";
     montaggio: "montaggio";
+    clip: "clip";
 }>;
 export type VideoLongRunStage = z.infer<typeof VideoLongRunStageSchema>;
 export declare const VideoLongRunStatusSchema: z.ZodEnum<{
@@ -58,10 +58,10 @@ export type VideoLongRunStatus = z.infer<typeof VideoLongRunStatusSchema>;
 export declare const VideoLongRunQuoteRequestSchema: z.ZodObject<{
     chapterIndex: z.ZodNumber;
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
 }, z.core.$strict>;
 export type VideoLongRunQuoteRequest = z.infer<typeof VideoLongRunQuoteRequestSchema>;
@@ -72,10 +72,10 @@ export declare const VideoLongRunQuoteSchema: z.ZodObject<{
     id: z.ZodString;
     chapterIndex: z.ZodNumber;
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
     units: z.ZodNumber;
     unit: z.ZodEnum<{
@@ -96,10 +96,10 @@ export type VideoLongRunQuote = z.infer<typeof VideoLongRunQuoteSchema>;
 export declare const VideoLongRunRequestSchema: z.ZodObject<{
     chapterIndex: z.ZodNumber;
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
     quoteId: z.ZodString;
     framesRevision: z.ZodNumber;
@@ -123,10 +123,10 @@ export type VideoLongRunRefusal = z.infer<typeof VideoLongRunRefusalSchema>;
 /** The engine checks stage order, frame-only approvals and done == total on completion. */
 export declare const VideoLongRunStageStateSchema: z.ZodObject<{
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
     status: z.ZodEnum<{
         "da-fare": "da-fare";
@@ -195,10 +195,10 @@ export declare const VideoLongChapterRunSchema: z.ZodObject<{
     batches: z.ZodNumber;
     stages: z.ZodArray<z.ZodObject<{
         stage: z.ZodEnum<{
-            fotogrammi: "fotogrammi";
-            clip: "clip";
             voce: "voce";
+            fotogrammi: "fotogrammi";
             montaggio: "montaggio";
+            clip: "clip";
         }>;
         status: z.ZodEnum<{
             "da-fare": "da-fare";
@@ -273,10 +273,10 @@ export declare const VideoLongProductionSchema: z.ZodObject<{
         batches: z.ZodNumber;
         stages: z.ZodArray<z.ZodObject<{
             stage: z.ZodEnum<{
-                fotogrammi: "fotogrammi";
-                clip: "clip";
                 voce: "voce";
+                fotogrammi: "fotogrammi";
                 montaggio: "montaggio";
+                clip: "clip";
             }>;
             status: z.ZodEnum<{
                 "da-fare": "da-fare";

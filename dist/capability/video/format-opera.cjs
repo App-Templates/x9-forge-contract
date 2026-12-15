@@ -1,11 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkPreparationSchema = exports.VideoFormatWorkDownloadFailureSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
-exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = void 0;
+exports.VIDEO_FORMAT_UPLOAD_MAX_BYTES = exports.VIDEO_FORMAT_UPLOAD_MEDIA_TYPES = exports.VIDEO_FORMAT_OUR_WORK_ID = exports.VideoFormatPackageRefusalSchema = exports.VideoFormatProtectedPackageSchema = exports.VideoFormatProtectedPackageDocumentSchema = exports.VideoFormatPackageProvenanceSchema = exports.VideoFormatPackageProcedureSchema = exports.VideoFormatPackageFrameSchema = exports.VideoFormatSubtitleCueSchema = exports.VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES = exports.VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES = exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES = exports.VIDEO_FORMAT_PACKAGE_MAX_CUES = exports.VideoFormatWorkRefusalSchema = exports.VideoFormatWorkListSchema = exports.VideoFormatWorkPreparationSchema = exports.VideoFormatWorkDownloadFailureSchema = exports.VideoFormatWorkSummarySchema = exports.VideoFormatWorkSchema = exports.VideoFormatProtectedWorkSchema = exports.VideoFormatPublicWorkSchema = exports.VideoFormatProtectedMeasuresSchema = exports.VideoFormatWorkMeasuresSchema = exports.VideoFormatSpeakerPairSchema = exports.VideoFormatSpeakerSchema = exports.VideoFormatProtectedTracksSchema = exports.VideoFormatPublicTracksSchema = exports.VideoFormatAbsentTrackSchema = exports.VideoFormatMeasuredTrackSchema = exports.VideoFormatTrackImageSchema = exports.VideoFormatTrackEventSchema = exports.VideoFormatImageNameSchema = exports.VideoFormatSpeakerIdSchema = exports.VideoFormatEventKindSchema = exports.VideoFormatTrackSourceSchema = exports.VideoFormatTrackKindSchema = exports.VideoFormatProtectedSourceSchema = exports.VideoFormatPublicSourceSchema = exports.VideoFormatToolSchema = exports.VideoFormatMeasureStatusSchema = exports.VideoFormatWorkKindSchema = exports.VideoFormatSpanSchema = exports.VideoFormatSecondSchema = exports.VIDEO_FORMAT_IMAGE_MEDIA_TYPES = exports.VIDEO_FORMAT_MAX_MEASURED_WORKS = exports.VIDEO_FORMAT_MAX_SPEAKER_PAIRS = exports.VIDEO_FORMAT_MAX_SPEAKERS = exports.VIDEO_FORMAT_TRACK_MAX_EVENTS = exports.VIDEO_FORMAT_WORK_MAX_SECONDS = void 0;
+exports.VideoFormatMeasureSetupRefusalSchema = exports.VideoFormatMeasureRefusalSchema = exports.VideoFormatListenQuerySchema = exports.VideoFormatMeasureRunSchema = exports.VideoFormatMeasurePartStatusSchema = exports.VideoFormatMeasureStartRequestSchema = exports.VideoFormatMeasureQuoteSchema = exports.VideoFormatMeasureQuoteRequestSchema = exports.VideoFormatMeasurePartQuoteSchema = exports.VideoFormatMeasurePartSchema = exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = exports.VIDEO_FORMAT_CAPTURE_PROCEDURE = exports.VideoFormatCaptureRefusalSchema = exports.VideoFormatPackageFromCaptureResultSchema = exports.VideoFormatPackageFromCaptureRequestSchema = exports.VideoFormatCaptureFrameTimesSchema = exports.VideoFormatCaptureFrameSchema = exports.VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = exports.VideoFormatWorkUploadRefusalSchema = exports.VideoFormatWorkUploadQuerySchema = void 0;
 const zod_1 = require("zod");
 const capability_call_identity_js_1 = require("../capability-call-identity.cjs");
 const engine_js_1 = require("./engine.cjs");
 const format_brief_js_1 = require("./format-brief.cjs");
+const footage_js_1 = require("./footage.cjs");
 const format_ricerche_js_1 = require("./format-ricerche.cjs");
 const modella_js_1 = require("./modella.cjs");
 /** A whole work up to three hours; the engine measures it in pieces. */
@@ -28,6 +29,7 @@ const AmountSchema = zod_1.z.number().min(0).finite();
 const CountSchema = zod_1.z.number().int().min(0);
 const PercentSchema = zod_1.z.number().min(0).max(100);
 const DurationSchema = zod_1.z.number().positive().max(exports.VIDEO_FORMAT_WORK_MAX_SECONDS);
+const SubtitleLanguageSchema = zod_1.z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/);
 exports.VideoFormatSecondSchema = zod_1.z.number().min(0).max(exports.VIDEO_FORMAT_WORK_MAX_SECONDS);
 /** The engine checks endS >= startS. */
 exports.VideoFormatSpanSchema = zod_1.z.strictObject({
@@ -42,7 +44,8 @@ exports.VideoFormatToolSchema = zod_1.z.strictObject({
     version: zod_1.z.number().int().min(1),
 });
 exports.VideoFormatPublicSourceSchema = zod_1.z.strictObject({
-    method: zod_1.z.enum(['scarico-pubblico', 'nostro-montato']),
+    // 'file-caricato': a public work uploaded by a person when its page cannot be downloaded.
+    method: zod_1.z.enum(['scarico-pubblico', 'nostro-montato', 'file-caricato']),
     origin: OriginSchema,
     url: zod_1.z.url().max(2000).nullable(),
     takenAt: TimestampSchema,
@@ -256,7 +259,7 @@ exports.VideoFormatProtectedPackageDocumentSchema = zod_1.z.strictObject({
     durationSeconds: DurationSchema,
     provenance: exports.VideoFormatPackageProvenanceSchema,
     subtitles: zod_1.z.strictObject({
-        language: zod_1.z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
+        language: SubtitleLanguageSchema,
         cues: zod_1.z.array(exports.VideoFormatSubtitleCueSchema).min(1).max(exports.VIDEO_FORMAT_PACKAGE_MAX_CUES),
     }),
     frames: zod_1.z.array(exports.VideoFormatPackageFrameSchema).min(1).max(exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
@@ -275,6 +278,63 @@ exports.VideoFormatPackageRefusalSchema = zod_1.z.enum([
     'pacchetto_incompleto', 'fotogramma_sconosciuto', 'fotogramma_diverso', 'fotogramma_nero',
     'motore_non_disponibile',
 ]);
+/** The one slot of our own episode in a format; measured with the same tool as the works. */
+exports.VIDEO_FORMAT_OUR_WORK_ID = 'nostra-puntata';
+exports.VIDEO_FORMAT_UPLOAD_MEDIA_TYPES = ['video/mp4'];
+/** Same ceiling as the footage upload, already carried by cap-video. */
+exports.VIDEO_FORMAT_UPLOAD_MAX_BYTES = footage_js_1.VIDEO_FOOTAGE_MAX_BYTES;
+exports.VideoFormatWorkUploadQuerySchema = format_brief_js_1.VideoFormatScopeQuerySchema.extend({
+    title: TitleSchema,
+}).strict();
+exports.VideoFormatWorkUploadRefusalSchema = zod_1.z.enum([
+    'format_sconosciuto', 'scelta_mancante', 'opera_non_ammessa', 'opera_gia_caricata',
+    'video_non_valido', 'video_troppo_lungo', 'niente_audio', 'motore_non_disponibile',
+]);
+/** Leaves room for the frame list inside a 1 MiB body. */
+exports.VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = 900_000;
+exports.VideoFormatCaptureFrameSchema = zod_1.z.strictObject({
+    fileName: zod_1.z.string().min(1).max(200),
+    bytes: exports.VideoFormatPackageFrameSchema.shape.bytes,
+    sha256: exports.VideoFormatPackageFrameSchema.shape.sha256,
+    mediaType: exports.VideoFormatPackageFrameSchema.shape.mediaType,
+    widthPx: exports.VideoFormatPackageFrameSchema.shape.widthPx,
+    heightPx: exports.VideoFormatPackageFrameSchema.shape.heightPx,
+});
+/** Where each frame's second comes from: written in the file name, or one every N seconds in name order. */
+exports.VideoFormatCaptureFrameTimesSchema = zod_1.z.discriminatedUnion('from', [
+    zod_1.z.strictObject({ from: zod_1.z.literal('nome') }),
+    zod_1.z.strictObject({
+        from: zod_1.z.literal('intervallo'),
+        everyS: zod_1.z.number().min(0.5).max(60),
+        startS: exports.VideoFormatSecondSchema,
+    }),
+]);
+exports.VideoFormatPackageFromCaptureRequestSchema = zod_1.z.strictObject({
+    service: zod_1.z.string().min(1).max(80),
+    title: TitleSchema,
+    durationSeconds: DurationSchema,
+    language: SubtitleLanguageSchema,
+    subtitles: zod_1.z.strictObject({
+        fileName: zod_1.z.string().regex(/\.(vtt|srt)$/i).max(200),
+        text: zod_1.z.string().min(1).max(exports.VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS),
+    }),
+    frames: zod_1.z.array(exports.VideoFormatCaptureFrameSchema).min(1).max(exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
+    frameTimes: exports.VideoFormatCaptureFrameTimesSchema,
+});
+/** The browser uploads each file under the name the studio gave it. */
+exports.VideoFormatPackageFromCaptureResultSchema = zod_1.z.strictObject({
+    package: exports.VideoFormatProtectedPackageSchema,
+    frameNames: zod_1.z.array(zod_1.z.strictObject({
+        fileName: zod_1.z.string().min(1).max(200),
+        name: exports.VideoFormatImageNameSchema,
+    })).max(exports.VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
+});
+exports.VideoFormatCaptureRefusalSchema = zod_1.z.enum([
+    'sottotitoli_non_leggibili', 'sottotitoli_vuoti', 'tempo_del_fotogramma_mancante',
+    'fotogrammi_fuori_durata', 'fotogrammi_stesso_secondo', 'durata_troppo_corta',
+]);
+/** The written procedure the studio page shows; the studio stamps it on the package. */
+exports.VIDEO_FORMAT_CAPTURE_PROCEDURE = { id: 'ov-ril-8881', version: 1 };
 /** The only kind of audio served when listening to a point of a public work. */
 exports.VIDEO_FORMAT_LISTEN_MEDIA_TYPES = ['audio/mpeg'];
 /** Picture and sound are measured by the engine; speech by the paid transcription service. */
@@ -283,6 +343,8 @@ exports.VideoFormatMeasurePartSchema = zod_1.z.enum(['immagine', 'audio', 'parla
 exports.VideoFormatMeasurePartQuoteSchema = zod_1.z.strictObject({
     estimatedUsd: AmountSchema.nullable(),
     paid: zod_1.z.boolean(),
+    /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+    alreadyPaid: zod_1.z.boolean().optional(),
 });
 exports.VideoFormatMeasureQuoteRequestSchema = zod_1.z.strictObject({
     selectionRevision: engine_js_1.VideoEngineRevisionSchema,
@@ -342,4 +404,6 @@ exports.VideoFormatMeasureRefusalSchema = zod_1.z.enum([
     'tariffa_scaduta', 'misura_gia_avviata', 'chiave_mancante', 'niente_audio',
     'motore_non_disponibile',
 ]);
+/** The engine is missing a non-secret setting of the measure; a separate enum so that consumers that map every measure refusal keep compiling. */
+exports.VideoFormatMeasureSetupRefusalSchema = zod_1.z.enum(['tetto_mancante']);
 //# sourceMappingURL=format-opera.js.map

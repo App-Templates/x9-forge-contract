@@ -166,9 +166,9 @@ export declare const VideoLongResearchStartToolResponseSchema: z.ZodDiscriminate
         motore_non_disponibile: "motore_non_disponibile";
         impronta_diversa: "impronta_diversa";
         ricerca_gia_avviata: "ricerca_gia_avviata";
+        richiesta_non_valida: "richiesta_non_valida";
         bozza_non_approvata: "bozza_non_approvata";
         progetto_sconosciuto: "progetto_sconosciuto";
-        richiesta_non_valida: "richiesta_non_valida";
         lab_non_collegato: "lab_non_collegato";
     }>;
     message: z.ZodString;

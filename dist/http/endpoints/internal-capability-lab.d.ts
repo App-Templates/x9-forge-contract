@@ -92,9 +92,9 @@ export declare const labPageDetailContract: {
             sourceIds: z.ZodArray<z.ZodString>;
             status: z.ZodEnum<{
                 confermata: "confermata";
+                scartata: "scartata";
                 aperta: "aperta";
                 contraddetta: "contraddetta";
-                scartata: "scartata";
             }>;
             origin: z.ZodEnum<{
                 web: "web";

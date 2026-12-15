@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { CapabilityAgentScopeSchema } from "../capability-call-identity.js";
 import { VideoEngineIdSchema, VideoEngineRevisionSchema } from "./engine.js";
-import { VideoFormatDigestSchema, VideoFormatIdSchema } from "./format-brief.js";
+import { VideoFormatDigestSchema, VideoFormatIdSchema, VideoFormatScopeQuerySchema } from "./format-brief.js";
+import { VIDEO_FOOTAGE_MAX_BYTES } from "./footage.js";
 import { VIDEO_FORMAT_MAX_SELECTED_WORKS, VideoFormatResearchApprovalSchema, VideoFormatWorkAccessSchema, VideoFormatWorkIdSchema, } from "./format-ricerche.js";
 import { VIDEO_MODEL_REF_MEDIA_TYPES } from "./modella.js";
 /** A whole work up to three hours; the engine measures it in pieces. */
@@ -24,6 +25,7 @@ const AmountSchema = z.number().min(0).finite();
 const CountSchema = z.number().int().min(0);
 const PercentSchema = z.number().min(0).max(100);
 const DurationSchema = z.number().positive().max(VIDEO_FORMAT_WORK_MAX_SECONDS);
+const SubtitleLanguageSchema = z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/);
 export const VideoFormatSecondSchema = z.number().min(0).max(VIDEO_FORMAT_WORK_MAX_SECONDS);
 /** The engine checks endS >= startS. */
 export const VideoFormatSpanSchema = z.strictObject({
@@ -38,7 +40,8 @@ export const VideoFormatToolSchema = z.strictObject({
     version: z.number().int().min(1),
 });
 export const VideoFormatPublicSourceSchema = z.strictObject({
-    method: z.enum(['scarico-pubblico', 'nostro-montato']),
+    // 'file-caricato': a public work uploaded by a person when its page cannot be downloaded.
+    method: z.enum(['scarico-pubblico', 'nostro-montato', 'file-caricato']),
     origin: OriginSchema,
     url: z.url().max(2000).nullable(),
     takenAt: TimestampSchema,
@@ -252,7 +255,7 @@ export const VideoFormatProtectedPackageDocumentSchema = z.strictObject({
     durationSeconds: DurationSchema,
     provenance: VideoFormatPackageProvenanceSchema,
     subtitles: z.strictObject({
-        language: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
+        language: SubtitleLanguageSchema,
         cues: z.array(VideoFormatSubtitleCueSchema).min(1).max(VIDEO_FORMAT_PACKAGE_MAX_CUES),
     }),
     frames: z.array(VideoFormatPackageFrameSchema).min(1).max(VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
@@ -271,6 +274,63 @@ export const VideoFormatPackageRefusalSchema = z.enum([
     'pacchetto_incompleto', 'fotogramma_sconosciuto', 'fotogramma_diverso', 'fotogramma_nero',
     'motore_non_disponibile',
 ]);
+/** The one slot of our own episode in a format; measured with the same tool as the works. */
+export const VIDEO_FORMAT_OUR_WORK_ID = 'nostra-puntata';
+export const VIDEO_FORMAT_UPLOAD_MEDIA_TYPES = ['video/mp4'];
+/** Same ceiling as the footage upload, already carried by cap-video. */
+export const VIDEO_FORMAT_UPLOAD_MAX_BYTES = VIDEO_FOOTAGE_MAX_BYTES;
+export const VideoFormatWorkUploadQuerySchema = VideoFormatScopeQuerySchema.extend({
+    title: TitleSchema,
+}).strict();
+export const VideoFormatWorkUploadRefusalSchema = z.enum([
+    'format_sconosciuto', 'scelta_mancante', 'opera_non_ammessa', 'opera_gia_caricata',
+    'video_non_valido', 'video_troppo_lungo', 'niente_audio', 'motore_non_disponibile',
+]);
+/** Leaves room for the frame list inside a 1 MiB body. */
+export const VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = 900_000;
+export const VideoFormatCaptureFrameSchema = z.strictObject({
+    fileName: z.string().min(1).max(200),
+    bytes: VideoFormatPackageFrameSchema.shape.bytes,
+    sha256: VideoFormatPackageFrameSchema.shape.sha256,
+    mediaType: VideoFormatPackageFrameSchema.shape.mediaType,
+    widthPx: VideoFormatPackageFrameSchema.shape.widthPx,
+    heightPx: VideoFormatPackageFrameSchema.shape.heightPx,
+});
+/** Where each frame's second comes from: written in the file name, or one every N seconds in name order. */
+export const VideoFormatCaptureFrameTimesSchema = z.discriminatedUnion('from', [
+    z.strictObject({ from: z.literal('nome') }),
+    z.strictObject({
+        from: z.literal('intervallo'),
+        everyS: z.number().min(0.5).max(60),
+        startS: VideoFormatSecondSchema,
+    }),
+]);
+export const VideoFormatPackageFromCaptureRequestSchema = z.strictObject({
+    service: z.string().min(1).max(80),
+    title: TitleSchema,
+    durationSeconds: DurationSchema,
+    language: SubtitleLanguageSchema,
+    subtitles: z.strictObject({
+        fileName: z.string().regex(/\.(vtt|srt)$/i).max(200),
+        text: z.string().min(1).max(VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS),
+    }),
+    frames: z.array(VideoFormatCaptureFrameSchema).min(1).max(VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
+    frameTimes: VideoFormatCaptureFrameTimesSchema,
+});
+/** The browser uploads each file under the name the studio gave it. */
+export const VideoFormatPackageFromCaptureResultSchema = z.strictObject({
+    package: VideoFormatProtectedPackageSchema,
+    frameNames: z.array(z.strictObject({
+        fileName: z.string().min(1).max(200),
+        name: VideoFormatImageNameSchema,
+    })).max(VIDEO_FORMAT_PACKAGE_MAX_FRAMES),
+});
+export const VideoFormatCaptureRefusalSchema = z.enum([
+    'sottotitoli_non_leggibili', 'sottotitoli_vuoti', 'tempo_del_fotogramma_mancante',
+    'fotogrammi_fuori_durata', 'fotogrammi_stesso_secondo', 'durata_troppo_corta',
+]);
+/** The written procedure the studio page shows; the studio stamps it on the package. */
+export const VIDEO_FORMAT_CAPTURE_PROCEDURE = { id: 'ov-ril-8881', version: 1 };
 /** The only kind of audio served when listening to a point of a public work. */
 export const VIDEO_FORMAT_LISTEN_MEDIA_TYPES = ['audio/mpeg'];
 /** Picture and sound are measured by the engine; speech by the paid transcription service. */
@@ -279,6 +339,8 @@ export const VideoFormatMeasurePartSchema = z.enum(['immagine', 'audio', 'parlat
 export const VideoFormatMeasurePartQuoteSchema = z.strictObject({
     estimatedUsd: AmountSchema.nullable(),
     paid: z.boolean(),
+    /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+    alreadyPaid: z.boolean().optional(),
 });
 export const VideoFormatMeasureQuoteRequestSchema = z.strictObject({
     selectionRevision: VideoEngineRevisionSchema,
@@ -338,4 +400,6 @@ export const VideoFormatMeasureRefusalSchema = z.enum([
     'tariffa_scaduta', 'misura_gia_avviata', 'chiave_mancante', 'niente_audio',
     'motore_non_disponibile',
 ]);
+/** The engine is missing a non-secret setting of the measure; a separate enum so that consumers that map every measure refusal keep compiling. */
+export const VideoFormatMeasureSetupRefusalSchema = z.enum(['tetto_mancante']);
 //# sourceMappingURL=format-opera.js.map

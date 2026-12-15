@@ -7,11 +7,30 @@ export const VideoEngineErrorSchema = z.object({
     operation_state: z.enum(['rejected', 'pending', 'uncertain']).nullish(),
     code: z.string().min(1).max(64).nullish(),
 }).strict();
+export const VideoEngineTariffStateSchema = z.enum(['fresca', 'in_scadenza', 'scaduta']);
+export const VideoEngineTariffSchema = z.object({
+    voce: z.string().min(1),
+    etichetta: z.string().min(1),
+    passi: z.array(z.string().min(1)).max(20),
+    controllatoIl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    scadeIl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    giorniRimasti: z.number().int(),
+    stato: VideoEngineTariffStateSchema,
+    fonte: z.string().url().startsWith('https://'),
+    bloccaLaSpesa: z.boolean(),
+}).strict();
+export const VideoEngineTariffListSchema = z.object({
+    voci: z.array(VideoEngineTariffSchema).max(200),
+    inScadenza: z.number().int().nonnegative(),
+    scadute: z.number().int().nonnegative(),
+    errore: z.string().min(1).max(64).nullable(),
+}).strict();
 export const VideoEngineHealthSchema = z.object({
     ok: z.boolean(),
     ffmpeg: z.boolean(),
     ffprobe: z.boolean(),
     paid_enabled: z.boolean().optional(),
+    listino: VideoEngineTariffListSchema.optional(),
 }).passthrough();
 export const VideoProviderSchema = z.enum(['demo', 'minimax', 'fal', 'byteplus']);
 export const VideoEngineSettingsSchema = z.object({

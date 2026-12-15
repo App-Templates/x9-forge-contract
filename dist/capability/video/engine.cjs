@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VideoEngineProjectSchema = exports.VideoEngineStoryStateSchema = exports.VideoEngineStoryStatusSchema = exports.VideoEngineSubtitlesPathSchema = exports.VideoEngineMediaPathSchema = exports.VideoEngineRouteRunRequestSchema = exports.VideoEngineRouteApproveRequestSchema = exports.VideoEngineRoutePlanRequestSchema = exports.VideoEngineRouteApproveStageSchema = exports.VideoEngineRouteRunStageSchema = exports.VideoEngineIdSchema = exports.VideoEngineRunRequestSchema = exports.VideoEngineApproveRequestSchema = exports.VideoEnginePlanRequestSchema = exports.VideoEngineRevisionSchema = exports.VideoEngineApproveStageSchema = exports.VideoEngineRunStageSchema = exports.VideoProjectGetRequestSchema = exports.VideoEngineJobResponseSchema = exports.VideoEngineJobSchema = exports.VideoEngineSettingsSchema = exports.VideoProviderSchema = exports.VideoEngineHealthSchema = exports.VideoEngineErrorSchema = void 0;
+exports.VideoEngineProjectSchema = exports.VideoEngineStoryStateSchema = exports.VideoEngineStoryStatusSchema = exports.VideoEngineSubtitlesPathSchema = exports.VideoEngineMediaPathSchema = exports.VideoEngineRouteRunRequestSchema = exports.VideoEngineRouteApproveRequestSchema = exports.VideoEngineRoutePlanRequestSchema = exports.VideoEngineRouteApproveStageSchema = exports.VideoEngineRouteRunStageSchema = exports.VideoEngineIdSchema = exports.VideoEngineRunRequestSchema = exports.VideoEngineApproveRequestSchema = exports.VideoEnginePlanRequestSchema = exports.VideoEngineRevisionSchema = exports.VideoEngineApproveStageSchema = exports.VideoEngineRunStageSchema = exports.VideoProjectGetRequestSchema = exports.VideoEngineJobResponseSchema = exports.VideoEngineJobSchema = exports.VideoEngineSettingsSchema = exports.VideoProviderSchema = exports.VideoEngineHealthSchema = exports.VideoEngineTariffListSchema = exports.VideoEngineTariffSchema = exports.VideoEngineTariffStateSchema = exports.VideoEngineErrorSchema = void 0;
 const zod_1 = require("zod");
 const capability_call_context_js_1 = require("../capability-call-context.cjs");
 const brief_js_1 = require("./brief.cjs");
@@ -10,11 +10,30 @@ exports.VideoEngineErrorSchema = zod_1.z.object({
     operation_state: zod_1.z.enum(['rejected', 'pending', 'uncertain']).nullish(),
     code: zod_1.z.string().min(1).max(64).nullish(),
 }).strict();
+exports.VideoEngineTariffStateSchema = zod_1.z.enum(['fresca', 'in_scadenza', 'scaduta']);
+exports.VideoEngineTariffSchema = zod_1.z.object({
+    voce: zod_1.z.string().min(1),
+    etichetta: zod_1.z.string().min(1),
+    passi: zod_1.z.array(zod_1.z.string().min(1)).max(20),
+    controllatoIl: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    scadeIl: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    giorniRimasti: zod_1.z.number().int(),
+    stato: exports.VideoEngineTariffStateSchema,
+    fonte: zod_1.z.string().url().startsWith('https://'),
+    bloccaLaSpesa: zod_1.z.boolean(),
+}).strict();
+exports.VideoEngineTariffListSchema = zod_1.z.object({
+    voci: zod_1.z.array(exports.VideoEngineTariffSchema).max(200),
+    inScadenza: zod_1.z.number().int().nonnegative(),
+    scadute: zod_1.z.number().int().nonnegative(),
+    errore: zod_1.z.string().min(1).max(64).nullable(),
+}).strict();
 exports.VideoEngineHealthSchema = zod_1.z.object({
     ok: zod_1.z.boolean(),
     ffmpeg: zod_1.z.boolean(),
     ffprobe: zod_1.z.boolean(),
     paid_enabled: zod_1.z.boolean().optional(),
+    listino: exports.VideoEngineTariffListSchema.optional(),
 }).passthrough();
 exports.VideoProviderSchema = zod_1.z.enum(['demo', 'minimax', 'fal', 'byteplus']);
 exports.VideoEngineSettingsSchema = zod_1.z.object({

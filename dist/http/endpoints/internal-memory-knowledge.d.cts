@@ -98,8 +98,8 @@ export declare const InternalMemoryKnowledgePublishRequestSchema: z.ZodObject<{
                 access: "access";
                 referent: "referent";
                 person: "person";
-                responsibility: "responsibility";
                 asset: "asset";
+                responsibility: "responsibility";
             }>;
             key: z.ZodString;
             version: z.ZodNumber;
@@ -306,8 +306,8 @@ export declare const internalMemoryKnowledgePublishContract: {
                     access: "access";
                     referent: "referent";
                     person: "person";
-                    responsibility: "responsibility";
                     asset: "asset";
+                    responsibility: "responsibility";
                 }>;
                 key: z.ZodString;
                 version: z.ZodNumber;

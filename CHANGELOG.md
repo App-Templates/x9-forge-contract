@@ -2,6 +2,19 @@
 
 ## Non rilasciato
 
+## v1.340.0 — Officina video: letture date da due modelli, nostra puntata, pacchetto dalla cattura; additivo
+
+- `src/capability/video/format-letture-giro.ts`: mandati in parti fino a 16000 caratteri, preventivo, avvio, giro con caselle per lettore e parte, lancio, fallimento, consegna e rifiuti `VideoFormatReadingRunRefusalSchema`.
+- `src/capability/video/format-opera.ts`: `VIDEO_FORMAT_OUR_WORK_ID`, caricamento `video/mp4` fino al tetto delle riprese, fonte `file-caricato`, `VideoFormatWorkUploadRefusalSchema`; richiesta e risultato del pacchetto dalla cattura, `VideoFormatCaptureRefusalSchema`, procedura `ov-ril-8881`; `VideoFormatMeasureSetupRefusalSchema` con `tetto_mancante`; `alreadyPaid` facoltativo nel preventivo della misura.
+- `src/capability/ricerca/mandato.ts`: `mode` facoltativo `ricerca`|`lettura` (la «lettura» senza rete). File da portare identico sulla linea `sl-ponte` di cap-ricerca.
+- Otto strade interne verso il motore (`.../letture/mandati`, `.../letture/preventivo`, `.../letture/giro` POST e GET, `.../letture/giro/:reader/:part/{lancio,fallimento,consegna}`, `.../opere/:workId/file`) con i trasporti portabili `videoEngineFormatReading*` e `videoEngineFormatWorkUploadPut`; una strada solo dello studio (`.../pacchetto/da-cattura`), fuori dal catalogo del motore.
+- Voce «listino dei prezzi nella salute del motore»: `VideoEngineTariffSchema`, `VideoEngineTariffListSchema`, `VideoEngineTariffStateSchema` e il campo facoltativo `listino` in `VideoEngineHealthSchema` (il motore lo scrive, cap-video lo legge).
+- Nessuno schema di oggi si stringe: i contratti sono additivi.
+- Consumer: motore dell'Officina, cap-video, cap-ricerca (solo `mandato.ts`); ordine di rilascio: prima il motore e cap-ricerca, poi cap-video.
+- `dist/` rigenerata con `pnpm build`, anche catalogo portabile e modulo Python in `dist/python`.
+
+Versione scelta confrontando `package.json` e `CHANGELOG.md` di tutti i riferimenti Git locali, remoti e tag: 1.339.0 è l'ultima versione del ponte presa; 1.340.0 è la minore successiva libera.
+
 ## v1.339.0 — Officina video: Bibbia del format, additivo
 
 - Nuovi schemi e tipi in `src/capability/video/format-regole.ts` per la Bibbia del format: regola misurata o detta, fonti, stato proposta/approvata/scartata, dove agisce (controllo su copione o montaggio, oppure campo del preset), esempi al punto dell'opera, conteggi e rifiuti `VideoFormatBibleRefusalSchema`.

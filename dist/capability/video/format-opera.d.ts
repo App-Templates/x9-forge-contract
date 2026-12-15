@@ -41,6 +41,7 @@ export declare const VideoFormatPublicSourceSchema: z.ZodObject<{
     method: z.ZodEnum<{
         "scarico-pubblico": "scarico-pubblico";
         "nostro-montato": "nostro-montato";
+        "file-caricato": "file-caricato";
     }>;
     origin: z.ZodString;
     url: z.ZodNullable<z.ZodURL>;
@@ -690,6 +691,7 @@ export declare const VideoFormatPublicWorkSchema: z.ZodObject<{
         method: z.ZodEnum<{
             "scarico-pubblico": "scarico-pubblico";
             "nostro-montato": "nostro-montato";
+            "file-caricato": "file-caricato";
         }>;
         origin: z.ZodString;
         url: z.ZodNullable<z.ZodURL>;
@@ -1267,6 +1269,7 @@ export declare const VideoFormatWorkSchema: z.ZodDiscriminatedUnion<[z.ZodObject
         method: z.ZodEnum<{
             "scarico-pubblico": "scarico-pubblico";
             "nostro-montato": "nostro-montato";
+            "file-caricato": "file-caricato";
         }>;
         origin: z.ZodString;
         url: z.ZodNullable<z.ZodURL>;
@@ -2106,6 +2109,145 @@ export declare const VideoFormatPackageRefusalSchema: z.ZodEnum<{
     fotogramma_nero: "fotogramma_nero";
 }>;
 export type VideoFormatPackageRefusal = z.infer<typeof VideoFormatPackageRefusalSchema>;
+/** The one slot of our own episode in a format; measured with the same tool as the works. */
+export declare const VIDEO_FORMAT_OUR_WORK_ID: "nostra-puntata";
+export declare const VIDEO_FORMAT_UPLOAD_MEDIA_TYPES: readonly ["video/mp4"];
+/** Same ceiling as the footage upload, already carried by cap-video. */
+export declare const VIDEO_FORMAT_UPLOAD_MAX_BYTES: number;
+export declare const VideoFormatWorkUploadQuerySchema: z.ZodObject<{
+    agentId: z.ZodString;
+    ownerId: z.ZodString;
+    tenantId: z.ZodString;
+    title: z.ZodString;
+}, z.core.$strict>;
+export type VideoFormatWorkUploadQuery = z.infer<typeof VideoFormatWorkUploadQuerySchema>;
+export declare const VideoFormatWorkUploadRefusalSchema: z.ZodEnum<{
+    format_sconosciuto: "format_sconosciuto";
+    motore_non_disponibile: "motore_non_disponibile";
+    scelta_mancante: "scelta_mancante";
+    video_troppo_lungo: "video_troppo_lungo";
+    niente_audio: "niente_audio";
+    opera_non_ammessa: "opera_non_ammessa";
+    opera_gia_caricata: "opera_gia_caricata";
+    video_non_valido: "video_non_valido";
+}>;
+export type VideoFormatWorkUploadRefusal = z.infer<typeof VideoFormatWorkUploadRefusalSchema>;
+/** Leaves room for the frame list inside a 1 MiB body. */
+export declare const VIDEO_FORMAT_CAPTURE_SUBTITLES_MAX_CHARS = 900000;
+export declare const VideoFormatCaptureFrameSchema: z.ZodObject<{
+    fileName: z.ZodString;
+    bytes: z.ZodNumber;
+    sha256: z.ZodString;
+    mediaType: z.ZodEnum<{
+        "image/png": "image/png";
+        "image/jpeg": "image/jpeg";
+    }>;
+    widthPx: z.ZodNumber;
+    heightPx: z.ZodNumber;
+}, z.core.$strict>;
+export type VideoFormatCaptureFrame = z.infer<typeof VideoFormatCaptureFrameSchema>;
+/** Where each frame's second comes from: written in the file name, or one every N seconds in name order. */
+export declare const VideoFormatCaptureFrameTimesSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    from: z.ZodLiteral<"nome">;
+}, z.core.$strict>, z.ZodObject<{
+    from: z.ZodLiteral<"intervallo">;
+    everyS: z.ZodNumber;
+    startS: z.ZodNumber;
+}, z.core.$strict>], "from">;
+export type VideoFormatCaptureFrameTimes = z.infer<typeof VideoFormatCaptureFrameTimesSchema>;
+export declare const VideoFormatPackageFromCaptureRequestSchema: z.ZodObject<{
+    service: z.ZodString;
+    title: z.ZodString;
+    durationSeconds: z.ZodNumber;
+    language: z.ZodString;
+    subtitles: z.ZodObject<{
+        fileName: z.ZodString;
+        text: z.ZodString;
+    }, z.core.$strict>;
+    frames: z.ZodArray<z.ZodObject<{
+        fileName: z.ZodString;
+        bytes: z.ZodNumber;
+        sha256: z.ZodString;
+        mediaType: z.ZodEnum<{
+            "image/png": "image/png";
+            "image/jpeg": "image/jpeg";
+        }>;
+        widthPx: z.ZodNumber;
+        heightPx: z.ZodNumber;
+    }, z.core.$strict>>;
+    frameTimes: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        from: z.ZodLiteral<"nome">;
+    }, z.core.$strict>, z.ZodObject<{
+        from: z.ZodLiteral<"intervallo">;
+        everyS: z.ZodNumber;
+        startS: z.ZodNumber;
+    }, z.core.$strict>], "from">;
+}, z.core.$strict>;
+export type VideoFormatPackageFromCaptureRequest = z.infer<typeof VideoFormatPackageFromCaptureRequestSchema>;
+/** The browser uploads each file under the name the studio gave it. */
+export declare const VideoFormatPackageFromCaptureResultSchema: z.ZodObject<{
+    package: z.ZodObject<{
+        durationSeconds: z.ZodNumber;
+        provenance: z.ZodObject<{
+            service: z.ZodString;
+            title: z.ZodString;
+            capturedFrom: z.ZodLiteral<"browser-di-chi-guarda">;
+            capturedAt: z.ZodString;
+            capturedBy: z.ZodString;
+            procedure: z.ZodObject<{
+                id: z.ZodString;
+                version: z.ZodNumber;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        subtitles: z.ZodObject<{
+            language: z.ZodString;
+            cues: z.ZodArray<z.ZodObject<{
+                startS: z.ZodNumber;
+                endS: z.ZodNumber;
+                text: z.ZodString;
+                /** Who speaks, when the subtitles say it. */
+                speaker: z.ZodNullable<z.ZodString>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        frames: z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            atS: z.ZodNumber;
+            sha256: z.ZodString;
+            bytes: z.ZodNumber;
+            mediaType: z.ZodEnum<{
+                "image/png": "image/png";
+                "image/jpeg": "image/jpeg";
+            }>;
+            widthPx: z.ZodNumber;
+            heightPx: z.ZodNumber;
+        }, z.core.$strict>>;
+        formatId: z.ZodString;
+        workId: z.ZodString;
+        digest: z.ZodString;
+        recordedAt: z.ZodString;
+        framesReceived: z.ZodNumber;
+        framesRejectedBlack: z.ZodNumber;
+    }, z.core.$strict>;
+    frameNames: z.ZodArray<z.ZodObject<{
+        fileName: z.ZodString;
+        name: z.ZodString;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+export type VideoFormatPackageFromCaptureResult = z.infer<typeof VideoFormatPackageFromCaptureResultSchema>;
+export declare const VideoFormatCaptureRefusalSchema: z.ZodEnum<{
+    sottotitoli_non_leggibili: "sottotitoli_non_leggibili";
+    sottotitoli_vuoti: "sottotitoli_vuoti";
+    tempo_del_fotogramma_mancante: "tempo_del_fotogramma_mancante";
+    fotogrammi_fuori_durata: "fotogrammi_fuori_durata";
+    fotogrammi_stesso_secondo: "fotogrammi_stesso_secondo";
+    durata_troppo_corta: "durata_troppo_corta";
+}>;
+export type VideoFormatCaptureRefusal = z.infer<typeof VideoFormatCaptureRefusalSchema>;
+/** The written procedure the studio page shows; the studio stamps it on the package. */
+export declare const VIDEO_FORMAT_CAPTURE_PROCEDURE: {
+    readonly id: "ov-ril-8881";
+    readonly version: 1;
+};
 /** The only kind of audio served when listening to a point of a public work. */
 export declare const VIDEO_FORMAT_LISTEN_MEDIA_TYPES: readonly ["audio/mpeg"];
 /** Picture and sound are measured by the engine; speech by the paid transcription service. */
@@ -2119,6 +2261,8 @@ export type VideoFormatMeasurePart = z.infer<typeof VideoFormatMeasurePartSchema
 export declare const VideoFormatMeasurePartQuoteSchema: z.ZodObject<{
     estimatedUsd: z.ZodNullable<z.ZodNumber>;
     paid: z.ZodBoolean;
+    /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+    alreadyPaid: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>;
 export type VideoFormatMeasurePartQuote = z.infer<typeof VideoFormatMeasurePartQuoteSchema>;
 export declare const VideoFormatMeasureQuoteRequestSchema: z.ZodObject<{
@@ -2135,14 +2279,20 @@ export declare const VideoFormatMeasureQuoteSchema: z.ZodObject<{
         immagine: z.ZodObject<{
             estimatedUsd: z.ZodNullable<z.ZodNumber>;
             paid: z.ZodBoolean;
+            /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+            alreadyPaid: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strict>;
         audio: z.ZodNullable<z.ZodObject<{
             estimatedUsd: z.ZodNullable<z.ZodNumber>;
             paid: z.ZodBoolean;
+            /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+            alreadyPaid: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strict>>;
         parlato: z.ZodObject<{
             estimatedUsd: z.ZodNullable<z.ZodNumber>;
             paid: z.ZodBoolean;
+            /** true: the speech of this same audio is already saved from an earlier run; nothing is spent again and estimatedUsd is 0. */
+            alreadyPaid: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strict>;
     }, z.core.$strict>;
     estimatedUsd: z.ZodNullable<z.ZodNumber>;
@@ -2234,4 +2384,9 @@ export declare const VideoFormatMeasureRefusalSchema: z.ZodEnum<{
     chiave_mancante: "chiave_mancante";
 }>;
 export type VideoFormatMeasureRefusal = z.infer<typeof VideoFormatMeasureRefusalSchema>;
+/** The engine is missing a non-secret setting of the measure; a separate enum so that consumers that map every measure refusal keep compiling. */
+export declare const VideoFormatMeasureSetupRefusalSchema: z.ZodEnum<{
+    tetto_mancante: "tetto_mancante";
+}>;
+export type VideoFormatMeasureSetupRefusal = z.infer<typeof VideoFormatMeasureSetupRefusalSchema>;
 //# sourceMappingURL=format-opera.d.ts.map

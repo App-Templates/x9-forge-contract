@@ -14,8 +14,8 @@ export declare const CompanyMapEntryKindSchema: z.ZodEnum<{
     access: "access";
     referent: "referent";
     person: "person";
-    responsibility: "responsibility";
     asset: "asset";
+    responsibility: "responsibility";
 }>;
 export type CompanyMapEntryKind = z.infer<typeof CompanyMapEntryKindSchema>;
 /** An entry comes only from a seed or from an approved decision, never from a model. */
@@ -73,8 +73,8 @@ export declare const CompanyMapConfirmTargetSchema: z.ZodObject<{
         access: "access";
         referent: "referent";
         person: "person";
-        responsibility: "responsibility";
         asset: "asset";
+        responsibility: "responsibility";
     }>;
     entryRef: z.ZodString;
 }, z.core.$strict>;

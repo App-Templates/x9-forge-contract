@@ -85,10 +85,10 @@ export declare const VideoLongRunQuoteToolInputSchema: z.ZodObject<{
     projectId: z.ZodString;
     chapterIndex: z.ZodNumber;
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
 }, z.core.$strict>;
 export type VideoLongRunQuoteToolInput = z.infer<typeof VideoLongRunQuoteToolInputSchema>;
@@ -96,10 +96,10 @@ export declare const VideoLongRunStartToolInputSchema: z.ZodObject<{
     projectId: z.ZodString;
     chapterIndex: z.ZodNumber;
     stage: z.ZodEnum<{
-        fotogrammi: "fotogrammi";
-        clip: "clip";
         voce: "voce";
+        fotogrammi: "fotogrammi";
         montaggio: "montaggio";
+        clip: "clip";
     }>;
     quoteId: z.ZodString;
     framesRevision: z.ZodNumber;
@@ -204,10 +204,10 @@ export declare const VideoLongProductionGetToolResponseSchema: z.ZodObject<{
         batches: z.ZodNumber;
         stages: z.ZodArray<z.ZodObject<{
             stage: z.ZodEnum<{
-                fotogrammi: "fotogrammi";
-                clip: "clip";
                 voce: "voce";
+                fotogrammi: "fotogrammi";
                 montaggio: "montaggio";
+                clip: "clip";
             }>;
             status: z.ZodEnum<{
                 "da-fare": "da-fare";
@@ -437,10 +437,10 @@ export declare const VideoLongProductionSettingsPutToolResponseSchema: z.ZodDisc
             batches: z.ZodNumber;
             stages: z.ZodArray<z.ZodObject<{
                 stage: z.ZodEnum<{
-                    fotogrammi: "fotogrammi";
-                    clip: "clip";
                     voce: "voce";
+                    fotogrammi: "fotogrammi";
                     montaggio: "montaggio";
+                    clip: "clip";
                 }>;
                 status: z.ZodEnum<{
                     "da-fare": "da-fare";
@@ -497,10 +497,10 @@ export declare const VideoLongRunQuoteToolResponseSchema: z.ZodDiscriminatedUnio
         id: z.ZodString;
         chapterIndex: z.ZodNumber;
         stage: z.ZodEnum<{
-            fotogrammi: "fotogrammi";
-            clip: "clip";
             voce: "voce";
+            fotogrammi: "fotogrammi";
             montaggio: "montaggio";
+            clip: "clip";
         }>;
         units: z.ZodNumber;
         unit: z.ZodEnum<{
@@ -566,10 +566,10 @@ export declare const VideoLongRunStartToolResponseSchema: z.ZodDiscriminatedUnio
             batches: z.ZodNumber;
             stages: z.ZodArray<z.ZodObject<{
                 stage: z.ZodEnum<{
-                    fotogrammi: "fotogrammi";
-                    clip: "clip";
                     voce: "voce";
+                    fotogrammi: "fotogrammi";
                     montaggio: "montaggio";
+                    clip: "clip";
                 }>;
                 status: z.ZodEnum<{
                     "da-fare": "da-fare";

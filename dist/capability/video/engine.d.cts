@@ -9,11 +9,74 @@ export declare const VideoEngineErrorSchema: z.ZodObject<{
     code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
 }, z.core.$strict>;
 export type VideoEngineError = z.infer<typeof VideoEngineErrorSchema>;
+export declare const VideoEngineTariffStateSchema: z.ZodEnum<{
+    fresca: "fresca";
+    in_scadenza: "in_scadenza";
+    scaduta: "scaduta";
+}>;
+export type VideoEngineTariffState = z.infer<typeof VideoEngineTariffStateSchema>;
+export declare const VideoEngineTariffSchema: z.ZodObject<{
+    voce: z.ZodString;
+    etichetta: z.ZodString;
+    passi: z.ZodArray<z.ZodString>;
+    controllatoIl: z.ZodString;
+    scadeIl: z.ZodString;
+    giorniRimasti: z.ZodNumber;
+    stato: z.ZodEnum<{
+        fresca: "fresca";
+        in_scadenza: "in_scadenza";
+        scaduta: "scaduta";
+    }>;
+    fonte: z.ZodString;
+    bloccaLaSpesa: z.ZodBoolean;
+}, z.core.$strict>;
+export type VideoEngineTariff = z.infer<typeof VideoEngineTariffSchema>;
+export declare const VideoEngineTariffListSchema: z.ZodObject<{
+    voci: z.ZodArray<z.ZodObject<{
+        voce: z.ZodString;
+        etichetta: z.ZodString;
+        passi: z.ZodArray<z.ZodString>;
+        controllatoIl: z.ZodString;
+        scadeIl: z.ZodString;
+        giorniRimasti: z.ZodNumber;
+        stato: z.ZodEnum<{
+            fresca: "fresca";
+            in_scadenza: "in_scadenza";
+            scaduta: "scaduta";
+        }>;
+        fonte: z.ZodString;
+        bloccaLaSpesa: z.ZodBoolean;
+    }, z.core.$strict>>;
+    inScadenza: z.ZodNumber;
+    scadute: z.ZodNumber;
+    errore: z.ZodNullable<z.ZodString>;
+}, z.core.$strict>;
+export type VideoEngineTariffList = z.infer<typeof VideoEngineTariffListSchema>;
 export declare const VideoEngineHealthSchema: z.ZodObject<{
     ok: z.ZodBoolean;
     ffmpeg: z.ZodBoolean;
     ffprobe: z.ZodBoolean;
     paid_enabled: z.ZodOptional<z.ZodBoolean>;
+    listino: z.ZodOptional<z.ZodObject<{
+        voci: z.ZodArray<z.ZodObject<{
+            voce: z.ZodString;
+            etichetta: z.ZodString;
+            passi: z.ZodArray<z.ZodString>;
+            controllatoIl: z.ZodString;
+            scadeIl: z.ZodString;
+            giorniRimasti: z.ZodNumber;
+            stato: z.ZodEnum<{
+                fresca: "fresca";
+                in_scadenza: "in_scadenza";
+                scaduta: "scaduta";
+            }>;
+            fonte: z.ZodString;
+            bloccaLaSpesa: z.ZodBoolean;
+        }, z.core.$strict>>;
+        inScadenza: z.ZodNumber;
+        scadute: z.ZodNumber;
+        errore: z.ZodNullable<z.ZodString>;
+    }, z.core.$strict>>;
 }, z.core.$loose>;
 export type VideoEngineHealth = z.infer<typeof VideoEngineHealthSchema>;
 export declare const VideoProviderSchema: z.ZodEnum<{
