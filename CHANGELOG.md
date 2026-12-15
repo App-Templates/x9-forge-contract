@@ -2,6 +2,27 @@
 
 ## Non rilasciato
 
+## v1.339.0 — Officina video: Bibbia del format, additivo
+
+- Nuovi schemi e tipi in `src/capability/video/format-regole.ts` per la Bibbia del format: regola misurata o detta, fonti, stato proposta/approvata/scartata, dove agisce (controllo su copione o montaggio, oppure campo del preset), esempi al punto dell'opera, conteggi e rifiuti `VideoFormatBibleRefusalSchema`.
+- Nuove strade interne `GET /api/format/:formatId/bibbia`, `POST /api/format/:formatId/bibbia/regole` (201) e `POST /api/format/:formatId/bibbia/regole/:ruleId/decisione`, con identità intera nella query; trasporti portabili `videoEngineFormatBibleGet`, `videoEngineFormatSaidRuleAdd` e `videoEngineFormatRuleDecide`.
+- Nessuno schema di oggi cambia: i contratti sono additivi e il corpus della parità conserva le voci esistenti.
+- Consumer: motore dell'Officina e cap-video; ordine di rilascio: prima il motore, poi cap-video.
+- `dist/` rigenerata con `pnpm build`, anche catalogo portabile e modulo Python in `dist/python`.
+
+Versione scelta confrontando `package.json` e `CHANGELOG.md` dei 722 riferimenti Git locali, remoti tracciati e tag (1444 documenti): 1.338.0 è l'ultima versione del ponte presa; 1.339.0 è la minore successiva libera.
+
+<!-- SUMMARY (7802)
+Versione: 1.339.0; commit base: 6f16c241348487787fd79898a4910de5d241e1bb.
+Commit del rilascio: da creare a cura dello script; nessun commit eseguito dal worker.
+Prima della build, su HEAD: guardie 2 e 3 rosse, 2/2 simboli assenti con lettura Git riuscita; prova tramite qrun.
+Build: pnpm build tramite qrun riuscita; nessuna logica nuova e nessuna mutazione richiesta o eseguita.
+Accettazione, parità e check:pack: non eseguiti dal worker, demandati al cancello.
+SHA-256 dist/python/x9_forge_contracts_capabilities.py: 7e2ec882ae659720e96dd23675c065077790267b4c86d7394540fa1b6edd1246.
+Scelta: riepilogo nel CHANGELOG autorizzato; artefatti estranei della build riportati a HEAD.
+Ripresa 7810, 7830 e 7831: usare versione 1.339.0 e SHA finale assegnato dallo script; prima rilasciare il motore, poi cap-video.
+-->
+
 ## v1.338.0 — Officina video: stato dello scarico delle opere del format, additivo
 
 - Aggiunti `VideoFormatWorkDownloadFailureSchema` e `VideoFormatWorkPreparationSchema`, con stato `in-corso` o `fallita` e motivo obbligatorio per il fallimento; `VideoFormatWorkListSchema` include il campo facoltativo `preparations`. L'elenco di oggi senza il campo resta valido.

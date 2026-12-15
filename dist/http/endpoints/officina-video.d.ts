@@ -3678,9 +3678,9 @@ export declare const officinaVideoLongProductionSettingsPutContract: {
             stages: z.ZodArray<z.ZodObject<{
                 stage: z.ZodEnum<{
                     fotogrammi: "fotogrammi";
+                    montaggio: "montaggio";
                     clip: "clip";
                     voce: "voce";
-                    montaggio: "montaggio";
                 }>;
                 status: z.ZodEnum<{
                     "da-fare": "da-fare";
@@ -3774,9 +3774,9 @@ export declare const officinaVideoLongProductionGetContract: {
             stages: z.ZodArray<z.ZodObject<{
                 stage: z.ZodEnum<{
                     fotogrammi: "fotogrammi";
+                    montaggio: "montaggio";
                     clip: "clip";
                     voce: "voce";
-                    montaggio: "montaggio";
                 }>;
                 status: z.ZodEnum<{
                     "da-fare": "da-fare";
@@ -3840,9 +3840,9 @@ export declare const officinaVideoLongRunQuoteContract: {
         chapterIndex: z.ZodNumber;
         stage: z.ZodEnum<{
             fotogrammi: "fotogrammi";
+            montaggio: "montaggio";
             clip: "clip";
             voce: "voce";
-            montaggio: "montaggio";
         }>;
     }, z.core.$strict>;
     readonly responseSchema: z.ZodObject<{
@@ -3850,9 +3850,9 @@ export declare const officinaVideoLongRunQuoteContract: {
         chapterIndex: z.ZodNumber;
         stage: z.ZodEnum<{
             fotogrammi: "fotogrammi";
+            montaggio: "montaggio";
             clip: "clip";
             voce: "voce";
-            montaggio: "montaggio";
         }>;
         units: z.ZodNumber;
         unit: z.ZodEnum<{
@@ -3896,9 +3896,9 @@ export declare const officinaVideoLongRunStartContract: {
         chapterIndex: z.ZodNumber;
         stage: z.ZodEnum<{
             fotogrammi: "fotogrammi";
+            montaggio: "montaggio";
             clip: "clip";
             voce: "voce";
-            montaggio: "montaggio";
         }>;
         quoteId: z.ZodString;
         framesRevision: z.ZodNumber;
@@ -3909,9 +3909,9 @@ export declare const officinaVideoLongRunStartContract: {
         stages: z.ZodArray<z.ZodObject<{
             stage: z.ZodEnum<{
                 fotogrammi: "fotogrammi";
+                montaggio: "montaggio";
                 clip: "clip";
                 voce: "voce";
-                montaggio: "montaggio";
             }>;
             status: z.ZodEnum<{
                 "da-fare": "da-fare";
@@ -4113,9 +4113,9 @@ export declare const officinaVideoLongJoinContract: {
             stages: z.ZodArray<z.ZodObject<{
                 stage: z.ZodEnum<{
                     fotogrammi: "fotogrammi";
+                    montaggio: "montaggio";
                     clip: "clip";
                     voce: "voce";
-                    montaggio: "montaggio";
                 }>;
                 status: z.ZodEnum<{
                     "da-fare": "da-fare";
@@ -7638,6 +7638,417 @@ export declare const officinaVideoFormatWorksComparisonGetContract: {
                 inBand: z.ZodNullable<z.ZodBoolean>;
             }, z.core.$strict>>;
         }, z.core.$strict>>;
+        composedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format BibleGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatBibleGetContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "GET";
+    readonly path: "/api/format/:formatId/bibbia";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        rules: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            source: z.ZodLiteral<"misurata">;
+            measure: z.ZodEnum<{
+                "apertura-a-freddo": "apertura-a-freddo";
+                "durata-media-piani": "durata-media-piani";
+                "parole-al-minuto": "parole-al-minuto";
+                "pausa-prima-battuta": "pausa-prima-battuta";
+                "battuta-ogni": "battuta-ogni";
+                "spazio-protagonista": "spazio-protagonista";
+                "musica-sul-totale": "musica-sul-totale";
+            }>;
+            unit: z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>;
+            band: z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            source: z.ZodLiteral<"detta">;
+            title: z.ZodString;
+            detail: z.ZodNullable<z.ZodString>;
+            unit: z.ZodNullable<z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>>;
+            band: z.ZodNullable<z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>], "source">>;
+        counts: z.ZodObject<{
+            total: z.ZodNumber;
+            measured: z.ZodNumber;
+            said: z.ZodNumber;
+            proposed: z.ZodNumber;
+            withExample: z.ZodNumber;
+        }, z.core.$strict>;
+        composedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 200;
+};
+/** cap-video -> engine: format SaidRuleAdd. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatSaidRuleAddContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/:formatId/bibbia/regole";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        title: z.ZodString;
+        detail: z.ZodNullable<z.ZodString>;
+        target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+            form: z.ZodLiteral<"controllo">;
+            step: z.ZodEnum<{
+                copione: "copione";
+                montaggio: "montaggio";
+            }>;
+        }, z.core.$strict>, z.ZodObject<{
+            form: z.ZodLiteral<"campo-preset">;
+            field: z.ZodString;
+        }, z.core.$strict>], "form">;
+        unit: z.ZodNullable<z.ZodEnum<{
+            "parole-al-minuto": "parole-al-minuto";
+            secondi: "secondi";
+            percento: "percento";
+        }>>;
+        band: z.ZodNullable<z.ZodObject<{
+            min: z.ZodNullable<z.ZodNumber>;
+            max: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strict>>;
+        examples: z.ZodArray<z.ZodObject<{
+            workId: z.ZodString;
+            span: z.ZodObject<{
+                startS: z.ZodNumber;
+                endS: z.ZodNumber;
+            }, z.core.$strict>;
+            value: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strict>>;
+        writtenBy: z.ZodString;
+        baseRevision: z.ZodNumber;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        rules: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            source: z.ZodLiteral<"misurata">;
+            measure: z.ZodEnum<{
+                "apertura-a-freddo": "apertura-a-freddo";
+                "durata-media-piani": "durata-media-piani";
+                "parole-al-minuto": "parole-al-minuto";
+                "pausa-prima-battuta": "pausa-prima-battuta";
+                "battuta-ogni": "battuta-ogni";
+                "spazio-protagonista": "spazio-protagonista";
+                "musica-sul-totale": "musica-sul-totale";
+            }>;
+            unit: z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>;
+            band: z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            source: z.ZodLiteral<"detta">;
+            title: z.ZodString;
+            detail: z.ZodNullable<z.ZodString>;
+            unit: z.ZodNullable<z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>>;
+            band: z.ZodNullable<z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>], "source">>;
+        counts: z.ZodObject<{
+            total: z.ZodNumber;
+            measured: z.ZodNumber;
+            said: z.ZodNumber;
+            proposed: z.ZodNumber;
+            withExample: z.ZodNumber;
+        }, z.core.$strict>;
+        composedAt: z.ZodString;
+    }, z.core.$strict>;
+    readonly responseStatus: 201;
+};
+/** cap-video -> engine: format RuleDecide. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export declare const officinaVideoFormatRuleDecideContract: {
+    readonly errorSchema: z.ZodObject<{
+        error: z.ZodString;
+        operation_state: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            uncertain: "uncertain";
+            pending: "pending";
+            rejected: "rejected";
+        }>>>;
+        code: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$strict>;
+    readonly method: "POST";
+    readonly path: "/api/format/:formatId/bibbia/regole/:ruleId/decisione";
+    readonly paramsSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        ruleId: z.ZodString;
+    }, z.core.$strict>;
+    readonly querySchema: z.ZodObject<{
+        agentId: z.ZodString;
+        ownerId: z.ZodString;
+        tenantId: z.ZodString;
+    }, z.core.$strict>;
+    readonly requestSchema: z.ZodObject<{
+        decision: z.ZodEnum<{
+            approva: "approva";
+            scarta: "scarta";
+        }>;
+        decidedBy: z.ZodString;
+        baseRevision: z.ZodNumber;
+    }, z.core.$strict>;
+    readonly responseSchema: z.ZodObject<{
+        formatId: z.ZodString;
+        revision: z.ZodNumber;
+        rules: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            source: z.ZodLiteral<"misurata">;
+            measure: z.ZodEnum<{
+                "apertura-a-freddo": "apertura-a-freddo";
+                "durata-media-piani": "durata-media-piani";
+                "parole-al-minuto": "parole-al-minuto";
+                "pausa-prima-battuta": "pausa-prima-battuta";
+                "battuta-ogni": "battuta-ogni";
+                "spazio-protagonista": "spazio-protagonista";
+                "musica-sul-totale": "musica-sul-totale";
+            }>;
+            unit: z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>;
+            band: z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>, z.ZodObject<{
+            source: z.ZodLiteral<"detta">;
+            title: z.ZodString;
+            detail: z.ZodNullable<z.ZodString>;
+            unit: z.ZodNullable<z.ZodEnum<{
+                "parole-al-minuto": "parole-al-minuto";
+                secondi: "secondi";
+                percento: "percento";
+            }>>;
+            band: z.ZodNullable<z.ZodObject<{
+                min: z.ZodNullable<z.ZodNumber>;
+                max: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            writtenBy: z.ZodString;
+            writtenAt: z.ZodString;
+            id: z.ZodString;
+            status: z.ZodEnum<{
+                approvata: "approvata";
+                proposta: "proposta";
+                scartata: "scartata";
+            }>;
+            target: z.ZodDiscriminatedUnion<[z.ZodObject<{
+                form: z.ZodLiteral<"controllo">;
+                step: z.ZodEnum<{
+                    copione: "copione";
+                    montaggio: "montaggio";
+                }>;
+            }, z.core.$strict>, z.ZodObject<{
+                form: z.ZodLiteral<"campo-preset">;
+                field: z.ZodString;
+            }, z.core.$strict>], "form">;
+            examples: z.ZodArray<z.ZodObject<{
+                workId: z.ZodString;
+                span: z.ZodObject<{
+                    startS: z.ZodNumber;
+                    endS: z.ZodNumber;
+                }, z.core.$strict>;
+                value: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strict>>;
+            decidedBy: z.ZodNullable<z.ZodString>;
+            decidedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>], "source">>;
+        counts: z.ZodObject<{
+            total: z.ZodNumber;
+            measured: z.ZodNumber;
+            said: z.ZodNumber;
+            proposed: z.ZodNumber;
+            withExample: z.ZodNumber;
+        }, z.core.$strict>;
         composedAt: z.ZodString;
     }, z.core.$strict>;
     readonly responseStatus: 200;
