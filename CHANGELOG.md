@@ -2,6 +2,11 @@
 
 ## Non rilasciato
 
+## v1.294.2 — ricerca: modo «lettura» della ricerca su mandato (porto identico della 7870)
+
+- `ResearchMandateModeSchema` (`ricerca` | `lettura`) e campo facoltativo `mode` nel preventivo e nell'avvio del mandato; assente = ricerca di oggi; `lettura` = il mandato porta il testo, niente strumenti web, niente trascrizione delle opere.
+- Solo aggiunte: righe e richieste di oggi restano valide. Consumer: cap-ricerca (corsia ov-ricerca).
+
 ## v1.294.1 — ricerca: contratto della ricerca su mandato, solo per i servizi (porto identico della 8938)
 
 - File autosufficiente `capability/ricerca/mandato` (importa solo `zod`): tre strumenti per i servizi `research_mandate_quote`, `research_mandate_start`, `research_mandate_report`, fuori da `RICERCA_TOOLS` e dal manifesto dei modelli; mandato fino a 16000 caratteri, modello, chiave d'idempotenza, preventivo, rapporto intero con le opere.

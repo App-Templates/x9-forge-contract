@@ -13,6 +13,8 @@ export const ResearchMandateSchema = z.string().trim().min(1).max(RICERCA_MANDAT
 export const ResearchMandateKeySchema = z.string().regex(/^[A-Za-z0-9._:-]{1,100}$/);
 /** copia di research.ts: model identifier shape (CapabilityModelIdSchema), trimmed at this boundary. */
 export const ResearchMandateModelSchema = z.string().trim().min(1).max(100);
+/** lettura: the mandate carries the text to read; no web tool, no page opening, no works transcription; the answer is the markdown. Absent = ricerca (today). */
+export const ResearchMandateModeSchema = z.enum(['ricerca', 'lettura']);
 /** copia di research.ts: ResearchIdSchema. */
 export const ResearchMandateIdSchema = z.string().min(1).max(100);
 /** copia di research.ts: ResearchStateSchema. */
@@ -35,6 +37,7 @@ export const ResearchMandateCostSchema = z.strictObject({
 });
 export const ResearchMandateQuoteInputSchema = z.strictObject({
     model: ResearchMandateModelSchema,
+    mode: ResearchMandateModeSchema.optional(),
 });
 export const ResearchMandateQuoteOutputSchema = z.strictObject({
     model: ResearchMandateModelSchema,
@@ -50,6 +53,7 @@ export const ResearchMandateStartInputSchema = z.strictObject({
     mandateKey: ResearchMandateKeySchema,
     model: ResearchMandateModelSchema,
     maxUsd: z.number().positive().finite(),
+    mode: ResearchMandateModeSchema.optional(),
 });
 export const ResearchMandateStartOutputSchema = z.strictObject({
     researchId: ResearchMandateIdSchema,

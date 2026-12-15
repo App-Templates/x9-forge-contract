@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ResearchMandateToolErrorSchema = exports.ResearchMandateReportOutputSchema = exports.ResearchMandateReportStateSchema = exports.ResearchMandateReportInputSchema = exports.ResearchMandateItemSchema = exports.ResearchMandateStartOutputSchema = exports.ResearchMandateStartInputSchema = exports.ResearchMandateQuoteOutputSchema = exports.ResearchMandateQuoteInputSchema = exports.ResearchMandateCostSchema = exports.ResearchMandateSourceSchema = exports.ResearchMandateUrlSchema = exports.ResearchMandateStateSchema = exports.ResearchMandateIdSchema = exports.ResearchMandateModelSchema = exports.ResearchMandateKeySchema = exports.ResearchMandateSchema = exports.RICERCA_MANDATE_TOOLS = exports.RICERCA_MANDATE_REPORT_MAX_CHARS = exports.RICERCA_MANDATE_MAX_ITEMS = exports.RICERCA_MANDATE_MAX_CHARS = void 0;
+exports.ResearchMandateToolErrorSchema = exports.ResearchMandateReportOutputSchema = exports.ResearchMandateReportStateSchema = exports.ResearchMandateReportInputSchema = exports.ResearchMandateItemSchema = exports.ResearchMandateStartOutputSchema = exports.ResearchMandateStartInputSchema = exports.ResearchMandateQuoteOutputSchema = exports.ResearchMandateQuoteInputSchema = exports.ResearchMandateCostSchema = exports.ResearchMandateSourceSchema = exports.ResearchMandateUrlSchema = exports.ResearchMandateStateSchema = exports.ResearchMandateIdSchema = exports.ResearchMandateModeSchema = exports.ResearchMandateModelSchema = exports.ResearchMandateKeySchema = exports.ResearchMandateSchema = exports.RICERCA_MANDATE_TOOLS = exports.RICERCA_MANDATE_REPORT_MAX_CHARS = exports.RICERCA_MANDATE_MAX_ITEMS = exports.RICERCA_MANDATE_MAX_CHARS = void 0;
 const zod_1 = require("zod");
 /** Self-contained service boundary, portable without other bridge modules. */
 exports.RICERCA_MANDATE_MAX_CHARS = 16000;
@@ -16,6 +16,8 @@ exports.ResearchMandateSchema = zod_1.z.string().trim().min(1).max(exports.RICER
 exports.ResearchMandateKeySchema = zod_1.z.string().regex(/^[A-Za-z0-9._:-]{1,100}$/);
 /** copia di research.ts: model identifier shape (CapabilityModelIdSchema), trimmed at this boundary. */
 exports.ResearchMandateModelSchema = zod_1.z.string().trim().min(1).max(100);
+/** lettura: the mandate carries the text to read; no web tool, no page opening, no works transcription; the answer is the markdown. Absent = ricerca (today). */
+exports.ResearchMandateModeSchema = zod_1.z.enum(['ricerca', 'lettura']);
 /** copia di research.ts: ResearchIdSchema. */
 exports.ResearchMandateIdSchema = zod_1.z.string().min(1).max(100);
 /** copia di research.ts: ResearchStateSchema. */
@@ -38,6 +40,7 @@ exports.ResearchMandateCostSchema = zod_1.z.strictObject({
 });
 exports.ResearchMandateQuoteInputSchema = zod_1.z.strictObject({
     model: exports.ResearchMandateModelSchema,
+    mode: exports.ResearchMandateModeSchema.optional(),
 });
 exports.ResearchMandateQuoteOutputSchema = zod_1.z.strictObject({
     model: exports.ResearchMandateModelSchema,
@@ -53,6 +56,7 @@ exports.ResearchMandateStartInputSchema = zod_1.z.strictObject({
     mandateKey: exports.ResearchMandateKeySchema,
     model: exports.ResearchMandateModelSchema,
     maxUsd: zod_1.z.number().positive().finite(),
+    mode: exports.ResearchMandateModeSchema.optional(),
 });
 exports.ResearchMandateStartOutputSchema = zod_1.z.strictObject({
     researchId: exports.ResearchMandateIdSchema,

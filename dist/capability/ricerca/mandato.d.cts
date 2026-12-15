@@ -17,6 +17,12 @@ export type ResearchMandateKey = z.infer<typeof ResearchMandateKeySchema>;
 /** copia di research.ts: model identifier shape (CapabilityModelIdSchema), trimmed at this boundary. */
 export declare const ResearchMandateModelSchema: z.ZodString;
 export type ResearchMandateModel = z.infer<typeof ResearchMandateModelSchema>;
+/** lettura: the mandate carries the text to read; no web tool, no page opening, no works transcription; the answer is the markdown. Absent = ricerca (today). */
+export declare const ResearchMandateModeSchema: z.ZodEnum<{
+    ricerca: "ricerca";
+    lettura: "lettura";
+}>;
+export type ResearchMandateMode = z.infer<typeof ResearchMandateModeSchema>;
 /** copia di research.ts: ResearchIdSchema. */
 export declare const ResearchMandateIdSchema: z.ZodString;
 export type ResearchMandateId = z.infer<typeof ResearchMandateIdSchema>;
@@ -50,6 +56,10 @@ export declare const ResearchMandateCostSchema: z.ZodObject<{
 export type ResearchMandateCost = z.infer<typeof ResearchMandateCostSchema>;
 export declare const ResearchMandateQuoteInputSchema: z.ZodObject<{
     model: z.ZodString;
+    mode: z.ZodOptional<z.ZodEnum<{
+        ricerca: "ricerca";
+        lettura: "lettura";
+    }>>;
 }, z.core.$strict>;
 export type ResearchMandateQuoteInput = z.infer<typeof ResearchMandateQuoteInputSchema>;
 export declare const ResearchMandateQuoteOutputSchema: z.ZodObject<{
@@ -67,6 +77,10 @@ export declare const ResearchMandateStartInputSchema: z.ZodObject<{
     mandateKey: z.ZodString;
     model: z.ZodString;
     maxUsd: z.ZodNumber;
+    mode: z.ZodOptional<z.ZodEnum<{
+        ricerca: "ricerca";
+        lettura: "lettura";
+    }>>;
 }, z.core.$strict>;
 export type ResearchMandateStartInput = z.infer<typeof ResearchMandateStartInputSchema>;
 export declare const ResearchMandateStartOutputSchema: z.ZodObject<{
