@@ -11,6 +11,7 @@ from urllib.parse import urlparse, urlencode, quote
 CATALOG = json.loads(base64.b64decode('__CATALOG_BASE64__'))
 CATALOG_SHA256 = '__CATALOG_SHA256__'
 _MISSING = object()
+_VERIFIED = _MISSING
 _KEYWORDS = {'$schema', '$defs', '$ref', 'type', 'properties', 'required', 'additionalProperties',
              'propertyNames', 'items', 'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern',
              'format', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
@@ -45,6 +46,16 @@ def verify_catalog_hash(expected=CATALOG_SHA256):
     raw = json.dumps(CATALOG, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode('utf-8')
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Portable catalog integrity mismatch')
+
+
+def _ensure_catalog():
+    # Verify loaded or replaced catalogs. In-place edits to allowed values are not
+    # covered: they already require code execution inside this process.
+    global _VERIFIED
+    if CATALOG is _VERIFIED:
+        return
+    verify_catalog_hash()
+    _VERIFIED = CATALOG
 
 
 def _schema_supported(schema, depth=0):
@@ -441,7 +452,7 @@ def _rules(value, rules, authority):
 
 
 def validate_contract(name, value, *, authority=None):
-    verify_catalog_hash()
+    _ensure_catalog()
     _json_value(value)
     if authority is not None:
         _json_value(authority)
@@ -463,7 +474,7 @@ def validate_lifecycle_request(value, *, authority):
 
 def portable_transport(name, params, *, query=None):
     """Resolve only canonical relative paths; callers supply configured origins/authentication."""
-    verify_catalog_hash()
+    _ensure_catalog()
     contract = CATALOG['transports'].get(name)
     if contract is None:
         raise ValueError('Unknown portable transport')
@@ -483,7 +494,7 @@ def portable_transport(name, params, *, query=None):
     return dict(method=contract['method'], path=path, authHeader=contract['authHeader'])
 
 
-verify_catalog_hash()
+_ensure_catalog()
 for _contract in CATALOG['contracts'].values():
     if _contract['supported']:
         _schema_supported(_contract['schema'])

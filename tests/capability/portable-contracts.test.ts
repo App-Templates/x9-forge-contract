@@ -155,5 +155,6 @@ rejects(lambda: m.validate_contract('lifecycleReceipt', old_receipt, authority=d
       expect(() => execFileSync('node', [script, '--catalog', catalogPath, '--output', directory], { stdio: 'pipe' })).toThrow();
     }
     // Temporary files are left for the runner's normal cleanup; no data deletion.
-  });
+    // Runs five processes (four Node, one Python); the default 5 s can expire on a loaded machine.
+  }, 60_000);
 });

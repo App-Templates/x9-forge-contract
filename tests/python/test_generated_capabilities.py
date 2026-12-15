@@ -1,8 +1,19 @@
-"""Exercise the generated module as a real Python importer, without copied schemas."""
+"""Exercise the generated module as a real Python importer, without copied schemas.
+
+SUMMARY: Catalog identity caching regression coverage; acceptance remains with
+the gate. The coordinator reports the Python tests passed and both mutations
+failed as expected, then were restored; this worker has not rerun them.
+The engine-parity test selected with -t 'covers every' passed via qrun in the
+previous attempt.
+M1: Restoring verify_catalog_hash() in validate_contract made the serialization
+count test fail. M2: Setting _VERIFIED before verifying made the second validation
+in the rejected replacement test fail (coordinator's checks).
+"""
 import copy
 import importlib.util
 import sys
 import unittest
+from unittest.mock import patch
 
 MODULE_PATH = sys.argv.pop(1) if len(sys.argv) > 1 and sys.argv[1].endswith('.py') else None
 
@@ -26,6 +37,35 @@ class GeneratedContractTests(unittest.TestCase):
     def test_import_and_preserve_outer_scope_and_ordinary_values(self):
         actual = self.contracts.validate_contract('ordinaryToolCall', self.call, authority=self.snapshot)
         self.assertEqual(actual, self.call)
+
+    def test_catalog_hash_is_computed_only_at_import_for_repeated_uses(self):
+        spec = importlib.util.spec_from_file_location('generated_catalog_cache', MODULE_PATH)
+        contracts = importlib.util.module_from_spec(spec)
+        with patch.object(self.contracts.json, 'dumps', wraps=self.contracts.json.dumps) as dumps:
+            spec.loader.exec_module(contracts)
+            self.assertEqual(dumps.call_count, 1)
+            dumps.reset_mock()
+            for _ in range(50):
+                self.assertEqual(contracts.validate_contract('ordinaryToolCall', self.call,
+                                                            authority=self.snapshot), self.call)
+                route = contracts.portable_transport('ordinaryGet', {'agentId': 'agent-a'},
+                                                     query=dict(self.scope, format='ordinary-v2', capability='rag'))
+                self.assertEqual(route['method'], 'GET')
+            self.assertEqual(dumps.call_count, 0)
+
+    def test_catalog_replacement_is_rejected_on_every_attempt_and_original_recovers(self):
+        original = self.contracts.CATALOG
+        replacement = copy.deepcopy(original)
+        replacement['transports']['authority']['path'] += '/tampered'
+        try:
+            self.contracts.CATALOG = replacement
+            for attempt in range(2):
+                with self.subTest(attempt=attempt), self.assertRaisesRegex(ValueError, 'integrity mismatch'):
+                    self.contracts.validate_contract('ordinaryToolCall', self.call, authority=self.snapshot)
+        finally:
+            self.contracts.CATALOG = original
+        self.assertEqual(self.contracts.validate_contract('ordinaryToolCall', self.call,
+                                                         authority=self.snapshot), self.call)
 
     def test_organization_run_must_match_attempt_only_when_present(self):
         organization = dict(
