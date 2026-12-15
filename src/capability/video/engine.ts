@@ -16,11 +16,36 @@ export const VideoEngineErrorSchema = z.object({
 }).strict();
 export type VideoEngineError = z.infer<typeof VideoEngineErrorSchema>;
 
+export const VideoEngineTariffStateSchema = z.enum(['fresca', 'in_scadenza', 'scaduta']);
+export type VideoEngineTariffState = z.infer<typeof VideoEngineTariffStateSchema>;
+
+export const VideoEngineTariffSchema = z.object({
+  voce: z.string().min(1),
+  etichetta: z.string().min(1),
+  passi: z.array(z.string().min(1)).max(20),
+  controllatoIl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  scadeIl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  giorniRimasti: z.number().int(),
+  stato: VideoEngineTariffStateSchema,
+  fonte: z.string().url().startsWith('https://'),
+  bloccaLaSpesa: z.boolean(),
+}).strict();
+export type VideoEngineTariff = z.infer<typeof VideoEngineTariffSchema>;
+
+export const VideoEngineTariffListSchema = z.object({
+  voci: z.array(VideoEngineTariffSchema).max(200),
+  inScadenza: z.number().int().nonnegative(),
+  scadute: z.number().int().nonnegative(),
+  errore: z.string().min(1).max(64).nullable(),
+}).strict();
+export type VideoEngineTariffList = z.infer<typeof VideoEngineTariffListSchema>;
+
 export const VideoEngineHealthSchema = z.object({
   ok: z.boolean(),
   ffmpeg: z.boolean(),
   ffprobe: z.boolean(),
   paid_enabled: z.boolean().optional(),
+  listino: VideoEngineTariffListSchema.optional(),
 }).passthrough();
 export type VideoEngineHealth = z.infer<typeof VideoEngineHealthSchema>;
 

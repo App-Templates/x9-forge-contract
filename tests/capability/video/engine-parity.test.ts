@@ -502,6 +502,19 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'healthy': { ok: true, ffmpeg: true, ffprobe: true },
       'unhealthy': { ok: false, ffmpeg: false, ffprobe: false },
       'paid enabled': { ok: true, ffmpeg: true, ffprobe: true, paid_enabled: true },
+      // SUMMARY 7860: health already belongs to this corpus; cover its optional tariff list.
+      'tariff list': {
+        ok: true, ffmpeg: true, ffprobe: true, paid_enabled: false,
+        providers: { demo: true },
+        listino: {
+          voci: [{
+            voce: 'fal-frames', etichetta: 'Frame generation', passi: ['fotogrammi'],
+            controllatoIl: '2026-12-15', scadeIl: '2026-12-20', giorniRimasti: 5,
+            stato: 'in_scadenza', fonte: 'https://fal.ai/pricing', bloccaLaSpesa: false,
+          }],
+          inScadenza: 1, scadute: 0, errore: null,
+        },
+      },
       'engine details pass through': {
         ok: true, ffmpeg: true, ffprobe: true, paid_enabled: false,
         providers: { demo: true }, vimax: { ok: true }, remotion: { ok: false },
