@@ -2,6 +2,10 @@
 
 ## Non rilasciato
 
+## v1.341.0 — modulo Python: impronta del catalogo una volta per catalogo; nessun contratto cambia
+
+- Il modulo Python controlla l'impronta del catalogo una volta per catalogo: al caricamento e se il catalogo è sostituito. Parole chiave e regole sconosciute si rifiutano ancora a ogni convalida.
+
 ## v1.340.0 — Officina video: letture date da due modelli, nostra puntata, pacchetto dalla cattura; additivo
 
 - `src/capability/video/format-letture-giro.ts`: mandati in parti fino a 16000 caratteri, preventivo, avvio, giro con caselle per lettore e parte, lancio, fallimento, consegna e rifiuti `VideoFormatReadingRunRefusalSchema`.
