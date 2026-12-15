@@ -1250,3 +1250,18 @@ export {
   VideoMeasuredVideoRefusalSchema,
   type VideoMeasuredVideoRefusal,
 } from './format-video.js';
+
+export {
+  VIDEO_TARIFF_MAX_PRICES,
+  VIDEO_TARIFF_TRANSCRIPTION_ENTRY,
+  VideoTariffPriceSchema,
+  type VideoTariffPrice,
+  VideoTariffEntrySchema,
+  type VideoTariffEntry,
+  VideoTariffEntryListSchema,
+  type VideoTariffEntryList,
+  VideoTariffConfirmRequestSchema,
+  type VideoTariffConfirmRequest,
+  VideoTariffRefusalSchema,
+  type VideoTariffRefusal,
+} from './listino.js';
