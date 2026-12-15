@@ -1652,6 +1652,76 @@ const corpus: Record<string, { schema: ZodType; cases: Record<string, unknown>; 
       'missing ourWorkId': { ...worksComparison, ourWorkId: undefined },
     },
   },
+  // SUMMARY 7801: removing videoEngineFormatBible from this corpus must fail
+  // 'covers every videoEngine catalog entry'; restore afterwards. Gate-owned
+  // mutation, not executed by this worker; acceptance and types stay with the gate.
+  videoEngineFormatBible: (() => {
+    const at = '2026-12-15T10:00:00Z';
+    const measured: V.VideoFormatMeasuredRule = {
+      id: 'misura-battuta-ogni', source: 'misurata', status: 'approvata',
+      target: { form: 'controllo', step: 'copione' },
+      examples: [
+        { workId: 'nico-s1e1', span: { startS: 38, endS: 52 }, value: 14 },
+        { workId: 'nico-s1e2', span: { startS: 40, endS: 56 }, value: 16 },
+      ],
+      decidedBy: 'stefano', decidedAt: at,
+      measure: 'battuta-ogni', unit: 'secondi', band: { min: 12, max: 18 },
+    };
+    const said: V.VideoFormatSaidRule = {
+      id: 'detta-1', source: 'detta', status: 'proposta',
+      target: { form: 'controllo', step: 'montaggio' }, examples: [],
+      decidedBy: null, decidedAt: null,
+      title: 'Close on the reaction', detail: null, unit: null, band: null,
+      writtenBy: 'stefano', writtenAt: at,
+    };
+    const bible: V.VideoFormatBible = {
+      formatId: ID, revision: 1, rules: [measured, said],
+      counts: { total: 2, measured: 1, said: 1, proposed: 1, withExample: 1 }, composedAt: at,
+    };
+    return {
+      schema: V.VideoFormatBibleSchema, minimum: 1, accepted: ['measured and said rules'],
+      cases: {
+        'measured and said rules': bible,
+        'missing counts': { ...bible, counts: undefined },
+        'approved said rule without writtenBy': {
+          ...bible, rules: [measured, {
+            ...said, status: 'approvata', examples: measured.examples,
+            decidedBy: 'stefano', decidedAt: at, writtenBy: undefined,
+          }],
+          counts: { ...bible.counts, proposed: 0, withExample: 2 },
+        },
+        'unknown source': { ...bible, rules: [{ ...said, source: 'proposta' }] },
+      },
+    };
+  })(),
+  videoEngineFormatSaidRuleRequest: (() => {
+    const request: V.VideoFormatSaidRuleRequest = {
+      title: 'Close on the reaction', detail: null,
+      target: { form: 'controllo', step: 'montaggio' },
+      unit: null, band: null, examples: [], writtenBy: 'stefano', baseRevision: 1,
+    };
+    return {
+      schema: V.VideoFormatSaidRuleRequestSchema, minimum: 1, accepted: ['said rule without example'],
+      cases: {
+        'said rule without example': request,
+        'controllo without step': { ...request, target: { form: 'controllo' } },
+        'extra decidedBy': { ...request, decidedBy: 'stefano' },
+      },
+    };
+  })(),
+  videoEngineFormatRuleDecisionRequest: (() => {
+    const request: V.VideoFormatRuleDecisionRequest = {
+      decision: 'approva', decidedBy: 'stefano', baseRevision: 1,
+    };
+    return {
+      schema: V.VideoFormatRuleDecisionRequestSchema, minimum: 1, accepted: ['approve'],
+      cases: {
+        approve: request,
+        'unknown decision': { ...request, decision: 'rimanda' },
+        'missing baseRevision': { ...request, baseRevision: undefined },
+      },
+    };
+  })(),
   videoEngineFormatManualResearchStartRequest: {
     schema: V.VideoFormatManualResearchStartRequestSchema, minimum: 1, accepted: ['manual start'],
     cases: {

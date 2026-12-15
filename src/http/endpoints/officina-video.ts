@@ -1,3 +1,4 @@
+import { VideoFormatBibleSchema, VideoFormatSaidRuleRequestSchema, VideoFormatRuleDecisionRequestSchema, VideoFormatRuleIdSchema } from '../../capability/video/format-regole.js';
 import { VideoFormatReadingsDocumentSchema, VideoFormatReadingsSchema, VideoFormatWorksComparisonSchema } from '../../capability/video/format-letture.js';
 import { VideoFormatManualResearchStartRequestSchema, VideoFormatResearchLaunchDocumentSchema, VideoFormatResearchFailureDocumentSchema, VideoFormatResearchQuoteRequestSchema, VideoFormatResearchQuoteSchema, VideoFormatResearchStartRequestSchema, VideoFormatResearchSchema, VideoFormatResearchReportDocumentSchema, VideoFormatResearchReportFileSchema, VideoFormatResearcherSchema, VideoFormatComparisonDocumentSchema, VideoFormatComparisonSchema, VideoFormatSelectionRequestSchema, VideoFormatSelectionSchema, VideoFormatWorkIdSchema } from '../../capability/video/format-ricerche.js';
 import { VideoFormatWorkListSchema, VideoFormatWorkSchema, VideoFormatMeasureQuoteRequestSchema, VideoFormatMeasureQuoteSchema, VideoFormatMeasureStartRequestSchema, VideoFormatMeasureRunSchema, VideoFormatImageNameSchema, VIDEO_FORMAT_IMAGE_MEDIA_TYPES, VideoFormatListenQuerySchema, VIDEO_FORMAT_LISTEN_MEDIA_TYPES, VideoFormatProtectedPackageDocumentSchema, VideoFormatProtectedPackageSchema, VIDEO_FORMAT_PACKAGE_FRAME_MEDIA_TYPES, VIDEO_FORMAT_PACKAGE_FRAME_MAX_BYTES } from '../../capability/video/format-opera.js';
@@ -1128,5 +1129,40 @@ export const officinaVideoFormatWorksComparisonGetContract = {
   paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
   querySchema: VideoFormatScopeQuerySchema,
   responseSchema: VideoFormatWorksComparisonSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format BibleGet. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatBibleGetContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'GET',
+  path: '/api/format/:formatId/bibbia',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  responseSchema: VideoFormatBibleSchema,
+  responseStatus: 200,
+} as const;
+
+/** cap-video -> engine: format SaidRuleAdd. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatSaidRuleAddContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/bibbia/regole',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatSaidRuleRequestSchema,
+  responseSchema: VideoFormatBibleSchema,
+  responseStatus: 201,
+} as const;
+
+/** cap-video -> engine: format RuleDecide. Identity is in the query. Internal, INTERNAL_SECRET_HEADER. */
+export const officinaVideoFormatRuleDecideContract = {
+  errorSchema: VideoEngineErrorSchema,
+  method: 'POST',
+  path: '/api/format/:formatId/bibbia/regole/:ruleId/decisione',
+  paramsSchema: z.object({ formatId: VideoFormatIdSchema, ruleId: VideoFormatRuleIdSchema }).strict(),
+  querySchema: VideoFormatScopeQuerySchema,
+  requestSchema: VideoFormatRuleDecisionRequestSchema,
+  responseSchema: VideoFormatBibleSchema,
   responseStatus: 200,
 } as const;
